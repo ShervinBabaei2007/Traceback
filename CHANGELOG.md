@@ -71,6 +71,8 @@ framed as six educational questions with a beginner-friendly default mode.
   Windows during development.
 - Ollama / LM Studio / llama.cpp compatibility is expected, not verified —
   only PolyStrata has been live-tested.
+- No VS Code extension screenshots yet; the README ships real captures of the
+  web-app demo build only.
 
 ## [0.1.0] — initial development
 
