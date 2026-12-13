@@ -20,6 +20,7 @@ export interface DemoBaselineAnalysis {
   where_it_happens: string
   why: string[]
   how_to_fix: string[]
+  code_example: string
   concept_to_learn: string
   how_to_prevent: string[]
   hints: string[]
@@ -119,6 +120,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Print the operands just before the failing line.",
         "For recursion errors, count how deep the calls go and find the missing base case."
       ],
+      "code_example": "# Illustrative: guard the operation, not the symptom\nif denominator == 0:\n    raise ValueError(\"denominator must not be zero\")\nresult = numerator / denominator",
       "concept_to_learn": "Syntax errors are caught before running; runtime errors happen during execution, when actual values meet actual operations. Only real inputs reveal them.",
       "how_to_prevent": [
         "Check values before using them (divide-by-zero, empty lists).",
@@ -199,6 +201,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Log the actual input at the failure point; inputs are rarely what we assume.",
         "Ask: should this have been rejected earlier, at the boundary, with a friendlier message?"
       ],
+      "code_example": "# Illustrative: validate early, at the boundary\nif not isinstance(page, int) or page < 1:\n    page = 1  # or raise ValueError(f\"bad page: {page!r}\")",
       "concept_to_learn": "Never trust data from outside your program. Validate early, at the boundary, with clear error messages — then the rest of the code can assume well-formed data.",
       "how_to_prevent": [
         "Validate at system boundaries (forms, APIs, config).",
@@ -279,6 +282,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "'Cannot read properties of undefined' means the thing before the dot is empty — check where it was supposed to be filled.",
         "Trace back: where should this value have been assigned? That assignment is the real bug location."
       ],
+      "code_example": "# Illustrative: convert or validate at the boundary, once\nage = int(raw_age)              # raises loudly on \"abc\"\nif not isinstance(name, str):\n    name = str(name)            # normalize before using it",
       "concept_to_learn": "Every value has a type. Bugs happen when a value arrives as a different type than expected — especially 'nothing'. Guard at the boundary, then trust the type inside.",
       "how_to_prevent": [
         "Validate inputs at the edge of your program (API, user input).",
@@ -352,6 +356,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Is the package installed in the environment you are running? Check with pip list / npm ls.",
         "If it is installed, check you are not shadowing it with a local file of the same name."
       ],
+      "code_example": "# Illustrative: install into the environment you actually run\npython -m venv .venv\nsource .venv/bin/activate   # Windows: .venv\\Scripts\\activate\npip install -r requirements.txt",
       "concept_to_learn": "Dependencies live in per-project environments. 'It works on my machine' usually means the environments differ — lockfiles exist to keep them identical.",
       "how_to_prevent": [
         "Commit a lockfile (requirements.txt / package-lock.json) and install from it.",
@@ -425,6 +430,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Compare this machine's setup with one where it works (paths, permissions, env vars).",
         "Print or log the resolved config value at startup to see what the program actually read."
       ],
+      "code_example": "# Illustrative: fail fast with a message that says what to do\napi_url = os.environ.get(\"API_URL\")\nif not api_url:\n    raise SystemExit(\"API_URL is not set — copy .env.example to .env\")",
       "concept_to_learn": "Programs read settings from their environment. The same code can behave differently on two machines if their environments differ — that is why config is explicit and checked.",
       "how_to_prevent": [
         "Keep a .env.example listing every required variable.",
@@ -506,6 +512,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "'Cannot read properties of undefined' means the thing before the dot is empty — check where it was supposed to be filled.",
         "Trace back: where should this value have been assigned? That assignment is the real bug location."
       ],
+      "code_example": "# Illustrative: convert or validate at the boundary, once\nage = int(raw_age)              # raises loudly on \"abc\"\nif not isinstance(name, str):\n    name = str(name)            # normalize before using it",
       "concept_to_learn": "Every value has a type. Bugs happen when a value arrives as a different type than expected — especially 'nothing'. Guard at the boundary, then trust the type inside.",
       "how_to_prevent": [
         "Validate inputs at the edge of your program (API, user input).",
@@ -580,6 +587,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Add a print/log line just before the top frame and inspect the values there.",
         "Search the exact exception message — someone has hit it before."
       ],
+      "code_example": "# Illustrative: narrow the failure down before fixing\ntry:\n    risky()\nexcept Exception:\n    import traceback; traceback.print_exc()  # full chain, real cause",
       "concept_to_learn": "When the category is unclear, fall back to the scientific method: reproduce, form a hypothesis, test it with a log line or breakpoint, change one thing at a time.",
       "how_to_prevent": [
         "Add logging around unfamiliar code paths.",
@@ -653,6 +661,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Check for missing/extra quotes, brackets, commas, and colons.",
         "Compare with a nearby line that works — syntax errors are often copy-paste drift."
       ],
+      "code_example": "# Illustrative: a missing closing bracket\ndef greet(name):\n    return f\"hello {name}\"  # syntax errors stop the\n# whole file before any code runs — read the caret line",
       "concept_to_learn": "Computers read code as grammar. A single misplaced character breaks the whole file — which is why editors highlight syntax as you type.",
       "how_to_prevent": [
         "Let your editor/linter flag syntax before running.",

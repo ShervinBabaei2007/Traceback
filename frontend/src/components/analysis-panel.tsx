@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
+  Code,
   Compass,
   Lightbulb,
   Loader2,
@@ -19,6 +20,7 @@ import type { Analysis, AnalysisMode } from '@/lib/types'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Badge } from './ui/badge'
+import { CodeBlock } from './ui/code-block'
 import { Skeleton } from './ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
 import { BulletList, NumberedList, Question } from './analysis-parts'
@@ -209,6 +211,15 @@ export function AnalysisPanel({ fingerprint, analysis }: AnalysisPanelProps) {
                     Suggestions for review only — Traceback never runs AI-generated commands.
                   </p>
                 )}
+              </Question>
+            )}
+
+            {current.code_example && (
+              <Question icon={Code} question="What might the fix look like?">
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Illustrative example only — generic teaching code, not your actual file.
+                </p>
+                <CodeBlock code={current.code_example} label="Illustrative example" />
               </Question>
             )}
 

@@ -144,6 +144,7 @@ export interface DemoBaselineAnalysis {{
   where_it_happens: string
   why: string[]
   how_to_fix: string[]
+  code_example: string
   concept_to_learn: string
   how_to_prevent: string[]
   hints: string[]

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Code,
   Compass,
   MapPin,
   ShieldAlert,
@@ -8,6 +9,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { CodeBlock } from '@/components/ui/code-block'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { BulletList, NumberedList, Question } from '@/components/analysis-parts'
 import type { DemoBaselineAnalysis } from './data.generated'
@@ -65,6 +67,15 @@ export function DemoAnalysis({ analysis }: { analysis: DemoBaselineAnalysis }) {
             <p className="mt-2 text-xs text-muted-foreground">
               Suggestions for review only — Traceback never runs AI-generated commands.
             </p>
+          </Question>
+        )}
+
+        {analysis.code_example && (
+          <Question icon={Code} question="What might the fix look like?">
+            <p className="mb-2 text-xs text-muted-foreground">
+              Illustrative example only — generic teaching code, not your actual file.
+            </p>
+            <CodeBlock code={analysis.code_example} label="Illustrative example" />
           </Question>
         )}
 
