@@ -1,9 +1,16 @@
 import type {
   AiHealth,
   AnalysisJob,
+  AnalysisMode,
+  CategoryLesson,
   ErrorEvent,
   ErrorGroup,
+  ExampleError,
+  ExampleSummary,
+  GlossaryTerm,
   GroupDetail,
+  LearningKind,
+  LearningProgress,
   Stats,
 } from './types'
 
@@ -29,11 +36,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  createEvent: (text: string, filename?: string) =>
+  createEvent: (text: string, filename?: string, sourceCode?: string) =>
     request<{ event: ErrorEvent; duplicate_of_existing: boolean }>('/api/events', {
       method: 'POST',
-      body: JSON.stringify({ text, filename }),
+      body: JSON.stringify({ text, filename, source_code: sourceCode || null }),
     }),
+
+  getEvent: (id: number) => request<ErrorEvent>(`/api/events/${id}`),
 
   uploadEvent: (file: File) => {
     const form = new FormData()
@@ -84,14 +93,39 @@ export const api = {
   deleteEvent: (id: number) =>
     request<void>(`/api/events/${id}`, { method: 'DELETE' }),
 
-  analyzeGroup: (fingerprint: string) =>
-    request<{ job_id: number; status: string }>(`/api/groups/${fingerprint}/analyze`, {
-      method: 'POST',
-    }),
+  analyzeGroup: (fingerprint: string, options: { mode?: AnalysisMode; sourceCode?: string } = {}) =>
+    request<{ job_id: number; status: string; mode: AnalysisMode }>(
+      `/api/groups/${fingerprint}/analyze`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          mode: options.mode ?? 'beginner',
+          source_code: options.sourceCode || null,
+        }),
+      },
+    ),
 
   getJob: (jobId: number) => request<AnalysisJob>(`/api/analysis/jobs/${jobId}`),
 
   stats: () => request<Stats>('/api/stats'),
 
   aiHealth: () => request<AiHealth>('/api/ai/health'),
+
+  // -- Learning ------------------------------------------------------------
+
+  glossary: () => request<{ terms: GlossaryTerm[] }>('/api/learn/glossary'),
+
+  categories: () => request<{ categories: CategoryLesson[] }>('/api/learn/categories'),
+
+  examples: () => request<{ examples: ExampleSummary[] }>('/api/learn/examples'),
+
+  example: (id: string) => request<ExampleError>(`/api/learn/examples/${id}`),
+
+  recordProgress: (kind: LearningKind, detail?: Record<string, unknown>) =>
+    request<{ id: number; kind: LearningKind }>('/api/learn/progress', {
+      method: 'POST',
+      body: JSON.stringify({ kind, detail: detail ?? null }),
+    }),
+
+  progress: () => request<LearningProgress>('/api/learn/progress'),
 }

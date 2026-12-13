@@ -6,13 +6,30 @@ export interface Frame {
   raw: string
 }
 
+export type AnalysisMode = 'beginner' | 'advanced'
+
+/**
+ * Result of an AI (or deterministic baseline) analysis.
+ *
+ * The six educational questions are the primary fields. Fields are optional
+ * because analyses cached in the database before the redesign use the older
+ * root_causes/evidence/recommendations shape.
+ */
 export interface Analysis {
-  summary: string
-  root_causes: string[]
-  evidence: string[]
-  recommendations: string[]
+  summary?: string
+  what_happened?: string
+  where_it_happens?: string
+  why?: string[]
+  how_to_fix?: string[]
+  concept_to_learn?: string
+  how_to_prevent?: string[]
+  hints?: string[]
+  root_causes?: string[]
+  evidence?: string[]
+  recommendations?: string[]
   source: 'ai' | 'baseline'
   model?: string
+  mode?: AnalysisMode
 }
 
 export interface ErrorEvent {
@@ -30,6 +47,10 @@ export interface ErrorEvent {
   filename: string | null
   status: 'open' | 'resolved' | 'ignored'
   analysis: Analysis | null
+  /** True when source code was attached. The full text is only on detail. */
+  has_source_code: boolean
+  /** Full attached source code (detail endpoint only). */
+  source_code?: string | null
   created_at: string | null
 }
 
@@ -93,4 +114,66 @@ export interface AiHealth {
   models: string[]
   model_in_use: string
   error?: string
+}
+
+// ---------------------------------------------------------------------------
+// Learning
+// ---------------------------------------------------------------------------
+
+export interface GlossaryTerm {
+  term: string
+  definition: string
+}
+
+export interface CategoryLesson {
+  category: string
+  label: string
+  what_happened: string
+  concept: string
+  concept_text: string
+  prevention: string[]
+  hints: string[]
+}
+
+export interface ExampleSummary {
+  id: string
+  language: 'python' | 'javascript'
+  title: string
+  category: string
+}
+
+/** A built-in example error with the full worked explanation. */
+export interface ExampleError extends ExampleSummary {
+  log: string
+  what_happened: string
+  where: string
+  why: string
+  fix_steps: string[]
+  before_code: string
+  after_code: string
+  concept: string
+  prevention: string
+  hints: string[]
+}
+
+export type LearningKind =
+  | 'analyzed'
+  | 'hint_revealed'
+  | 'glossary_viewed'
+  | 'example_completed'
+  | 'exercise_completed'
+  | 'mode_changed'
+
+export interface LearningProgress {
+  total_interactions: number
+  counts_by_kind: Record<string, number>
+  categories_seen: Record<string, number>
+  glossary_terms_viewed: string[]
+  glossary_size: number
+  examples_completed: string[]
+  examples_total: number
+  exercises_completed: string[]
+  modes_used: string[]
+  first_activity: string | null
+  last_activity: string | null
 }

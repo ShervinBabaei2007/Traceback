@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardPaste, FileUp, Loader2, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronRight, ClipboardPaste, FileUp, Loader2, XCircle } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,6 +12,8 @@ const MAX_CHARS = 500_000
 
 export function AnalyzePage() {
   const [text, setText] = useState('')
+  const [sourceCode, setSourceCode] = useState('')
+  const [showSource, setShowSource] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -19,12 +21,20 @@ export function AnalyzePage() {
   const queryClient = useQueryClient()
 
   const mutation = useMutation({
-    mutationFn: async ({ text: t, filename }: { text: string; filename?: string }) => {
+    mutationFn: async ({
+      text: t,
+      filename,
+      source,
+    }: {
+      text: string
+      filename?: string
+      source?: string
+    }) => {
       if (filename) {
         const file = new File([t], filename, { type: 'text/plain' })
         return api.uploadEvent(file)
       }
-      return api.createEvent(t)
+      return api.createEvent(t, undefined, source)
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['stats'] })
@@ -35,7 +45,7 @@ export function AnalyzePage() {
   const submitPaste = () => {
     const trimmed = text.trim()
     if (!trimmed) return
-    mutation.mutate({ text: trimmed })
+    mutation.mutate({ text: trimmed, source: sourceCode.trim() || undefined })
   }
 
   const handleFile = (file: File) => {
@@ -87,6 +97,38 @@ export function AnalyzePage() {
             aria-label="Log text input"
             disabled={mutation.isPending}
           />
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowSource((s) => !s)}
+              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1 py-0.5"
+              aria-expanded={showSource}
+            >
+              {showSource ? (
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              ) : (
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              )}
+              Add the source code that caused this (optional)
+            </button>
+            {showSource && (
+              <div className="mt-2 space-y-1.5">
+                <Textarea
+                  value={sourceCode}
+                  onChange={(e) => setSourceCode(e.target.value)}
+                  placeholder={'# Paste the relevant function or file here\n...'}
+                  className="min-h-[140px] resize-y font-mono text-xs"
+                  aria-label="Source code that caused the error (optional)"
+                  disabled={mutation.isPending}
+                />
+                <p className="text-xs text-muted-foreground">
+                  With your code attached, the AI can point at the exact problem instead of
+                  guessing from the log alone. Source code is stored locally and only shared
+                  with the AI model when you run an analysis.
+                </p>
+              </div>
+            )}
+          </div>
           <div className="flex items-center justify-between">
             <span
               className={cn(
