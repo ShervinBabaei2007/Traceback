@@ -92,6 +92,21 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, etc. One logical
 change per commit.
 
+## Release process (maintainers)
+
+Traceback follows [Semantic Versioning](https://semver.org/):
+
+1. All checks green locally and in CI (the same commands listed above).
+2. Bump versions where the change warrants: `frontend/package.json`,
+   `extension/package.json`, and the `## [x.y.z]` heading in `CHANGELOG.md`
+   (move entries out of "Unreleased"; release candidates use
+   `x.y.z-rc.n`).
+3. Rebuild the extension package:
+   `cd extension && npm run compile && npx @vscode/vsce package`.
+4. Commit, then tag: `git tag -a vX.Y.Z(-rc.n) -m "Traceback X.Y.Z"`.
+5. **Never** push tags, publish a GitHub release, or publish the VSIX to the
+   Marketplace without the project owner's explicit authorization.
+
 ## Reporting security issues
 
 Please **do not** open public issues for security vulnerabilities. See

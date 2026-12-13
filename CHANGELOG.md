@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] — release candidate (unreleased)
+## [1.0.0-rc.1] — release candidate (unreleased)
 
 First public release candidate. Traceback is a local-first debugging assistant
 and learning platform for beginner CS students: error logs are parsed,
@@ -76,6 +76,3 @@ framed as six educational questions with a beginner-friendly default mode.
 
 - Initial web app: log ingestion, Python/JS traceback parsing, categorization,
   fingerprinting, SQLite history, and AI analysis integration.
-
-[1.0.0]: https://github.com/ShervinBabaei2007/Traceback/compare/v0.1.0...v1.0.0
-[0.1.0]: https://github.com/ShervinBabaei2007/Traceback/releases/tag/v0.1.0
