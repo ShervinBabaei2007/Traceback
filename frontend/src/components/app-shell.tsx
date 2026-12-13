@@ -65,9 +65,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div
               className="mb-3 flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm"
               title={
-                health?.available
-                  ? `Connected: ${health.model_in_use}`
-                  : 'AI server unavailable — baseline analysis only'
+                health === undefined
+                  ? 'Checking AI server…'
+                  : health.available
+                    ? health.hint ?? `Connected: ${health.model_in_use} at ${health.endpoint ?? '?'}`
+                    : health.hint ?? `AI server unreachable — baseline analysis only${health.error ? ` (${health.error})` : ''}`
               }
             >
               <span
@@ -75,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   'h-2.5 w-2.5 shrink-0 rounded-full',
                   health === undefined
                     ? 'bg-muted-foreground/40'
-                    : health.available
+                    : health.available && health.model_available !== false
                       ? 'bg-emerald-600'
                       : 'bg-amber-600',
                 )}
@@ -85,7 +87,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {health === undefined
                   ? 'Checking AI…'
                   : health.available
-                    ? 'AI online'
+                    ? health.model_available === false
+                      ? 'AI model mismatch'
+                      : 'AI online'
                     : 'AI offline (baseline)'}
               </span>
             </div>

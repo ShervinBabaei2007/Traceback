@@ -1,4 +1,7 @@
-import { Monitor, Moon, RotateCcw, Sun } from 'lucide-react'
+import { Monitor, Moon, RefreshCw, RotateCcw, Server, Sun } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -79,6 +82,84 @@ function OptionGroup<T extends string>({
         ))}
       </div>
     </div>
+  )
+}
+
+function AiServerCard() {
+  const { data: health, isFetching, refetch } = useQuery({
+    queryKey: ['ai-health'],
+    queryFn: api.aiHealth,
+    refetchInterval: 30_000,
+  })
+
+  const status =
+    health === undefined
+      ? { label: 'Checking…', className: 'text-muted-foreground' }
+      : health.available && health.model_available !== false
+        ? { label: 'Connected', className: 'text-emerald-600' }
+        : health.available
+          ? { label: 'Connected — model not found', className: 'text-amber-600' }
+          : { label: 'Unreachable — baseline analysis only', className: 'text-amber-600' }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-xl">
+          <Server className="h-5 w-5" aria-hidden />
+          Local AI server
+        </CardTitle>
+        <CardDescription className="text-base">
+          Optional. Configured with POLYSTRATA_URL and POLYSTRATA_MODEL in your
+          .env file (any local OpenAI-compatible server works). Without it,
+          Traceback uses its deterministic baseline analysis.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge variant="outline" className={status.className}>
+            {status.label}
+          </Badge>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} aria-hidden />
+            {isFetching ? 'Testing…' : 'Test connection'}
+          </Button>
+        </div>
+
+        {health && (
+          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-muted-foreground">Endpoint</dt>
+              <dd className="font-mono text-xs break-all">{health.endpoint ?? '—'}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted-foreground">Configured model</dt>
+              <dd className="font-mono text-xs break-all">{health.model_in_use}</dd>
+            </div>
+            {health.models.length > 0 && (
+              <div className="sm:col-span-2">
+                <dt className="font-medium text-muted-foreground">
+                  Models offered by the server
+                </dt>
+                <dd className="font-mono text-xs break-all">
+                  {health.models.join(', ')}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {health?.hint && (
+          <p className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            {health.hint}
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -201,6 +282,8 @@ export function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <AiServerCard />
 
       <div>
         <Button variant="outline" onClick={settings.reset}>

@@ -113,6 +113,14 @@ export interface AiHealth {
   available: boolean
   models: string[]
   model_in_use: string
+  /** Base URL of the configured OpenAI-compatible server. */
+  endpoint?: string
+  /** Why the server is unreachable, when available is false. */
+  error_kind?: 'connection' | 'timeout' | 'protocol' | 'http' | 'error'
+  /** Whether the configured model is in the server's model list (null = unknown). */
+  model_available?: boolean | null
+  /** Fix-it suggestion shown when something is misconfigured. */
+  hint?: string
   error?: string
 }
 
