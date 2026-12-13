@@ -7,6 +7,7 @@ import {
   Moon,
   Sun,
   Activity,
+  GraduationCap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from './theme-provider'
@@ -16,6 +17,7 @@ import { api } from '@/lib/api'
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/analyze', label: 'Analyze', icon: UploadCloud },
+  { to: '/learn', label: 'Learn', icon: GraduationCap },
   { to: '/history', label: 'History', icon: History },
   { to: '/groups', label: 'Groups', icon: Layers },
 ]
