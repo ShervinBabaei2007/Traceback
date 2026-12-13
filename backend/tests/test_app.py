@@ -145,6 +145,95 @@ def test_categorize_type_error():
     assert categorize(parse_log(JS_LOG)) == "type"
 
 
+def test_categorize_module_not_found_is_dependency_not_network():
+    """Regression: 'No module named requests' used to match the word 'request'."""
+    from app.categorizer import categorize
+    from app.parsers import parse_log
+
+    log = (
+        'Traceback (most recent call last):\n'
+        '  File "app/main.py", line 3, in <module>\n'
+        "    import requests\n"
+        "ModuleNotFoundError: No module named 'requests'\n"
+    )
+    assert categorize(parse_log(log)) == "dependency"
+
+
+def test_categorize_syntax_error_is_syntax_not_validation():
+    from app.categorizer import categorize
+    from app.parsers import parse_log
+
+    log = (
+        'Traceback (most recent call last):\n'
+        '  File "app/x.py", line 1, in <module>\n'
+        '    eval("(")\n'
+        "SyntaxError: invalid syntax\n"
+    )
+    assert categorize(parse_log(log)) == "syntax"
+
+
+def test_categorize_value_error_is_validation_not_database():
+    """Regression: the word 'query' in a message used to force 'database'."""
+    from app.categorizer import categorize
+    from app.parsers import parse_log
+
+    log = (
+        'Traceback (most recent call last):\n'
+        '  File "app/x.py", line 9, in f\n'
+        '    raise ValueError("invalid query parameter")\n'
+        'ValueError: invalid query parameter\n'
+    )
+    assert categorize(parse_log(log)) == "validation"
+
+
+def test_categorize_real_network_error_still_network():
+    from app.categorizer import categorize
+    from app.parsers import parse_log
+
+    log = (
+        "Traceback (most recent call last):\n"
+        '  File "app/x.py", line 9, in f\n'
+        '    requests.get("http://example.com")\n'
+        "requests.exceptions.ConnectionError: HTTPConnectionPool: Max retries exceeded\n"
+    )
+    assert categorize(parse_log(log)) == "network"
+
+
+def test_js_eval_frame_not_concatenated():
+    """Regression: nested eval frames used to leak text into the function name."""
+    from app.parsers import parse_javascript
+
+    log = (
+        "TypeError: Cannot read properties of undefined (reading 'map')\n"
+        "    at buildChart (/home/dev/app/src/charts/render.ts:88:23)\n"
+        "    at eval (eval at <anonymous> (/home/dev/app/src/index.js:2:2), <anonymous>:1:1)\n"
+    )
+    parsed = parse_javascript(log)
+    assert parsed is not None
+    assert parsed.frames[0].function == "buildChart"
+    eval_frame = parsed.frames[1]
+    assert eval_frame.function == "eval"
+    assert "(" not in eval_frame.file
+    assert eval_frame.file == "<anonymous>"
+    assert eval_frame.line == 1
+
+
+def test_js_file_only_and_windows_frames():
+    from app.parsers import parse_javascript
+
+    log = (
+        "TypeError: boom\n"
+        "    at /home/dev/app/src/index.js:12:5\n"
+        "    at Object.<anonymous> (C:\\Users\\dev\\app\\server.js:4:1)\n"
+    )
+    parsed = parse_javascript(log)
+    assert parsed is not None
+    assert parsed.frames[0].file == "/home/dev/app/src/index.js"
+    assert parsed.frames[0].function is None
+    assert parsed.frames[1].file == "C:\\Users\\dev\\app\\server.js"
+    assert parsed.frames[1].function == "Object.<anonymous>"
+
+
 # ---------------------------------------------------------------------------
 # API integration
 # ---------------------------------------------------------------------------

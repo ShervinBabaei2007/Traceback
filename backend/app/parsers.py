@@ -146,34 +146,51 @@ def parse_python(text: str) -> ParsedTrace | None:
 #   at functionName (/path/to/file.js:10:15)
 #   at /path/to/file.js:10:15
 #   at Object.<anonymous> (/app/index.ts:3:21)
-_JS_FRAME_RE = re.compile(
-    r"^\s*at\s+(?:(?P<func>.+?)\s+)?\(?(?P<loc>[^\s()]+?):(?P<line>\d+):(?P<col>\d+)\)?"
-)
-_JS_FILE_ONLY_RE = re.compile(r"^\s*at\s+(?P<loc>[^\s()]+?):(?P<line>\d+):(?P<col>\d+)\s*$")
+#   at eval (eval at <anonymous> (/inner.js:2:2), <anonymous>:1:1)
+_JS_AT_RE = re.compile(r"^\s*at\s+(?P<rest>\S.*)$")
+_JS_POS_RE = re.compile(r"(?P<loc>[^\s()]+):(?P<line>\d+):(?P<col>\d+)")
 _NODE_EXC_RE = re.compile(
     r"^(?P<type>[A-Z][A-Za-z0-9_]*(?:Error|Exception))(?::\s*(?P<msg>.*))?$"
 )
+
+
+def _parse_js_frame(line: str) -> Frame | None:
+    """Parse one V8-style stack frame line, or return None.
+
+    The location is the *last* ``path:line:col`` on the line, because
+    nested shapes like ``eval (eval at ... (/inner.js:2:2), <anonymous>:1:1)``
+    put the frame's own position at the end. The function name is the text
+    before that position; if it still contains a parenthesis (as in the eval
+    shape above) only the part before it is kept.
+    """
+    m = _JS_AT_RE.match(line)
+    if not m:
+        return None
+    rest = m.group("rest")
+    positions = list(_JS_POS_RE.finditer(rest))
+    if not positions:
+        return None
+    last = positions[-1]
+    func = rest[: last.start()].rstrip().rstrip(",")
+    if "(" in func:
+        func = func.split("(", 1)[0].strip()
+    loc = last.group("loc").removeprefix("file://")
+    return Frame(
+        file=loc,
+        function=func or None,
+        line=int(last.group("line")),
+        column=int(last.group("col")),
+        raw=line.strip(),
+    )
 
 
 def parse_javascript(text: str) -> ParsedTrace | None:
     lines = text.splitlines()
     frames: list[Frame] = []
     for line in lines:
-        m = _JS_FRAME_RE.match(line) or _JS_FILE_ONLY_RE.match(line)
-        if m:
-            groups = m.groupdict()
-            loc = groups.get("loc", "")
-            # Strip node: protocol prefixes and file:// URLs for readability.
-            loc = loc.removeprefix("file://")
-            frames.append(
-                Frame(
-                    file=loc,
-                    function=groups.get("func") or None,
-                    line=int(groups["line"]),
-                    column=int(groups["col"]),
-                    raw=line.strip(),
-                )
-            )
+        frame = _parse_js_frame(line)
+        if frame is not None:
+            frames.append(frame)
     if not frames:
         return None
 
