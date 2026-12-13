@@ -32,3 +32,9 @@ test('includes aria-live regions for results and hints', () => {
   assert.ok(html.includes('role="tablist"'));
   assert.ok(html.includes('aria-selected'));
 });
+
+test('renders the illustrative code_example via textContent', () => {
+  const html = buildSidebarHtml('n', (p) => p);
+  assert.ok(html.includes('Possible fix (illustrative)'));
+  assert.ok(html.includes('pre.textContent = analysis.code_example'));
+});

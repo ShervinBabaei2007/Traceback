@@ -284,6 +284,19 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
       section('Where it happens', analysis.where_it_happens);
       section('Why (hypotheses — verify against your code)', analysis.why);
       section('How to fix it', analysis.how_to_fix);
+
+      // Illustrative fix snippet — generic teaching code, never the user's
+      // actual file. Rendered via textContent inside a <pre> (no HTML).
+      if (typeof analysis.code_example === 'string' && analysis.code_example.trim()) {
+        const box = el('div', 'card');
+        box.appendChild(el('h3', null, 'Possible fix (illustrative)'));
+        box.appendChild(el('p', 'small', 'Generic example — adapt it to your own code.'));
+        const pre = el('pre');
+        pre.textContent = analysis.code_example;
+        box.appendChild(pre);
+        root.appendChild(box);
+      }
+
       section('Concept to learn', analysis.concept_to_learn);
       section('How to prevent it', analysis.how_to_prevent);
 
