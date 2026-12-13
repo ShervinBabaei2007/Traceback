@@ -1,0 +1,330 @@
+{
+  "_comment": "Benchmark fixtures for Traceback. Each entry is a deliberately broken program. The runner executes it, captures the real traceback, and measures parsing / categorization / fingerprinting accuracy against the expectations below. 'group' marks fixtures that are the SAME error seen in different places (machines/directories): they must fingerprint identically; fixtures in different groups must never fingerprint alike. 'ai_keywords' define the relevance check for live AI output: at least one keyword (case-insensitive) must appear in summary/what_happened/why, or the expected exception name itself counts as a match.",
+  "fixtures": [
+    {
+      "id": "py-zero-division",
+      "file": "python/zero_division.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "ZeroDivisionError",
+      "expected_category": "runtime",
+      "expected_top_file": "zero_division.py",
+      "group": "zerodiv",
+      "ai_keywords": [
+        "zero",
+        "divi"
+      ]
+    },
+    {
+      "id": "py-name-error",
+      "file": "python/name_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "NameError",
+      "expected_category": "type",
+      "expected_top_file": "name_error.py",
+      "group": null,
+      "ai_keywords": [
+        "defined",
+        "name"
+      ]
+    },
+    {
+      "id": "py-type-concat",
+      "file": "python/type_error_concat.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "TypeError",
+      "expected_category": "type",
+      "expected_top_file": "type_error_concat.py",
+      "group": null,
+      "ai_keywords": [
+        "string",
+        "int",
+        "concat",
+        "type"
+      ]
+    },
+    {
+      "id": "py-value-int",
+      "file": "python/value_error_int.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "ValueError",
+      "expected_category": "validation",
+      "expected_top_file": "value_error_int.py",
+      "group": null,
+      "ai_keywords": [
+        "int",
+        "convert",
+        "abc",
+        "literal",
+        "number"
+      ]
+    },
+    {
+      "id": "py-index",
+      "file": "python/index_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "IndexError",
+      "expected_category": "validation",
+      "expected_top_file": "index_error.py",
+      "group": null,
+      "ai_keywords": [
+        "index",
+        "empty",
+        "range",
+        "list"
+      ]
+    },
+    {
+      "id": "py-key",
+      "file": "python/key_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "KeyError",
+      "expected_category": "validation",
+      "expected_top_file": "key_error.py",
+      "group": null,
+      "ai_keywords": [
+        "key",
+        "dict",
+        "missing"
+      ]
+    },
+    {
+      "id": "py-attribute",
+      "file": "python/attribute_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "AttributeError",
+      "expected_category": "type",
+      "expected_top_file": "attribute_error.py",
+      "group": null,
+      "ai_keywords": [
+        "none",
+        "attribute",
+        "upper"
+      ]
+    },
+    {
+      "id": "py-file-not-found",
+      "file": "python/file_not_found.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "FileNotFoundError",
+      "expected_category": "configuration",
+      "expected_top_file": "file_not_found.py",
+      "group": null,
+      "ai_keywords": [
+        "file",
+        "exist",
+        "path",
+        "open"
+      ]
+    },
+    {
+      "id": "py-module-not-found",
+      "file": "python/module_not_found.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "ModuleNotFoundError",
+      "expected_category": "dependency",
+      "expected_top_file": "module_not_found.py",
+      "group": null,
+      "ai_keywords": [
+        "module",
+        "install",
+        "import",
+        "pip"
+      ]
+    },
+    {
+      "id": "py-syntax",
+      "file": "python/syntax_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "SyntaxError",
+      "expected_category": "syntax",
+      "expected_top_file": "syntax_error.py",
+      "group": null,
+      "ai_keywords": [
+        "syntax",
+        "parenthes",
+        "invalid",
+        "def"
+      ]
+    },
+    {
+      "id": "py-recursion",
+      "file": "python/recursion_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "RecursionError",
+      "expected_category": "runtime",
+      "expected_top_file": "recursion_error.py",
+      "group": null,
+      "ai_keywords": [
+        "recursion",
+        "recursive",
+        "base case",
+        "stack",
+        "depth"
+      ]
+    },
+    {
+      "id": "py-assertion",
+      "file": "python/assertion_error.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "AssertionError",
+      "expected_category": "validation",
+      "expected_top_file": "assertion_error.py",
+      "group": null,
+      "ai_keywords": [
+        "assert",
+        "condition",
+        "expect"
+      ]
+    },
+    {
+      "id": "py-dup-a",
+      "file": "python/dup/a/zero_division.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "ZeroDivisionError",
+      "expected_category": "runtime",
+      "expected_top_file": "zero_division.py",
+      "group": "zerodiv",
+      "ai_keywords": [
+        "zero",
+        "divi"
+      ]
+    },
+    {
+      "id": "py-dup-b",
+      "file": "python/dup/b/zero_division.py",
+      "runner": "python",
+      "language": "python",
+      "expected_exception": "ZeroDivisionError",
+      "expected_category": "runtime",
+      "expected_top_file": "zero_division.py",
+      "group": "zerodiv",
+      "ai_keywords": [
+        "zero",
+        "divi"
+      ]
+    },
+    {
+      "id": "js-reference",
+      "file": "javascript/reference_error.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "ReferenceError",
+      "expected_category": "type",
+      "expected_top_file": "reference_error.js",
+      "group": null,
+      "ai_keywords": [
+        "defined",
+        "variable",
+        "reference"
+      ]
+    },
+    {
+      "id": "js-type-null",
+      "file": "javascript/type_error_null.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "TypeError",
+      "expected_category": "type",
+      "expected_top_file": "type_error_null.js",
+      "group": null,
+      "ai_keywords": [
+        "null",
+        "property",
+        "reading",
+        "object"
+      ]
+    },
+    {
+      "id": "js-type-call",
+      "file": "javascript/type_error_call.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "TypeError",
+      "expected_category": "type",
+      "expected_top_file": "type_error_call.js",
+      "group": null,
+      "ai_keywords": [
+        "function",
+        "callable",
+        "undefined"
+      ]
+    },
+    {
+      "id": "js-syntax",
+      "file": "javascript/syntax_error.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "SyntaxError",
+      "expected_category": "syntax",
+      "expected_top_file": "syntax_error.js",
+      "group": null,
+      "ai_keywords": [
+        "syntax",
+        "string",
+        "quote",
+        "token"
+      ]
+    },
+    {
+      "id": "js-range",
+      "file": "javascript/range_error.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "RangeError",
+      "expected_category": "runtime",
+      "expected_top_file": "range_error.js",
+      "group": null,
+      "ai_keywords": [
+        "stack",
+        "recursion",
+        "recursive",
+        "base case"
+      ]
+    },
+    {
+      "id": "js-dup-a",
+      "file": "javascript/dup/a/app.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "TypeError",
+      "expected_category": "type",
+      "expected_top_file": "app.js",
+      "group": "null-port-pair",
+      "ai_keywords": [
+        "null",
+        "property",
+        "reading",
+        "object"
+      ]
+    },
+    {
+      "id": "js-dup-b",
+      "file": "javascript/dup/b/app.js",
+      "runner": "node",
+      "language": "javascript",
+      "expected_exception": "TypeError",
+      "expected_category": "type",
+      "expected_top_file": "app.js",
+      "group": "null-port-pair",
+      "ai_keywords": [
+        "null",
+        "property",
+        "reading",
+        "object"
+      ]
+    }
+  ]
+}
