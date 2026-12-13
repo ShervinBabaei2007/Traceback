@@ -6,7 +6,7 @@
  * until the user interacts or the connection indicator's first ping runs.
  */
 import * as vscode from 'vscode';
-import { Analyzer, readConfig } from './analyzer';
+import { Analyzer, readConfig, type AnalyzeOutcome } from './analyzer';
 import { BackendClient } from './backend';
 import { TracebackDiagnostics, collectProblemText } from './diagnostics';
 import { SidebarProvider, analyzeWithFeedback, openFileAt } from './sidebar';
@@ -64,6 +64,8 @@ export function activate(context: vscode.ExtensionContext): void {
     diagnostics,
     (ok) => updateStatusBar(ok)
   );
+  // Command-driven analyses render in the sidebar like sidebar-driven ones.
+  const showInSidebar = (outcome: AnalyzeOutcome): void => sidebar.showAnalysis(outcome);
 
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
   statusBar.command = 'traceback.sidebar.focus';
@@ -88,7 +90,7 @@ export function activate(context: vscode.ExtensionContext): void {
         );
         return;
       }
-      await analyzeWithFeedback(analyzer, selection, 'Selection');
+      await analyzeWithFeedback(analyzer, selection, 'Selection', showInSidebar);
     }),
 
     vscode.commands.registerCommand('traceback.analyzeClipboard', async () => {
@@ -97,7 +99,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showInformationMessage('Traceback: the clipboard is empty.');
         return;
       }
-      await analyzeWithFeedback(analyzer, text, 'Clipboard');
+      await analyzeWithFeedback(analyzer, text, 'Clipboard', showInSidebar);
     }),
 
     vscode.commands.registerCommand('traceback.analyzeLog', async () => {
@@ -109,7 +111,7 @@ export function activate(context: vscode.ExtensionContext): void {
         valueSelection: [0, 0],
       });
       if (log?.trim()) {
-        await analyzeWithFeedback(analyzer, log, 'Log');
+        await analyzeWithFeedback(analyzer, log, 'Log', showInSidebar);
       }
     }),
 
@@ -122,7 +124,7 @@ export function activate(context: vscode.ExtensionContext): void {
         );
         return;
       }
-      await analyzeWithFeedback(analyzer, text, 'Problems panel');
+      await analyzeWithFeedback(analyzer, text, 'Problems panel', showInSidebar);
     }),
 
     vscode.commands.registerCommand('traceback.showHistory', async () => {

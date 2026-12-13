@@ -7,7 +7,7 @@
  */
 import * as crypto from 'crypto';
 import * as vscode from 'vscode';
-import { Analyzer, readConfig, reportAnalysisError } from './analyzer';
+import { Analyzer, readConfig, reportAnalysisError, type AnalyzeOutcome } from './analyzer';
 import { BackendClient, BackendUnavailableError } from './backend';
 import { TracebackDiagnostics } from './diagnostics';
 import { resolveFramePath } from './paths';
@@ -80,6 +80,21 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
   showSetup(): void {
     this.post({ type: 'tab', tab: 'analyze' });
     this.post({ type: 'focusInput' });
+  }
+
+  /**
+   * Show the result of a command-driven analysis (Analyze Selection,
+   * Clipboard, Log, or Problems panel) in the webview, so the notification
+   * "Results are in the sidebar" is actually true.
+   */
+  showAnalysis(outcome: AnalyzeOutcome): void {
+    this.post({
+      type: 'analysis',
+      event: withResolvedFrames(outcome.created.event),
+      analysis: outcome.job?.result ?? outcome.created.event.analysis,
+      duplicate_of_existing: outcome.created.duplicate_of_existing,
+      diagnosticsPublished: outcome.diagnosticsPublished,
+    });
   }
 
   private post(message: Record<string, unknown>): void {
@@ -261,10 +276,12 @@ export function errMessage(err: unknown): string {
 export async function analyzeWithFeedback(
   analyzer: Analyzer,
   text: string,
-  source: string
+  source: string,
+  onOutcome?: (outcome: AnalyzeOutcome) => void
 ): Promise<boolean> {
   try {
     const outcome = await analyzer.analyzeText(text, { publishDiagnostics: true });
+    onOutcome?.(outcome);
     const published = outcome.diagnosticsPublished;
     const where =
       published > 0
