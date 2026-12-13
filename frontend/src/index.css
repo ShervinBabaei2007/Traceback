@@ -4,57 +4,102 @@
 
 @layer base {
   :root {
+    /* Light theme — AA-verified contrast (4.5:1 text, 3:1 UI components) */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
+    /* 6.7:1 on white; white text on it is also 6.7:1 */
+    --primary: 224.3 76.3% 48.2%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* 5.7:1 on white, 5.2:1 on muted */
+    --muted-foreground: 215.4 16.3% 42%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
+    /* 5.4:1 with white text */
+    --destructive: 0 72% 47%;
     --destructive-foreground: 210 40% 98%;
+    /* Structural borders may stay light; input borders need 3:1 (see --input) */
     --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --input: 215 16% 57%; /* 3.3:1 vs white — WCAG 1.4.11 */
+    --ring: 224.3 76.3% 48.2%;
     --radius: 0.5rem;
+
+    /* Layout / density (driven by data-density on <html>) */
+    --space-unit: 1.5rem;
+    --content-width: 1200px;
   }
 
   .dark {
+    /* Dark theme — AA-verified contrast */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
     --card: 222.2 47.4% 8.5%;
     --card-foreground: 210 40% 98%;
     --popover: 222.2 47.4% 8.5%;
     --popover-foreground: 210 40% 98%;
+    /* 4.85:1 with navy foreground */
     --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted-foreground: 215 20.2% 70%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 45%;
-    --destructive-foreground: 210 40% 98%;
+    /* 5.3:1 on the dark background; navy foreground on it is 4.7:1 */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 222.2 47.4% 11.2%;
     --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --input: 215 15% 40%; /* 3.3:1 vs dark background — WCAG 1.4.11 */
+    --ring: 217.2 91.2% 59.8%;
+  }
+
+  /* Density presets */
+  html[data-density='compact'] {
+    --space-unit: 1rem;
+  }
+  html[data-density='spacious'] {
+    --space-unit: 2rem;
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    font-size: 18px; /* larger default UI; overridden per-text-size by the settings provider */
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Reduce motion: honor the setting (and the OS preference as a fallback) */
+  html.reduce-motion *,
+  html.reduce-motion *::before,
+  html.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -62,6 +107,11 @@
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  /* Density-driven vertical spacing helpers */
+  .space-density > * + * {
+    margin-top: var(--space-unit);
   }
 }
 

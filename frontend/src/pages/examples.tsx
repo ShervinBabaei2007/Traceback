@@ -41,11 +41,11 @@ export function ExamplesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
           <Code2 className="h-6 w-6 text-primary" aria-hidden />
           Practice examples
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Realistic errors to learn from. Read the log, guess what happened, then check your
           reasoning against the worked explanation. Hints are revealed one at a time.
         </p>
@@ -211,7 +211,7 @@ function ExampleBody({
 
         <section className="rounded-lg border border-dashed p-4">
           <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <Lightbulb className="h-4 w-4 text-amber-500" aria-hidden />
+            <Lightbulb className="h-4 w-4 text-amber-600" aria-hidden />
             Hints ({hintsShown}/{example.hints.length})
           </h4>
           {hintsShown > 0 && (
@@ -228,7 +228,7 @@ function ExampleBody({
           )}
           {hintsShown < example.hints.length && (
             <Button size="sm" variant="outline" onClick={onRevealHint}>
-              <Lightbulb className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+              <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden />
               {hintsShown === 0 ? 'Give me a hint' : 'Next hint'}
             </Button>
           )}

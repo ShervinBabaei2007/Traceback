@@ -61,7 +61,7 @@ function EventRow({ event }: { event: ErrorEvent }) {
               <span className="font-semibold">{event.exception_type ?? 'Unknown'}</span>
               {event.message ? `: ${event.message}` : ''}
             </p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <Link
                 to={`/groups/${event.fingerprint}`}
                 className="underline-offset-2 hover:underline"
@@ -162,10 +162,10 @@ export function HistoryPage() {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
 
   return (
-    <div className="space-y-4">
+    <div className="space-density">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Error history</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight">Error history</h1>
+        <p className="text-base text-muted-foreground">
           Every ingested error, searchable and filterable.
         </p>
       </div>
@@ -229,7 +229,7 @@ export function HistoryPage() {
 
       {isError && (
         <Card className="border-destructive/40">
-          <p className="flex items-center gap-2 p-4 text-sm text-destructive">
+          <p className="flex items-center gap-2 p-4 text-base text-destructive">
             <AlertTriangle className="h-4 w-4" aria-hidden />
             Failed to load history: {(error as Error)?.message}
           </p>
@@ -244,7 +244,7 @@ export function HistoryPage() {
             ))}
           </div>
         ) : data && data.events.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
+          <div className="p-10 text-center text-base text-muted-foreground">
             No errors found.{' '}
             <Link to="/analyze" className="text-primary underline underline-offset-4">
               Analyze a log

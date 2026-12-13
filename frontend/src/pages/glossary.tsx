@@ -38,13 +38,13 @@ export function GlossaryPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-density">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
           <BookOpen className="h-6 w-6 text-primary" aria-hidden />
           Glossary
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Debugging vocabulary in plain language. Search or browse — terms you open are
           counted toward your learning progress.
         </p>
@@ -71,7 +71,7 @@ export function GlossaryPage() {
           ))}
         </div>
       ) : terms.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           No terms match “{query}”. Try a different word.
         </p>
       ) : (

@@ -38,13 +38,13 @@ export function LearnPage() {
   const p = progress.data
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="space-density">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
           <GraduationCap className="h-6 w-6 text-primary" aria-hidden />
           Learn
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Practice with built-in errors, look up debugging vocabulary, and understand the
           categories Traceback detects. Your progress comes only from real interactions.
         </p>
@@ -58,7 +58,7 @@ export function LearnPage() {
         >
           <BookOpen className="mb-2 h-5 w-5 text-primary" aria-hidden />
           <h2 className="font-semibold group-hover:text-primary">Glossary</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-base text-muted-foreground">
             Plain-language definitions of stack traces, exceptions, dependencies, and more.
           </p>
         </Link>
@@ -68,7 +68,7 @@ export function LearnPage() {
         >
           <Code2 className="mb-2 h-5 w-5 text-primary" aria-hidden />
           <h2 className="font-semibold group-hover:text-primary">Practice examples</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-base text-muted-foreground">
             Worked Python and JavaScript errors with progressive hints and before/after code.
           </p>
         </Link>
@@ -84,7 +84,7 @@ export function LearnPage() {
           <Skeleton className="h-40 w-full" />
         ) : !p || p.total_interactions === 0 ? (
           <Card>
-            <CardContent className="pt-6 text-sm text-muted-foreground">
+            <CardContent className="pt-6 text-base text-muted-foreground">
               No learning activity yet. Open a glossary term or practice an example error —
               everything you do here is counted.
             </CardContent>
@@ -147,14 +147,14 @@ export function LearnPage() {
               </CardContent>
             </Card>
             <Card className="sm:col-span-2 lg:col-span-3">
-              <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-6 text-sm text-muted-foreground">
+              <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-6 text-base text-muted-foreground">
                 <span>
                   <span className="font-semibold text-foreground">{p.total_interactions}</span>{' '}
                   recorded interactions
                 </span>
                 {(p.counts_by_kind['hint_revealed'] ?? 0) > 0 && (
                   <span className="flex items-center gap-1">
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden />
                     {p.counts_by_kind['hint_revealed']} hints revealed
                   </span>
                 )}
@@ -207,13 +207,13 @@ export function LearnPage() {
                     <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       What this kind of error means
                     </h4>
-                    <p className="text-sm leading-relaxed">{lesson.what_happened}</p>
+                    <p className="text-base leading-relaxed">{lesson.what_happened}</p>
                   </div>
                   <div className="rounded-md bg-primary/5 p-3">
                     <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">
                       Concept: {lesson.concept.replace(/-/g, ' ')}
                     </h4>
-                    <p className="text-sm leading-relaxed">{lesson.concept_text}</p>
+                    <p className="text-base leading-relaxed">{lesson.concept_text}</p>
                   </div>
                   <div>
                     <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -222,7 +222,7 @@ export function LearnPage() {
                     </h4>
                     <ul className="space-y-1">
                       {lesson.prevention.map((item, i) => (
-                        <li key={i} className="flex gap-2 text-sm leading-relaxed">
+                        <li key={i} className="flex gap-2 text-base leading-relaxed">
                           <span aria-hidden>•</span>
                           <span>{item}</span>
                         </li>
@@ -232,12 +232,12 @@ export function LearnPage() {
                   {lesson.hints.length > 0 && (
                     <div>
                       <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        <Lightbulb className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+                        <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden />
                         Debugging hints
                       </h4>
                       <ul className="space-y-1">
                         {lesson.hints.map((hint, i) => (
-                          <li key={i} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
+                          <li key={i} className="flex gap-2 text-base leading-relaxed text-muted-foreground">
                             <span aria-hidden>•</span>
                             <span>{hint}</span>
                           </li>

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
-import { ThemeProvider } from './components/theme-provider'
+import { SettingsProvider } from './components/settings-provider'
 import { AppShell } from './components/app-shell'
 import { TooltipProvider } from './components/ui/tooltip'
 import { DashboardPage } from './pages/dashboard'
@@ -12,6 +12,7 @@ import { GroupDetailPage } from './pages/group-detail'
 import { LearnPage } from './pages/learn'
 import { GlossaryPage } from './pages/glossary'
 import { ExamplesPage } from './pages/examples'
+import { SettingsPage } from './pages/settings'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +27,7 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
+      <SettingsProvider>
         <TooltipProvider delayDuration={200}>
           <BrowserRouter>
             <AppShell>
@@ -39,13 +40,14 @@ export default function App() {
                 <Route path="/learn" element={<LearnPage />} />
                 <Route path="/learn/glossary" element={<GlossaryPage />} />
                 <Route path="/learn/examples" element={<ExamplesPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="*" element={<DashboardPage />} />
               </Routes>
             </AppShell>
             <Toaster position="bottom-right" richColors closeButton />
           </BrowserRouter>
         </TooltipProvider>
-      </ThemeProvider>
+      </SettingsProvider>
     </QueryClientProvider>
   )
 }

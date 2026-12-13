@@ -8,9 +8,10 @@ import {
   Sun,
   Activity,
   GraduationCap,
+  Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useTheme } from './theme-provider'
+import { useSettings } from './settings-provider'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
@@ -23,7 +24,7 @@ const nav = [
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { theme, toggle } = useTheme()
+  const { resolvedTheme, setTheme, showSidebar } = useSettings()
   const location = useLocation()
   const { data: health } = useQuery({
     queryKey: ['ai-health'],
@@ -34,79 +35,124 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r bg-card md:flex">
-        <div className="flex h-14 items-center gap-2 border-b px-4">
-          <Activity className="h-5 w-5 text-primary" aria-hidden />
-          <span className="text-sm font-semibold tracking-tight">Traceback</span>
-        </div>
-        <nav className="flex-1 space-y-1 p-3" aria-label="Main navigation">
-          {nav.map(({ to, label, icon: Icon }) => (
+      {showSidebar && (
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-card md:flex">
+          <div className="flex h-16 items-center gap-2 border-b px-5">
+            <Activity className="h-6 w-6 text-primary" aria-hidden />
+            <span className="text-base font-semibold tracking-tight">Traceback</span>
+          </div>
+          <nav className="flex-1 space-y-1.5 p-4" aria-label="Main navigation">
+            {nav.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-md px-4 py-2.5 text-base font-medium transition-colors',
+                    isActive
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                  )
+                }
+              >
+                <Icon className="h-5 w-5" aria-hidden />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="border-t p-4">
+            <div
+              className="mb-3 flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm"
+              title={
+                health?.available
+                  ? `Connected: ${health.model_in_use}`
+                  : 'AI server unavailable — baseline analysis only'
+              }
+            >
+              <span
+                className={cn(
+                  'h-2.5 w-2.5 shrink-0 rounded-full',
+                  health === undefined
+                    ? 'bg-muted-foreground/40'
+                    : health.available
+                      ? 'bg-emerald-600'
+                      : 'bg-amber-600',
+                )}
+                aria-hidden
+              />
+              <span className="truncate text-muted-foreground">
+                {health === undefined
+                  ? 'Checking AI…'
+                  : health.available
+                    ? 'AI online'
+                    : 'AI offline (baseline)'}
+              </span>
+            </div>
             <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
+              to="/settings"
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'flex w-full items-center gap-3 rounded-md px-4 py-2.5 text-base font-medium transition-colors',
                   isActive
                     ? 'bg-accent text-accent-foreground'
                     : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                 )
               }
             >
-              <Icon className="h-4 w-4" aria-hidden />
-              {label}
+              <Settings className="h-5 w-5" aria-hidden />
+              Settings
             </NavLink>
-          ))}
-        </nav>
-        <div className="border-t p-3">
-          <div
-            className="mb-3 flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs"
-            title={health?.available ? `Connected: ${health.model_in_use}` : 'AI server unavailable — baseline analysis only'}
-          >
-            <span
-              className={cn(
-                'h-2 w-2 shrink-0 rounded-full',
-                health === undefined
-                  ? 'bg-muted-foreground/40'
-                  : health.available
-                    ? 'bg-emerald-500'
-                    : 'bg-amber-500',
+            <button
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              className="mt-1 flex w-full items-center gap-3 rounded-md px-4 py-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+              aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {resolvedTheme === 'dark' ? (
+                <Sun className="h-5 w-5" aria-hidden />
+              ) : (
+                <Moon className="h-5 w-5" aria-hidden />
               )}
-              aria-hidden
-            />
-            <span className="truncate text-muted-foreground">
-              {health === undefined
-                ? 'Checking AI…'
-                : health.available
-                  ? 'AI online'
-                  : 'AI offline (baseline)'}
-            </span>
+              {resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
           </div>
-          <button
-            onClick={toggle}
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
-        </div>
-      </aside>
+        </aside>
+      )}
 
       {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b bg-card px-4 md:hidden">
+      <div
+        className={cn(
+          'fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b bg-card px-4 md:hidden',
+          !showSidebar && 'pl-4',
+        )}
+      >
         <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-primary" aria-hidden />
-          <span className="text-sm font-semibold">Traceback</span>
+          <Activity className="h-6 w-6 text-primary" aria-hidden />
+          <span className="text-base font-semibold">Traceback</span>
         </div>
-        <button
-          onClick={toggle}
-          className="rounded-md p-2 text-muted-foreground hover:bg-accent"
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        >
-          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-1">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              cn(
+                'rounded-md p-2.5 transition-colors',
+                isActive
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+              )
+            }
+            aria-label="Settings"
+          >
+            <Settings className="h-5 w-5" />
+          </NavLink>
+          <button
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="rounded-md p-2.5 text-muted-foreground hover:bg-accent"
+            aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
       <nav
         className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card md:hidden"
@@ -119,12 +165,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             end={to === '/'}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium',
+                'flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-medium',
                 isActive ? 'text-primary' : 'text-muted-foreground',
               )
             }
           >
-            <Icon className="h-4 w-4" aria-hidden />
+            <Icon className="h-5 w-5" aria-hidden />
             {label}
           </NavLink>
         ))}
@@ -133,9 +179,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <main
         key={location.pathname}
-        className="min-w-0 flex-1 animate-fade-in px-4 pb-20 pt-16 md:ml-56 md:px-8 md:pb-8 md:pt-8"
+        className={cn(
+          'min-w-0 flex-1 animate-fade-in px-4 pb-24 pt-20 md:px-8 md:pb-10 md:pt-8',
+          showSidebar ? 'md:ml-64' : '',
+        )}
       >
-        {children}
+        <div className="mx-auto w-full max-w-[var(--content-width)]">{children}</div>
       </main>
     </div>
   )

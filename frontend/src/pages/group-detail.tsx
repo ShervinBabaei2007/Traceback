@@ -106,7 +106,7 @@ export function GroupDetailPage() {
     return (
       <Card className="border-destructive/40">
         <CardContent className="space-y-3 pt-6">
-          <p className="text-sm text-destructive">
+          <p className="text-base text-destructive">
             Group not found: {(error as Error)?.message ?? fingerprint}
           </p>
           <Button variant="outline" size="sm" onClick={() => navigate('/groups')}>
@@ -120,7 +120,7 @@ export function GroupDetailPage() {
   const latest = group.events[0]
 
   return (
-    <div className="space-y-6">
+    <div className="space-density">
       <div>
         <Link
           to="/groups"
@@ -130,11 +130,11 @@ export function GroupDetailPage() {
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="break-words font-mono text-xl font-semibold tracking-tight">
+            <h1 className="break-words font-mono text-2xl font-semibold tracking-tight">
               {group.exception_type ?? 'Unknown error'}
               {group.message ? `: ${group.message}` : ''}
             </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span className="font-mono">{group.fingerprint}</span>
               <span aria-hidden>·</span>
               <span>{group.count} occurrence{group.count === 1 ? '' : 's'}</span>

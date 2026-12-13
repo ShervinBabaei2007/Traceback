@@ -94,14 +94,14 @@ export function CodeBlock({ code, language = 'text', label, className }: CodeBlo
     <div className={cn('group relative overflow-hidden rounded-md border', className)}>
       {label && (
         <div className="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5">
-          <span className="text-xs font-medium text-muted-foreground">{label}</span>
+          <span className="text-sm font-medium text-muted-foreground">{label}</span>
           <button
             onClick={copy}
             className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={copied ? 'Copied' : 'Copy code'}
           >
             {copied ? (
-              <Check className="h-3 w-3 text-emerald-500" aria-hidden />
+              <Check className="h-3 w-3 text-emerald-600" aria-hidden />
             ) : (
               <Copy className="h-3 w-3" aria-hidden />
             )}
@@ -112,11 +112,11 @@ export function CodeBlock({ code, language = 'text', label, className }: CodeBlo
       {html ? (
         <div
           ref={containerRef}
-          className="shiki-wrapper overflow-x-auto text-xs [&_pre]:p-3 [&_pre]:leading-relaxed"
+          className="shiki-wrapper overflow-x-auto text-sm [&_pre]:p-4 [&_pre]:leading-relaxed"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        <pre className="overflow-x-auto bg-muted/40 p-3 font-mono text-xs leading-relaxed">
+        <pre className="overflow-x-auto bg-muted/40 p-4 font-mono text-sm leading-relaxed">
           <code>{code}</code>
         </pre>
       )}
@@ -127,7 +127,7 @@ export function CodeBlock({ code, language = 'text', label, className }: CodeBlo
           aria-label={copied ? 'Copied' : 'Copy code'}
         >
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden />
+            <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
           ) : (
             <Copy className="h-3.5 w-3.5" aria-hidden />
           )}

@@ -28,10 +28,10 @@ export function GroupsPage() {
   })
 
   return (
-    <div className="space-y-4">
+    <div className="space-density">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Error groups</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight">Error groups</h1>
+        <p className="text-base text-muted-foreground">
           Duplicate errors are grouped by deterministic fingerprint — one entry per unique issue.
         </p>
       </div>
@@ -49,7 +49,7 @@ export function GroupsPage() {
 
       {isError && (
         <Card className="border-destructive/40">
-          <p className="flex items-center gap-2 p-4 text-sm text-destructive">
+          <p className="flex items-center gap-2 p-4 text-base text-destructive">
             <AlertTriangle className="h-4 w-4" aria-hidden />
             Failed to load groups: {(error as Error)?.message}
           </p>
@@ -64,7 +64,7 @@ export function GroupsPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
+          <div className="p-10 text-center text-base text-muted-foreground">
             No groups found.{' '}
             <Link to="/analyze" className="text-primary underline underline-offset-4">
               Analyze a log
@@ -84,7 +84,7 @@ export function GroupsPage() {
                       <span className="font-semibold">{g.exception_type ?? 'Unknown'}</span>
                       {g.message ? `: ${g.message}` : ''}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                       <span className="font-mono">{g.fingerprint}</span> · first seen{' '}
                       {relativeTime(g.first_seen)} · last seen {relativeTime(g.last_seen)}
                       {g.open_count > 0 && ` · ${g.open_count} open`}

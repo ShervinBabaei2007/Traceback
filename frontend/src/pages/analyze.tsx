@@ -70,10 +70,10 @@ export function AnalyzePage() {
   const overLimit = text.length > MAX_CHARS
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-density">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Analyze errors</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight">Analyze errors</h1>
+        <p className="text-base text-muted-foreground">
           Paste a stack trace or upload a log file. Parsing, fingerprinting, and categorization
           happen locally; AI analysis is opt-in on the group page.
         </p>

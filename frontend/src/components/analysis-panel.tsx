@@ -294,7 +294,7 @@ export function AnalysisPanel({ fingerprint, analysis }: AnalysisPanelProps) {
             {hints.length > 0 && (
               <section className="rounded-lg border border-dashed p-4">
                 <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                  <Lightbulb className="h-4 w-4 text-amber-500" aria-hidden />
+                  <Lightbulb className="h-4 w-4 text-amber-600" aria-hidden />
                   Hints ({hintsShown}/{hints.length})
                 </h4>
                 {hintsShown > 0 && (
@@ -311,7 +311,7 @@ export function AnalysisPanel({ fingerprint, analysis }: AnalysisPanelProps) {
                 )}
                 {hintsShown < hints.length ? (
                   <Button size="sm" variant="outline" onClick={revealNextHint}>
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden />
                     {hintsShown === 0 ? 'Need a hint?' : 'Show next hint'}
                   </Button>
                 ) : (
