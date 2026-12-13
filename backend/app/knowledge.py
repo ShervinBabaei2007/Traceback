@@ -151,6 +151,10 @@ GLOSSARY: dict[str, dict[str, str]] = {
 CATEGORY_LESSONS: dict[str, dict] = {
     "database": {
         "label": "Database",
+        "code_example": """# Illustrative: handle "no rows" before using a query result
+row = cursor.fetchone()
+if row is None:
+    raise ValueError("no user with that id")  # decide your own contract""",
         "what_happened": "Your program asked the database for something it "
         "could not give: a table that does not exist, a row that violates a "
         "rule, or a connection that could not be made.",
@@ -174,6 +178,11 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "network": {
         "label": "Network",
+        "code_example": """# Illustrative: always set timeouts; retry a bounded number of times
+resp = requests.get(url, timeout=5)
+if resp.status_code >= 500:
+    time.sleep(2)  # back off, then retry once or twice — not forever
+resp.raise_for_status()""",
         "what_happened": "Your program tried to talk to another machine (or "
         "service) and the connection failed: refused, reset, timed out, or "
         "the name could not be resolved.",
@@ -198,6 +207,10 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "configuration": {
         "label": "Configuration",
+        "code_example": """# Illustrative: fail fast with a message that says what to do
+api_url = os.environ.get("API_URL")
+if not api_url:
+    raise SystemExit("API_URL is not set — copy .env.example to .env")""",
         "what_happened": "A setting your program needs is missing or wrong: "
         "a file path, an environment variable, a permission, or a port.",
         "concept": "environment-configuration",
@@ -221,6 +234,10 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "dependency": {
         "label": "Dependency",
+        "code_example": r"""# Illustrative: install into the environment you actually run
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt""",
         "what_happened": "Your program tried to load a package or module "
         "that is not installed (or not importable) in this environment.",
         "concept": "package-management",
@@ -245,6 +262,11 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "authentication": {
         "label": "Authentication",
+        "code_example": """# Illustrative: check identity and permission before the action
+if not session.user:
+    raise PermissionError("sign in first")
+if not session.user.can_edit(document):
+    raise PermissionError("this account may not edit that document")""",
         "what_happened": "A request was rejected because credentials were "
         "missing, wrong, expired, or lacked permission.",
         "concept": "authn-vs-authz",
@@ -267,6 +289,10 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "type": {
         "label": "Type",
+        "code_example": """# Illustrative: convert or validate at the boundary, once
+age = int(raw_age)              # raises loudly on "abc"
+if not isinstance(name, str):
+    name = str(name)            # normalize before using it""",
         "what_happened": "A value was used as the wrong kind of thing — "
         "often something that turned out to be empty (None/undefined/null) "
         "when the code expected data.",
@@ -290,6 +316,7 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "validation": {
         "label": "Validation",
+        "code_example": "# Illustrative: validate early, at the boundary\nif not isinstance(page, int) or page < 1:\n    page = 1  # or raise ValueError(f\"bad page: {page!r}\")",
         "what_happened": "A value failed a check: wrong format, missing "
         "key, out-of-range index, or an assertion that no longer holds.",
         "concept": "input-validation",
@@ -312,6 +339,7 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "syntax": {
         "label": "Syntax",
+        "code_example": "# Illustrative: a missing closing bracket\ndef greet(name):\n    return f\"hello {name}\"  # syntax errors stop the\n# whole file before any code runs — read the caret line",
         "what_happened": "The code could not be parsed: a bracket, quote, "
         "keyword, or indentation is wrong. The program never ran the "
         "offending line.",
@@ -334,6 +362,7 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "runtime": {
         "label": "Runtime",
+        "code_example": "# Illustrative: guard the operation, not the symptom\nif denominator == 0:\n    raise ValueError(\"denominator must not be zero\")\nresult = numerator / denominator",
         "what_happened": "The code ran but hit an invalid operation at that "
         "moment: division by zero, infinite recursion, or an operation the "
         "environment could not complete.",
@@ -356,6 +385,7 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "resource": {
         "label": "Resource",
+        "code_example": "# Illustrative: let context managers own the handle\nwith open(path) as f:  # closed for you, even on errors\n    data = f.read()",
         "what_happened": "The program ran out of something the system "
         "provides: memory, disk space, or open files.",
         "concept": "resource-management",
@@ -379,6 +409,7 @@ CATEGORY_LESSONS: dict[str, dict] = {
     },
     "other": {
         "label": "Other",
+        "code_example": "# Illustrative: narrow the failure down before fixing\ntry:\n    risky()\nexcept Exception:\n    import traceback; traceback.print_exc()  # full chain, real cause",
         "what_happened": "Something went wrong that does not fit a common "
         "pattern. The exception type and message are your best clues.",
         "concept": "systematic-debugging",
@@ -753,6 +784,7 @@ def build_lesson_context(parsed: ParsedTrace, category: str) -> dict:
         "how_to_prevent": lesson["prevention"],
         "hints": lesson["hints"],
         "category_label": lesson["label"],
+        "code_example": lesson["code_example"],
     }
 
 

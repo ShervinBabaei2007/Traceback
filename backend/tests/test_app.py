@@ -388,7 +388,7 @@ def test_build_lesson_context_answers_six_questions():
 
     context = knowledge.build_lesson_context(parse_log(PYTHON_LOG), "database")
     for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "concept_to_learn", "how_to_prevent", "hints"):
+                "code_example", "concept_to_learn", "how_to_prevent", "hints"):
         assert context.get(key), f"missing {key}"
     assert "routes.py" in context["where_it_happens"]
 
@@ -398,9 +398,23 @@ def test_basic_analysis_answers_six_questions():
 
     result = basic_analysis("OperationalError", "database", "no such table: users")
     for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "concept_to_learn", "how_to_prevent", "hints", "summary"):
+                "code_example", "concept_to_learn", "how_to_prevent", "hints",
+                "summary"):
         assert result.get(key), f"missing {key}"
     assert result["source"] == "baseline"
+
+
+def test_every_category_lesson_has_code_example():
+    """Every category must ship an illustrative snippet for the analysis
+    UI to render (plan: 'Illustrative code examples showing possible
+    corrections')."""
+    from app.knowledge import CATEGORY_LESSONS
+
+    assert CATEGORY_LESSONS, "no category lessons defined"
+    for category, lesson in CATEGORY_LESSONS.items():
+        example = lesson.get("code_example", "")
+        assert example.strip(), f"{category} is missing code_example"
+        assert len(example) <= 2000, f"{category} code_example too long"
 
 
 def test_ai_prompt_anti_hallucination_and_modes():
@@ -499,7 +513,7 @@ def test_analyze_with_mode_and_source_code(monkeypatch, client):
     # Baseline fallback must still answer all six questions.
     result = job["result"]
     for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "concept_to_learn", "how_to_prevent"):
+                "code_example", "concept_to_learn", "how_to_prevent"):
         assert result.get(key), f"missing {key} in analysis"
     assert result["mode"] == "advanced"
 

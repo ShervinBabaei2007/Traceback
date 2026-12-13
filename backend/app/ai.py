@@ -48,6 +48,7 @@ class AIAnalysis(BaseModel):
     where_it_happens: str = Field(default="", max_length=1000)
     why: list[str] = Field(default_factory=list, max_length=8)
     how_to_fix: list[str] = Field(default_factory=list, max_length=8)
+    code_example: str = Field(default="", max_length=2000)
     concept_to_learn: str = Field(default="", max_length=1000)
     how_to_prevent: list[str] = Field(default_factory=list, max_length=8)
     # Legacy / optional.
@@ -97,6 +98,7 @@ def basic_analysis(exception_type: str | None, category: str, message: str | Non
         "where_it_happens": lesson["where_it_happens"],
         "why": lesson["why"],
         "how_to_fix": lesson["how_to_fix"],
+        "code_example": lesson["code_example"],
         "concept_to_learn": lesson["concept_to_learn"],
         "how_to_prevent": lesson["how_to_prevent"],
         "hints": lesson["hints"],
@@ -129,6 +131,8 @@ def _fill_gaps(result: dict, exception_type: str | None, category: str,
         result["why"] = lesson["why"]
     if not result.get("how_to_fix"):
         result["how_to_fix"] = lesson["how_to_fix"]
+    if not result.get("code_example"):
+        result["code_example"] = lesson["code_example"]
     if not result.get("concept_to_learn"):
         result["concept_to_learn"] = lesson["concept_to_learn"]
     if not result.get("how_to_prevent"):
@@ -153,6 +157,8 @@ _ANTI_HALLUCINATION_RULES = (
     "confirmable against the code.\n"
     "- Recommendations are suggestions for a human developer; never include "
     "commands to execute automatically.\n"
+    "- 'code_example' must be clearly illustrative teaching code; never present "
+    "it as the user's real source code.\n"
     "- Respond ONLY with a JSON object, no prose before or after."
 )
 
@@ -176,6 +182,9 @@ _JSON_SHAPE = (
     "  where_it_happens (string, file/function/line from the stack frames),\n"
     "  why (array of hypothesis strings),\n"
     "  how_to_fix (array of concrete step strings),\n"
+    "  code_example (string: a SHORT illustrative code snippet showing a possible "
+    "fix; it is generic teaching material, never a quote or claim about the user's "
+    "actual file — use empty string if you cannot give a helpful one),\n"
     "  concept_to_learn (string, the underlying CS concept and why it matters),\n"
     "  how_to_prevent (array of strings)."
 )
@@ -366,6 +375,7 @@ def analyze_with_ai(exception_type: str | None, message: str | None, category: s
         "where_it_happens": analysis.where_it_happens,
         "why": analysis.why,
         "how_to_fix": analysis.how_to_fix,
+        "code_example": analysis.code_example,
         "concept_to_learn": analysis.concept_to_learn,
         "how_to_prevent": analysis.how_to_prevent,
         "root_causes": analysis.root_causes,

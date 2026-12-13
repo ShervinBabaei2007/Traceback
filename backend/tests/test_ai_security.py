@@ -73,7 +73,7 @@ def test_analyze_with_ai_offline_falls_back_to_baseline(monkeypatch):
     assert any("unavailable" in e.lower() for e in result["evidence"])
     # Baseline still answers all six educational questions.
     for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "concept_to_learn", "how_to_prevent"):
+                "code_example", "concept_to_learn", "how_to_prevent"):
         assert result.get(key), f"missing {key}"
 
 
@@ -151,6 +151,28 @@ def test_analyze_with_ai_valid_response_is_used(monkeypatch):
         assert result["summary"] == "Division by zero in calc.py."
         # Gaps are filled from the deterministic lesson context.
         assert result["concept_to_learn"]
+        assert result["code_example"]  # filled from lesson (model omitted it)
+    finally:
+        srv.shutdown()
+
+
+def test_analyze_with_ai_keeps_model_code_example(monkeypatch):
+    """A code_example supplied by the model must not be overwritten by the
+    deterministic lesson fallback."""
+    example = "if b == 0:\n    raise ValueError('b must not be zero')"
+    payload = {
+        "choices": [{"message": {"content": json.dumps({
+            "summary": "Division by zero.",
+            "code_example": example,
+        })}}],
+    }
+    srv, url = serve(_respond_with(json.dumps(payload).encode()))
+    try:
+        monkeypatch.setattr(ai, "POLYSTRATA_URL", url)
+        result = ai.analyze_with_ai("ZeroDivisionError", "division by zero",
+                                    "runtime", [], SAMPLE_LOG)
+        assert result["source"] == "ai"
+        assert result["code_example"] == example
     finally:
         srv.shutdown()
 
