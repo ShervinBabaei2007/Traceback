@@ -91,6 +91,61 @@ npx vite preview --outDir dist
 This renders the offline public demo (pre-generated sample analyses) and works
 from any static host, including GitHub Pages.
 
+### Deploying the demo to GitHub Pages (exact steps)
+
+The demo build uses **relative asset paths** (`base: './'` in demo mode), so it
+works correctly on a GitHub Pages *project* site such as
+`https://<user>.github.io/Traceback/` — no extra configuration needed.
+
+**Before publishing anything, review the build yourself and get explicit
+approval if this is someone else's repository or organization.**
+
+1. Build the demo output:
+
+   ```bash
+   cd frontend
+   npm ci
+   npm run build:demo        # outputs to frontend/dist-demo
+   ```
+
+2. Verify it locally before uploading:
+
+   ```bash
+   npx vite preview --outDir dist-demo
+   # open the printed URL; the demo must work fully offline (no backend)
+   ```
+
+3. Publish `dist-demo` as the `gh-pages` branch. Dependency-free approach —
+   push the build output from a scratch repository:
+
+   ```bash
+   rm -rf /tmp/traceback-gh-pages
+   cp -r frontend/dist-demo /tmp/traceback-gh-pages
+   cd /tmp/traceback-gh-pages
+   git init -b gh-pages
+   git add -A
+   git commit -m "Deploy demo build"
+   git remote add origin https://github.com/<user>/Traceback.git
+   git push origin gh-pages
+   ```
+
+   (If a `gh-pages` branch already exists with previous deployments, use
+   `git push --force origin gh-pages` — this **replaces** the old deployment.)
+
+4. Enable Pages: on GitHub open **Settings → Pages** and set
+   *Source: Deploy from a branch*, *Branch: `gh-pages`*, folder */ (root)*.
+   After a minute the demo is live at `https://<user>.github.io/Traceback/`.
+
+Alternative: GitHub Actions deployment (Settings → Pages → Source:
+GitHub Actions) also works — it needs a small workflow file that uploads
+`frontend/dist-demo` with `actions/upload-pages-artifact`. The branch method
+above needs no workflow and is easier to audit by hand.
+
+**What is (and is not) deployed:** the demo contains only pre-generated sample
+analyses, clearly labelled as demo data. No user logs, no database, and no AI
+inference leave your machine — the static site cannot access your local
+Traceback backend.
+
 ## Docker (optional)
 
 Docker is optional — the direct installation above is the recommended default.
