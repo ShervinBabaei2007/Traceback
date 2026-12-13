@@ -1,7 +1,7 @@
 """SQLite + SQLAlchemy setup."""
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import DATABASE_URL
@@ -19,6 +19,21 @@ class Base(DeclarativeBase):
     pass
 
 
+def _migrate_error_events() -> None:
+    """Add columns introduced after the first release (SQLite-safe).
+
+    create_all() only creates missing tables, never new columns, so existing
+    databases need a small ALTER TABLE. Existing rows are untouched.
+    """
+    inspector = inspect(engine)
+    if "error_events" not in inspector.get_table_names():
+        return
+    columns = {col["name"] for col in inspector.get_columns("error_events")}
+    if "source_code" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE error_events ADD COLUMN source_code TEXT"))
+
+
 def init_db() -> None:
     """Create tables and the parent directory for the SQLite file."""
     if DATABASE_URL.startswith("sqlite:///"):
@@ -28,6 +43,7 @@ def init_db() -> None:
     from . import models  # noqa: F401
 
     Base.metadata.create_all(engine)
+    _migrate_error_events()
 
 
 def get_db():

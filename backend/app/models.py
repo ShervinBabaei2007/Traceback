@@ -30,6 +30,9 @@ class ErrorEvent(Base):
     filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="open")  # open | resolved | ignored
     analysis: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Optional source code the user attached to help the AI. None means the
+    # user provided no source, and analyses must not invent code claims.
+    source_code: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -47,3 +50,20 @@ class AnalysisJob(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
+
+
+class LearningEvent(Base):
+    """One learning interaction, used to build the learner's progress.
+
+    Recorded from real interactions only (never fabricated): analyzing an
+    error, revealing a hint, opening a glossary term, completing an example.
+    """
+
+    __tablename__ = "learning_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(40), index=True)
+    # analyzed | hint_revealed | glossary_viewed | example_completed |
+    # exercise_completed | mode_changed
+    detail: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
