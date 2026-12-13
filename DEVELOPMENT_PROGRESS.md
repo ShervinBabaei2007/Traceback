@@ -107,6 +107,14 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Docs synced**: README (extension screenshots + provenance note + updated limitations), CHANGELOG (41 extension tests, Fixed section, known limitations), extension README (publishing steps reference the committed captures), INTERVIEW_GUIDE and PORTFOLIO_CASE_STUDY test counts.
 - Local tag `v1.0.0-rc.1` moved onto the finalization commit. Nothing pushed, published, or deployed (requires authorization).
 
+### M15 — Requirement-by-requirement audit vs IMPLEMENTATION_PLAN.md ✅
+- **Full audit performed**: every plan requirement and DoD item checked against the repo (manifest, source, tests, CI, docs, benchmarks, builds). All Phase 1–7 requirements verified with evidence except three gaps, all now fixed:
+  1. **Illustrative code examples** (plan Phase 1): new `code_example` field end-to-end — per-category snippets in `knowledge.py` (all 11 categories, regression-tested), `AIAnalysis` schema + prompt shaping with an anti-hallucination rule (never presented as the user's file), baseline + gap-fill, rendered in the extension sidebar (`<pre>` via textContent) and the web app (live panel + mirrored demo component, `CodeBlock` with disclaimer), demo data regenerated from the real pipeline. Commits `7a2d48c`, `3dccf35`, `502aead`.
+  2. **Exact deployment instructions** (plan Phase 2): step-by-step GitHub Pages publish procedure added to `docs/INSTALLATION.md` (relative-base demo build, local preview verification, dependency-free `gh-pages` publish, Pages settings, Actions alternative, what-is/is-not deployed). Commit `bc3eaaa`.
+  3. **Format check in CI** (plan Phase 5): `ruff format` applied across the backend (12 files, mechanical; commit `e634ec6`), `ruff format --check app tests` added to the CI backend job, ruff pinned `>=0.17,<0.18` for formatter stability. Commit `3905bbd`.
+- **Re-verified at HEAD**: backend 60/60 (58 + 2 new code_example tests), frontend 37/37 (35 + 2 new) with `tsc` clean, extension 42/42 (41 + 1 new) with `tsc` clean, `ruff check` + `ruff format --check` clean, production build ✓ (3.98s), demo build ✓ (3.60s), VSIX packaged ✓ (14 files, 28.84 KB).
+- README / extension README feature lists mention the new code examples. Local tag `v1.0.0-rc.1` moved to the audited HEAD. Nothing pushed, published, or deployed (requires authorization).
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.
