@@ -220,7 +220,9 @@ A: Three guardrails. First, the basics (glossary, category lessons, practice err
 
 ## 6. Quick facts for recall
 
-- **Stack**: React 18 + TS (strict) + Vite + Tailwind 3.4 + TanStack Query + React Router + Recharts + Shiki (core build, JS regex engine) + sonner ‖ FastAPI + Pydantic v2 + SQLAlchemy 2 + SQLite + httpx ‖ pytest (35 tests, all passing).
+- **Stack**: React 18 + TS (strict) + Vite + Tailwind 3.4 + TanStack Query + React Router + Recharts + Shiki (core build, JS regex engine) + sonner ‖ FastAPI + Pydantic v2 + SQLAlchemy 2 + SQLite + httpx ‖ TypeScript VS Code extension (no analysis logic — HTTP client only).
+- **Testing**: 58 backend tests (pytest, real tiny HTTP servers for AI), 35 frontend tests (vitest + Testing Library), 39 extension tests (node:test with a vscode stub); ruff lint; GitHub Actions CI runs all three plus production builds and VSIX packaging.
+- **Benchmarks**: `benchmarks/` runs 21 deliberately broken py/js programs, captures real tracebacks, measures the pipeline (verified run: 21/21 parsing, 21/21 categorization, 2/2 duplicate groups, 0 collisions, median 0.2 ms) and live AI accuracy (18/21 relevant; 3 server timeouts fell back to baseline — reported honestly).
 - **AI**: PolyStrata `http://localhost:8080/v1`, model `qwen4-35b-a3b-ud-q4_k_xl`, six-question schema (what/where/why/fix/concept/prevent) with beginner/advanced modes; baseline fallback verified via tests.
 - **Fingerprint**: `sha256(language|exception|norm_message|frame_sig)[:16]`.
 - **Categories**: database, network, configuration, dependency, authentication, type, validation, runtime, resource, syntax, other.
