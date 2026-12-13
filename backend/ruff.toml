@@ -1,0 +1,18 @@
+# Ruff configuration for the Traceback backend.
+# Run:  .venv/bin/python -m ruff check app tests
+# Fix:  .venv/bin/python -m ruff check app tests --fix
+line-length = 100
+target-version = "py311"
+
+[lint]
+# E/W: pycodestyle, F: Pyflakes, I: isort, B: bugbear, UP: pyupgrade,
+# SIM: simplify, RUF: ruff-specific checks.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[lint.per-file-ignores]
+# Tests may use private helpers and assert-heavy patterns; keep it simple.
+"tests/*" = ["E501"]
+
+[lint.flake8-bugbear]
+# FastAPI's documented style puts Depends()/File() in parameter defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]

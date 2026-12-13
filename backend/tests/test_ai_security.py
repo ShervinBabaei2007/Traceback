@@ -10,13 +10,14 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from conftest import free_port, serve  # noqa: E402
+from conftest import free_port, serve
 
-from app import ai  # noqa: E402
-from app.ai import AIAnalysis, _extract_json, _repair_truncated_json  # noqa: E402
+from app import ai
+from app.ai import AIAnalysis, _extract_json, _repair_truncated_json
 
 SAMPLE_LOG = """Traceback (most recent call last):
   File "calc.py", line 5, in divide
@@ -53,9 +54,9 @@ def test_repair_truncated_json():
 def test_ai_analysis_schema_enforced():
     valid = AIAnalysis.model_validate({"summary": "Everything broke."})
     assert valid.summary == "Everything broke."
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         AIAnalysis.model_validate({})  # summary is required
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         AIAnalysis.model_validate({"summary": ""})  # must be non-empty
 
 
@@ -287,8 +288,8 @@ def test_upload_binary_garbage_is_replaced_not_rejected():
 def test_oversized_paste_rejected():
     from fastapi.testclient import TestClient
 
-    from app.main import app
     from app.config import MAX_PASTE_CHARS
+    from app.main import app
 
     with TestClient(app) as client:
         resp = client.post("/api/events", json={"text": "A" * (MAX_PASTE_CHARS + 1)})

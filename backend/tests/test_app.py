@@ -12,7 +12,7 @@ import os
 # Use an isolated in-memory-ish SQLite DB for tests.
 os.environ["DATABASE_URL"] = "sqlite:///./test_traceback.db"
 
-from app.main import app  # noqa: E402
+from app.main import app
 
 PYTHON_LOG = """Traceback (most recent call last):
   File "/srv/app/api/routes.py", line 42, in get_user

@@ -256,9 +256,8 @@ def _repair_truncated_json(text: str) -> Any:
             last_meaningful = ch
         if ch in "{[":
             stack.append(ch)
-        elif ch in "}]":
-            if stack:
-                stack.pop()
+        elif ch in "]}" and stack:
+            stack.pop()
     if in_string:
         # Truncated inside a string literal: drop the partial element by
         # cutting back to the last structural boundary (comma / open bracket).

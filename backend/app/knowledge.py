@@ -670,7 +670,12 @@ DATABASE_URL=postgres://localhost:5432/app""",
         "language": "javascript",
         "title": "SyntaxError: unexpected token",
         "category": "syntax",
-        "log": "/home/dev/app/src/server.js:7\n  const greeting = \"hello;\n                       ^\n\nSyntaxError: Invalid or unexpected token\n",
+        "log": (
+            "/home/dev/app/src/server.js:7\n"
+            '  const greeting = "hello;\n'
+            "                       ^\n\n"
+            "SyntaxError: Invalid or unexpected token\n"
+        ),
         "what_happened": "The JavaScript engine could not parse the file: "
         "a string was opened with a quote but never closed.",
         "where": "server.js, line 7 — the caret points at the offending "

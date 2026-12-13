@@ -120,12 +120,15 @@ def parse_python(text: str) -> ParsedTrace | None:
         if not stripped:
             continue
         m = _PY_EXC_RE.match(stripped)
-        if m and (m.group("type") in _PY_KNOWN_TYPES or "." in m.group("type") or m.group("msg")):
-            # Prefer the last exception-looking line (innermost cause) unless it's
-            # obviously a code line.
-            if not stripped.startswith(("File ", "return", "raise", "await")):
-                exception_type = m.group("type").split(".")[-1]
-                message = m.group("msg") or None
+        # Prefer the last exception-looking line (innermost cause) unless it's
+        # obviously a code line.
+        if (
+            m
+            and (m.group("type") in _PY_KNOWN_TYPES or "." in m.group("type") or m.group("msg"))
+            and not stripped.startswith(("File ", "return", "raise", "await"))
+        ):
+            exception_type = m.group("type").split(".")[-1]
+            message = m.group("msg") or None
 
     parsed = ParsedTrace(
         language="python",

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -574,7 +574,7 @@ def stats(db: Session = Depends(get_db)):
     }
 
     # Events per day for the last 14 days.
-    since = datetime.now(timezone.utc) - timedelta(days=13)
+    since = datetime.now(UTC) - timedelta(days=13)
     since = since.replace(hour=0, minute=0, second=0, microsecond=0)
     recent_rows = (
         db.query(ErrorEvent.created_at)
@@ -587,7 +587,7 @@ def stats(db: Session = Depends(get_db)):
         per_day[day] = 0
     for (created_at,) in recent_rows:
         if created_at and created_at.tzinfo is None:
-            created_at = created_at.replace(tzinfo=timezone.utc)
+            created_at = created_at.replace(tzinfo=UTC)
         if created_at:
             key = created_at.date().isoformat()
             if key in per_day:
