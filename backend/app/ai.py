@@ -7,6 +7,12 @@ Design rules:
   to the deterministic baseline analysis instead of failing the request.
 - AI output is *interpretation only*. Traceback never executes anything the
   model produces; recommendations are displayed as text suggestions.
+- The model must only use information present in the log/frames/source code
+  it is given. When no source code is provided it must not claim what code
+  does; causes are always labelled as hypotheses.
+- Every analysis answers the six educational questions (what happened,
+  where, why, how to fix, concept to learn, how to prevent). Deterministic
+  lesson context from knowledge.py fills any question the model leaves out.
 """
 from __future__ import annotations
 
@@ -18,7 +24,9 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
-from .config import AI_TIMEOUT_SECONDS, POLYSTRATA_MODEL, POLYSTRATA_URL
+from .config import AI_TIMEOUT_SECONDS, MAX_SOURCE_CODE_CHARS, POLYSTRATA_MODEL, POLYSTRATA_URL
+from .knowledge import build_lesson_context
+from .parsers import Frame, ParsedTrace
 
 logger = logging.getLogger("traceback.ai")
 
@@ -28,55 +36,75 @@ logger = logging.getLogger("traceback.ai")
 
 
 class AIAnalysis(BaseModel):
-    """Validated AI response shape."""
+    """Validated AI response shape.
+
+    The six educational questions are the primary fields. The legacy fields
+    (root_causes/evidence/recommendations) are kept optional so older
+    prompts and simple answers still validate.
+    """
 
     summary: str = Field(min_length=1, max_length=2000)
+    what_happened: str = Field(default="", max_length=2000)
+    where_it_happens: str = Field(default="", max_length=1000)
+    why: list[str] = Field(default_factory=list, max_length=8)
+    how_to_fix: list[str] = Field(default_factory=list, max_length=8)
+    concept_to_learn: str = Field(default="", max_length=1000)
+    how_to_prevent: list[str] = Field(default_factory=list, max_length=8)
+    # Legacy / optional.
     root_causes: list[str] = Field(default_factory=list, max_length=8)
     evidence: list[str] = Field(default_factory=list, max_length=8)
     recommendations: list[str] = Field(default_factory=list, max_length=8)
 
 
-def basic_analysis(exception_type: str | None, category: str, message: str | None) -> dict:
-    """Deterministic analysis used when AI is unavailable or returns junk."""
-    causes: list[str] = []
-    tips: list[str] = []
+# ---------------------------------------------------------------------------
+# Deterministic baseline (used when AI is unavailable or returns junk)
+# ---------------------------------------------------------------------------
 
-    if category == "database":
-        causes.append("A database query failed (connection, schema, or constraint issue).")
-        tips.append("Check database connectivity and recent schema migrations.")
-        tips.append("Inspect the failing query and the rows/keys it references.")
-    elif category == "network":
-        causes.append("A network operation failed (connection, DNS, or timeout).")
-        tips.append("Verify the target service is running and reachable.")
-        tips.append("Look for retry/timeout configuration around the failing call.")
-    elif category == "configuration":
-        causes.append("Missing or invalid configuration (env var, file path, or permission).")
-        tips.append("Confirm required environment variables and file paths exist.")
-    elif category == "dependency":
-        causes.append("A module or package could not be resolved.")
-        tips.append("Check installed dependencies against the import/require statement.")
-    elif category == "type":
-        causes.append("A value was used as the wrong type (often undefined/null).")
-        tips.append("Add guards or checks before using the value at the failing line.")
-    elif category == "validation":
-        causes.append("Input failed validation or an expected key/index was missing.")
-        tips.append("Log the offending input at the failure point and validate earlier.")
-    else:
-        causes.append(f"{exception_type or 'An error'} occurred at the reported location.")
-        tips.append("Open the top frame in the stack trace and inspect local state there.")
+
+def _lesson_parsed(exception_type: str | None, message: str | None,
+                   frames: list[dict] | None) -> ParsedTrace:
+    """Rebuild a light ParsedTrace from stored fields for lesson context."""
+    parsed = ParsedTrace(exception_type=exception_type, message=message)
+    for f in (frames or [])[:3]:
+        parsed.frames.append(
+            Frame(
+                file=f.get("file"),
+                function=f.get("function"),
+                line=f.get("line"),
+                column=f.get("column"),
+                raw=f.get("raw", ""),
+            )
+        )
+    return parsed
+
+
+def basic_analysis(exception_type: str | None, category: str, message: str | None,
+                   frames: list[dict] | None = None) -> dict:
+    """Deterministic analysis used when AI is unavailable or returns junk."""
+    parsed = _lesson_parsed(exception_type, message, frames)
+    lesson = build_lesson_context(parsed, category)
 
     if exception_type:
-        causes.insert(0, f"Exception raised: {exception_type}.")
+        lesson["what_happened"] = (
+            f"Exception raised: {exception_type}. " + lesson["what_happened"]
+        )
     if message:
-        causes.append(f"Reported message: {message[:300]}")
-    tips.append("Use the stack frames below to reproduce the error with a minimal input.")
+        lesson["what_happened"] += f" Reported message: {message[:300]}"
 
     return {
         "summary": basic_summary(exception_type, message, category),
-        "root_causes": causes,
+        "what_happened": lesson["what_happened"],
+        "where_it_happens": lesson["where_it_happens"],
+        "why": lesson["why"],
+        "how_to_fix": lesson["how_to_fix"],
+        "concept_to_learn": lesson["concept_to_learn"],
+        "how_to_prevent": lesson["how_to_prevent"],
+        "hints": lesson["hints"],
+        "root_causes": [],
         "evidence": ["Deterministic baseline analysis (AI unavailable or response invalid)."],
-        "recommendations": tips,
+        "recommendations": lesson["how_to_fix"],
         "source": "baseline",
+        "mode": "beginner",
     }
 
 
@@ -86,37 +114,119 @@ def basic_summary(exception_type: str | None, message: str | None, category: str
     return f"{et}{msg} (category: {category})"
 
 
+def _fill_gaps(result: dict, exception_type: str | None, category: str,
+               message: str | None, frames: list[dict] | None) -> dict:
+    """Fill any of the six questions the model left empty from the
+    deterministic lesson context, so every analysis answers all six."""
+    lesson = build_lesson_context(
+        _lesson_parsed(exception_type, message, frames), category
+    )
+    if not result.get("what_happened"):
+        result["what_happened"] = lesson["what_happened"]
+    if not result.get("where_it_happens"):
+        result["where_it_happens"] = lesson["where_it_happens"]
+    if not result.get("why"):
+        result["why"] = lesson["why"]
+    if not result.get("how_to_fix"):
+        result["how_to_fix"] = lesson["how_to_fix"]
+    if not result.get("concept_to_learn"):
+        result["concept_to_learn"] = lesson["concept_to_learn"]
+    if not result.get("how_to_prevent"):
+        result["how_to_prevent"] = lesson["how_to_prevent"]
+    result.setdefault("hints", lesson["hints"])
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Prompting + HTTP
 # ---------------------------------------------------------------------------
 
-SYSTEM_PROMPT = (
-    "You are a senior debugging assistant for application logs. "
-    "Respond ONLY with a JSON object with keys: "
-    "summary (string), root_causes (array of strings), "
-    "evidence (array of strings), recommendations (array of strings). "
-    "Be concrete and reference the stack frames. Do not invent facts not "
-    "present in the log. Recommendations must be suggestions for a human "
-    "developer; never include commands to execute automatically. "
-    "Keep the whole response under 350 words so it is not truncated."
+_ANTI_HALLUCINATION_RULES = (
+    "Rules you must follow:\n"
+    "- Use ONLY information present in the log, stack frames, and any source "
+    "code provided below. Never invent file names, function behaviour, or "
+    "values.\n"
+    "- If no source code was provided, do NOT describe or claim what specific "
+    "code does. Say explicitly that the source was not provided and frame "
+    "causes as hypotheses to verify.\n"
+    "- Present root causes as hypotheses ('likely', 'possibly'), each "
+    "confirmable against the code.\n"
+    "- Recommendations are suggestions for a human developer; never include "
+    "commands to execute automatically.\n"
+    "- Respond ONLY with a JSON object, no prose before or after."
+)
+
+_BEGINNER_STYLE = (
+    "Audience: a first-year computer science student seeing this error for "
+    "the first time. Use plain language, define any technical term in a few "
+    "words, keep sentences short, and make 'how_to_fix' a gentle step-by-step "
+    "list. Keep the whole response under 350 words."
+)
+
+_ADVANCED_STYLE = (
+    "Audience: an experienced developer. Be concise and technical: precise "
+    "root-cause hypotheses tied to specific frames, concrete fix options "
+    "with trade-offs. Keep the whole response under 400 words."
+)
+
+_JSON_SHAPE = (
+    "Return a JSON object with exactly these keys:\n"
+    "  summary (string, one or two sentences),\n"
+    "  what_happened (string, plain description of the failure),\n"
+    "  where_it_happens (string, file/function/line from the stack frames),\n"
+    "  why (array of hypothesis strings),\n"
+    "  how_to_fix (array of concrete step strings),\n"
+    "  concept_to_learn (string, the underlying CS concept and why it matters),\n"
+    "  how_to_prevent (array of strings)."
 )
 
 
+def _system_prompt(mode: str) -> str:
+    style = _ADVANCED_STYLE if mode == "advanced" else _BEGINNER_STYLE
+    return (
+        "You are a senior debugging assistant teaching a beginner-friendly "
+        "error analysis.\n\n"
+        + _JSON_SHAPE
+        + "\n\n"
+        + style
+        + "\n\n"
+        + _ANTI_HALLUCINATION_RULES
+    )
+
+
 def build_prompt(exception_type: str | None, message: str | None, category: str,
-                 frames: list[dict], log_excerpt: str) -> str:
+                 frames: list[dict], log_excerpt: str,
+                 source_code: str | None = None) -> str:
     frame_lines = "\n".join(
         f"  - {f.get('file') or '?'}:{f.get('line') or '?'} in {f.get('function') or '<anon>'}"
         for f in frames[:10]
     )
-    return (
-        f"Analyze this application error.\n\n"
-        f"Exception type: {exception_type or 'unknown'}\n"
-        f"Message: {message or 'none'}\n"
-        f"Category: {category}\n\n"
-        f"Stack frames (most recent first):\n{frame_lines or '  - none parsed'}\n\n"
-        f"Log excerpt:\n```\n{log_excerpt[:4000]}\n```\n\n"
-        "Return the JSON object now."
-    )
+    parts = [
+        "Analyze this application error.\n",
+        f"Exception type: {exception_type or 'unknown'}",
+        f"Message: {message or 'none'}",
+        f"Category: {category}\n",
+        "Stack frames (most recent first):",
+        frame_lines or "  - none parsed",
+        "\nLog excerpt:",
+        "```",
+        log_excerpt[:4000],
+        "```",
+    ]
+    if source_code and source_code.strip():
+        parts.append(
+            "\nSource code provided by the user (this IS ground truth for "
+            "what the code does; quote lines from it when relevant):\n"
+            "```\n" + source_code[:MAX_SOURCE_CODE_CHARS] + "\n```"
+        )
+    else:
+        parts.append(
+            "\nNo source code was provided. Do not claim what the code does; "
+            "reason only from the log and frames, and label causes as "
+            "hypotheses."
+        )
+    parts.append("\nReturn the JSON object now.")
+    return "\n".join(parts)
 
 
 def _repair_truncated_json(text: str) -> Any:
@@ -195,17 +305,19 @@ def _extract_json(text: str) -> Any:
 
 
 def analyze_with_ai(exception_type: str | None, message: str | None, category: str,
-                    frames: list[dict], log_excerpt: str) -> dict:
+                    frames: list[dict], log_excerpt: str,
+                    mode: str = "beginner", source_code: str | None = None) -> dict:
     """Call the local PolyStrata endpoint and validate the response.
 
     Raises nothing for expected failures: on timeout, connection error, or
     invalid JSON it falls back to `basic_analysis` with source="baseline".
     """
-    prompt = build_prompt(exception_type, message, category, frames, log_excerpt)
+    prompt = build_prompt(exception_type, message, category, frames, log_excerpt,
+                          source_code=source_code)
     payload = {
         "model": POLYSTRATA_MODEL,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": _system_prompt(mode)},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.2,
@@ -220,11 +332,12 @@ def analyze_with_ai(exception_type: str | None, message: str | None, category: s
             data = resp.json()
     except (httpx.HTTPError, ValueError) as exc:
         logger.warning("PolyStrata request failed: %s", exc)
-        result = basic_analysis(exception_type, category, message)
+        result = basic_analysis(exception_type, category, message, frames)
         result["evidence"] = [
             "AI server unavailable or timed out; deterministic baseline analysis shown.",
             f"Endpoint: {POLYSTRATA_URL}",
         ]
+        result["mode"] = mode
         return result
 
     content = (
@@ -234,26 +347,36 @@ def analyze_with_ai(exception_type: str | None, message: str | None, category: s
     parsed = _extract_json(content) if content else None
     if not isinstance(parsed, dict):
         logger.warning("AI returned unparseable content; using baseline.")
-        result = basic_analysis(exception_type, category, message)
+        result = basic_analysis(exception_type, category, message, frames)
         result["evidence"] = ["AI response was not valid JSON; deterministic baseline shown."]
+        result["mode"] = mode
         return result
 
     try:
         analysis = AIAnalysis.model_validate(parsed)
     except ValidationError as exc:
         logger.warning("AI response failed schema validation: %s", exc.errors()[0]["msg"])
-        result = basic_analysis(exception_type, category, message)
+        result = basic_analysis(exception_type, category, message, frames)
         result["evidence"] = ["AI response failed schema validation; deterministic baseline shown."]
+        result["mode"] = mode
         return result
 
-    return {
+    result = {
         "summary": analysis.summary,
+        "what_happened": analysis.what_happened,
+        "where_it_happens": analysis.where_it_happens,
+        "why": analysis.why,
+        "how_to_fix": analysis.how_to_fix,
+        "concept_to_learn": analysis.concept_to_learn,
+        "how_to_prevent": analysis.how_to_prevent,
         "root_causes": analysis.root_causes,
         "evidence": analysis.evidence,
-        "recommendations": analysis.recommendations,
+        "recommendations": analysis.recommendations or analysis.how_to_fix,
         "source": "ai",
         "model": POLYSTRATA_MODEL,
+        "mode": mode,
     }
+    return _fill_gaps(result, exception_type, category, message, frames)
 
 
 def check_ai_server() -> dict:

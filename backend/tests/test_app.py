@@ -348,3 +348,183 @@ def test_analysis_job_falls_back_without_server(monkeypatch, client):
 def test_404s(client):
     assert client.get("/api/events/999999").status_code == 404
     assert client.get("/api/groups/nonexistent").status_code == 404
+    assert client.get("/api/learn/examples/nope").status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Educational knowledge base (unit)
+# ---------------------------------------------------------------------------
+
+
+def test_knowledge_examples_are_well_formed():
+    from app import knowledge
+
+    assert len(knowledge.EXAMPLE_ERRORS) >= 6
+    languages = {ex["language"] for ex in knowledge.EXAMPLE_ERRORS}
+    assert languages == {"python", "javascript"}
+    required = {"id", "language", "title", "category", "log", "what_happened",
+                "where", "why", "fix_steps", "before_code", "after_code",
+                "concept", "prevention", "hints"}
+    for ex in knowledge.EXAMPLE_ERRORS:
+        assert required <= set(ex), f"example {ex.get('id')} missing fields"
+        assert ex["category"] in knowledge.CATEGORY_LESSONS
+        assert len(ex["hints"]) == 3  # progressive hints
+        # Every example's log must actually parse with the real parsers.
+        from app.parsers import parse_log
+
+        parsed = parse_log(ex["log"])
+        assert parsed.language == ex["language"], ex["id"]
+
+
+def test_build_lesson_context_answers_six_questions():
+    from app import knowledge
+    from app.parsers import parse_log
+
+    context = knowledge.build_lesson_context(parse_log(PYTHON_LOG), "database")
+    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
+                "concept_to_learn", "how_to_prevent", "hints"):
+        assert context.get(key), f"missing {key}"
+    assert "routes.py" in context["where_it_happens"]
+
+
+def test_basic_analysis_answers_six_questions():
+    from app.ai import basic_analysis
+
+    result = basic_analysis("OperationalError", "database", "no such table: users")
+    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
+                "concept_to_learn", "how_to_prevent", "hints", "summary"):
+        assert result.get(key), f"missing {key}"
+    assert result["source"] == "baseline"
+
+
+def test_ai_prompt_anti_hallucination_and_modes():
+    from app import ai
+
+    # Without source code the prompt must forbid code claims.
+    prompt = ai.build_prompt("TypeError", "boom", "type", [], "log text")
+    assert "No source code was provided" in prompt
+
+    # With source code it is included and labelled as ground truth.
+    prompt = ai.build_prompt("TypeError", "boom", "type", [], "log text",
+                             source_code="def f(): return 1")
+    assert "ground truth" in prompt
+    assert "def f(): return 1" in prompt
+
+    beginner = ai._system_prompt("beginner")
+    advanced = ai._system_prompt("advanced")
+    assert "first-year" in beginner
+    assert "experienced developer" in advanced
+    for prompt_text in (beginner, advanced):
+        assert "ONLY" in prompt_text  # JSON-only rule
+        assert "hypotheses" in prompt_text  # causes must be hypotheses
+
+
+# ---------------------------------------------------------------------------
+# Learning endpoints (API)
+# ---------------------------------------------------------------------------
+
+
+def test_learn_glossary_and_categories(client):
+    resp = client.get("/api/learn/glossary")
+    assert resp.status_code == 200
+    terms = resp.json()["terms"]
+    assert len(terms) >= 15
+    assert all({"term", "definition"} <= set(t) for t in terms)
+
+    resp = client.get("/api/learn/categories")
+    assert resp.status_code == 200
+    cats = resp.json()["categories"]
+    assert any(c["category"] == "database" for c in cats)
+
+
+def test_learn_examples_endpoints(client):
+    resp = client.get("/api/learn/examples")
+    assert resp.status_code == 200
+    examples = resp.json()["examples"]
+    assert len(examples) >= 6
+
+    resp = client.get(f"/api/learn/examples/{examples[0]['id']}")
+    assert resp.status_code == 200
+    detail = resp.json()
+    assert detail["log"]
+    assert detail["before_code"] and detail["after_code"]
+
+
+def test_event_with_source_code(client):
+    resp = client.post("/api/events", json={
+        "text": JS_LOG,
+        "source_code": "function buildChart(data) { return data.items.map(f); }",
+    })
+    assert resp.status_code == 201
+    ev = resp.json()["event"]
+    assert ev["has_source_code"] is True
+    # List responses stay lean: no full source code.
+    assert "source_code" not in ev
+
+    detail = client.get(f"/api/events/{ev['id']}").json()
+    assert "data.items.map" in detail["source_code"]
+
+
+def test_analyze_with_mode_and_source_code(monkeypatch, client):
+    from app import ai as ai_module
+
+    monkeypatch.setattr(ai_module, "POLYSTRATA_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setattr(ai_module, "AI_TIMEOUT_SECONDS", 1)
+
+    resp = client.post("/api/events", json={"text": PYTHON_LOG})
+    fp = resp.json()["event"]["fingerprint"]
+
+    resp = client.post(f"/api/groups/{fp}/analyze", json={
+        "mode": "advanced",
+        "source_code": "def get_user(uid): ...",
+    })
+    assert resp.status_code == 202
+    assert resp.json()["mode"] == "advanced"
+
+    import time
+
+    job_id = resp.json()["job_id"]
+    for _ in range(50):
+        job = client.get(f"/api/analysis/jobs/{job_id}").json()
+        if job["status"] in ("done", "failed"):
+            break
+        time.sleep(0.1)
+    assert job["status"] == "done"
+    # Baseline fallback must still answer all six questions.
+    result = job["result"]
+    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
+                "concept_to_learn", "how_to_prevent"):
+        assert result.get(key), f"missing {key} in analysis"
+    assert result["mode"] == "advanced"
+
+
+def test_invalid_analyze_mode_rejected(client):
+    group = next(g for g in client.get("/api/groups").json()["groups"])
+    resp = client.post(f"/api/groups/{group['fingerprint']}/analyze",
+                       json={"mode": "expert"})
+    assert resp.status_code == 422
+
+
+def test_progress_record_and_summary(client):
+    resp = client.post("/api/learn/progress", json={
+        "kind": "hint_revealed",
+        "detail": {"example_id": "py-zero-division", "level": 2},
+    })
+    assert resp.status_code == 201
+
+    resp = client.post("/api/learn/progress", json={
+        "kind": "glossary_viewed", "detail": {"term": "stack trace"},
+    })
+    assert resp.status_code == 201
+
+    resp = client.post("/api/learn/progress", json={"kind": "not_a_kind"})
+    assert resp.status_code == 422
+
+    resp = client.get("/api/learn/progress")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["counts_by_kind"]["hint_revealed"] >= 1
+    assert "stack trace" in data["glossary_terms_viewed"]
+    assert data["glossary_size"] >= 15
+    assert data["first_activity"] and data["last_activity"]
+

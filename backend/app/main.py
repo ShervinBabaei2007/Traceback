@@ -16,9 +16,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import ai, categorizer, config, fingerprint, parsers
+from . import ai, categorizer, config, fingerprint, knowledge, parsers
 from .database import get_db, init_db
-from .models import AnalysisJob, ErrorEvent
+from .models import AnalysisJob, ErrorEvent, LearningEvent
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("traceback")
@@ -51,10 +51,30 @@ app.add_middleware(
 class PasteRequest(BaseModel):
     text: str = Field(min_length=1, max_length=config.MAX_PASTE_CHARS)
     filename: str | None = Field(default=None, max_length=255)
+    # Optional source code the user attaches to help the AI. When absent,
+    # analyses must not claim what the code does.
+    source_code: str | None = Field(default=None, max_length=config.MAX_SOURCE_CODE_CHARS)
 
 
 class StatusUpdate(BaseModel):
     status: str = Field(pattern="^(open|resolved|ignored)$")
+
+
+class AnalyzeRequest(BaseModel):
+    """Optional body for POST /api/groups/{fp}/analyze."""
+
+    mode: str = Field(default="beginner", pattern="^(beginner|advanced)$")
+    source_code: str | None = Field(default=None, max_length=config.MAX_SOURCE_CODE_CHARS)
+
+
+class ProgressRequest(BaseModel):
+    """One learning interaction recorded from a real user action."""
+
+    kind: str = Field(
+        pattern="^(analyzed|hint_revealed|glossary_viewed|example_completed|"
+        r"exercise_completed|mode_changed)$"
+    )
+    detail: dict | None = None
 
 
 def event_to_dict(ev: ErrorEvent) -> dict:
@@ -73,11 +93,13 @@ def event_to_dict(ev: ErrorEvent) -> dict:
         "filename": ev.filename,
         "status": ev.status,
         "analysis": ev.analysis,
+        "has_source_code": bool(ev.source_code),
         "created_at": ev.created_at.isoformat() if ev.created_at else None,
     }
 
 
-def ingest_text(text: str, source: str, filename: str | None, db: Session) -> ErrorEvent:
+def ingest_text(text: str, source: str, filename: str | None, db: Session,
+                source_code: str | None = None) -> ErrorEvent:
     """Parse → categorize → fingerprint → store. Deterministic pipeline."""
     text = text.strip("\ufeff")
     if not text.strip():
@@ -99,6 +121,7 @@ def ingest_text(text: str, source: str, filename: str | None, db: Session) -> Er
         raw_log=text[: config.MAX_PASTE_CHARS],
         source=source,
         filename=filename,
+        source_code=source_code[: config.MAX_SOURCE_CODE_CHARS] if source_code else None,
     )
     db.add(ev)
     db.commit()
@@ -113,8 +136,9 @@ def ingest_text(text: str, source: str, filename: str | None, db: Session) -> Er
 
 @app.post("/api/events", status_code=201)
 def create_event(body: PasteRequest, db: Session = Depends(get_db)):
-    """Ingest pasted log text."""
-    ev = ingest_text(body.text, source="paste", filename=body.filename, db=db)
+    """Ingest pasted log text (optionally with attached source code)."""
+    ev = ingest_text(body.text, source="paste", filename=body.filename, db=db,
+                     source_code=body.source_code)
     return {"event": event_to_dict(ev), "duplicate_of_existing": _is_duplicate(ev, db)}
 
 
@@ -183,7 +207,11 @@ def get_event(event_id: int, db: Session = Depends(get_db)):
     ev = db.get(ErrorEvent, event_id)
     if not ev:
         raise HTTPException(status_code=404, detail="Event not found.")
-    return event_to_dict(ev)
+    data = event_to_dict(ev)
+    # Full source code is only returned on the detail endpoint to keep
+    # list responses small.
+    data["source_code"] = ev.source_code
+    return data
 
 
 @app.patch("/api/events/{event_id}/status")
@@ -306,6 +334,8 @@ def _run_analysis_job(job_id: int, payload: dict) -> None:
             category=payload["category"],
             frames=payload["frames"],
             log_excerpt=payload["log_excerpt"],
+            mode=payload.get("mode", "beginner"),
+            source_code=payload.get("source_code"),
         )
         job.status = "done"
         job.result = result
@@ -332,7 +362,14 @@ def _run_analysis_job(job_id: int, payload: dict) -> None:
 
 
 @app.post("/api/groups/{fp}/analyze", status_code=202)
-def analyze_group(fp: str, background: BackgroundTasks, db: Session = Depends(get_db)):
+def analyze_group(fp: str, background: BackgroundTasks,
+                  body: AnalyzeRequest | None = None, db: Session = Depends(get_db)):
+    """Start an AI analysis job for a group.
+
+    Optional body: {"mode": "beginner"|"advanced", "source_code": "..."}.
+    Attaching source code lets the AI reason about actual code; without it
+    the AI must only use the log.
+    """
     events = (
         db.query(ErrorEvent)
         .filter(ErrorEvent.fingerprint == fp)
@@ -343,8 +380,18 @@ def analyze_group(fp: str, background: BackgroundTasks, db: Session = Depends(ge
         raise HTTPException(status_code=404, detail="Group not found.")
     sample = events[0]
 
+    # Source code can come from the request body or be attached to the event.
+    source_code = body.source_code if body and body.source_code else sample.source_code
+    mode = body.mode if body else "beginner"
+
     job = AnalysisJob(fingerprint=fp, status="pending")
     db.add(job)
+    # Record the interaction for learning progress (real action only).
+    db.add(LearningEvent(
+        kind="analyzed",
+        detail={"fingerprint": fp, "category": sample.category, "mode": mode,
+                "has_source_code": bool(source_code)},
+    ))
     db.commit()
     db.refresh(job)
 
@@ -355,9 +402,11 @@ def analyze_group(fp: str, background: BackgroundTasks, db: Session = Depends(ge
         "category": sample.category,
         "frames": sample.frames_json,
         "log_excerpt": sample.raw_log,
+        "mode": mode,
+        "source_code": source_code,
     }
     background.add_task(_run_analysis_job, job.id, payload)
-    return {"job_id": job.id, "status": "pending"}
+    return {"job_id": job.id, "status": "pending", "mode": mode}
 
 
 @app.get("/api/analysis/jobs/{job_id}")
@@ -378,6 +427,95 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
 @app.get("/api/ai/health")
 def ai_health():
     return ai.check_ai_server()
+
+
+# ---------------------------------------------------------------------------
+# Learning: glossary, category lessons, example errors, progress
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/learn/glossary")
+def learn_glossary():
+    """Plain-language definitions of debugging vocabulary."""
+    return {"terms": knowledge.glossary_list()}
+
+
+@app.get("/api/learn/categories")
+def learn_categories():
+    """Per-category teaching material (what/why/concept/prevention/hints)."""
+    return {"categories": knowledge.category_lessons()}
+
+
+@app.get("/api/learn/examples")
+def learn_examples():
+    """Built-in example errors for practice (summaries)."""
+    return {"examples": knowledge.example_summaries()}
+
+
+@app.get("/api/learn/examples/{example_id}")
+def learn_example_detail(example_id: str):
+    """One built-in example error with full explanation and fix."""
+    example = knowledge.EXAMPLES_BY_ID.get(example_id)
+    if not example:
+        raise HTTPException(status_code=404, detail="Example not found.")
+    return example
+
+
+@app.post("/api/learn/progress", status_code=201)
+def record_progress(body: ProgressRequest, db: Session = Depends(get_db)):
+    """Record one real learning interaction (hint revealed, term viewed, ...)."""
+    row = LearningEvent(kind=body.kind, detail=body.detail)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {
+        "id": row.id,
+        "kind": row.kind,
+        "detail": row.detail,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+    }
+
+
+@app.get("/api/learn/progress")
+def learning_progress(db: Session = Depends(get_db)):
+    """Aggregated progress built only from recorded interactions."""
+    rows = db.query(LearningEvent).order_by(LearningEvent.created_at).all()
+
+    counts: dict[str, int] = {}
+    categories_seen: dict[str, int] = {}
+    glossary_terms: set[str] = set()
+    examples_completed: set[str] = set()
+    exercises_completed: set[str] = set()
+    modes_used: set[str] = set()
+
+    for row in rows:
+        counts[row.kind] = counts.get(row.kind, 0) + 1
+        detail = row.detail or {}
+        if row.kind == "analyzed" and detail.get("category"):
+            categories_seen[detail["category"]] = categories_seen.get(detail["category"], 0) + 1
+        if row.kind == "mode_changed" and detail.get("mode"):
+            modes_used.add(detail["mode"])
+        if row.kind == "glossary_viewed" and detail.get("term"):
+            glossary_terms.add(detail["term"])
+        if row.kind == "example_completed" and detail.get("example_id"):
+            examples_completed.add(detail["example_id"])
+        if row.kind == "exercise_completed" and detail.get("example_id"):
+            exercises_completed.add(detail["example_id"])
+
+    total_examples = len(knowledge.EXAMPLE_ERRORS)
+    return {
+        "total_interactions": len(rows),
+        "counts_by_kind": counts,
+        "categories_seen": categories_seen,
+        "glossary_terms_viewed": sorted(glossary_terms),
+        "glossary_size": len(knowledge.GLOSSARY),
+        "examples_completed": sorted(examples_completed),
+        "examples_total": total_examples,
+        "exercises_completed": sorted(exercises_completed),
+        "modes_used": sorted(modes_used),
+        "first_activity": rows[0].created_at.isoformat() if rows else None,
+        "last_activity": rows[-1].created_at.isoformat() if rows else None,
+    }
 
 
 # ---------------------------------------------------------------------------

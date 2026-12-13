@@ -29,3 +29,4 @@ DATABASE_URL = _env("DATABASE_URL", f"sqlite:///{PROJECT_ROOT / 'data' / 'traceb
 # --- Upload safety ---
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_PASTE_CHARS = 500_000  # 500k characters
+MAX_SOURCE_CODE_CHARS = 20_000  # 20k characters of optional user source code
