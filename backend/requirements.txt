@@ -6,4 +6,6 @@ python-multipart>=0.0.12
 python-dotenv>=1.0
 pytest>=8.3
 httpx>=0.27
-ruff>=0.8
+# Pinned to a minor series: CI runs `ruff format --check`, and formatter
+# output can change between ruff minor versions.
+ruff>=0.17,<0.18
