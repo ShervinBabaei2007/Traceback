@@ -98,15 +98,41 @@ Cloud AI debugging tools require uploading stack traces, log excerpts, and somet
 
 ## Installation
 
+Full guide with troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
 ### Prerequisites
 
 - Python 3.11+ (tested on 3.14)
 - Node.js 18+ (tested on 26)
 - A local OpenAI-compatible inference server (optional but recommended): PolyStrata serving Qwen4 on `http://localhost:8080/v1`. Without it, Traceback still works using deterministic baseline analysis.
 
-### Run everything at once
+### One-command setup
 
-Once both halves are installed (steps below), `./run-dev.sh` starts the backend and frontend together, streams both logs to your terminal (and `logs/`), and stops both on Ctrl-C:
+**Linux / macOS** (Git Bash on Windows works too):
+
+```bash
+./scripts/setup.sh   # installs deps, creates .env, sanity-checks the backend
+./run-dev.sh         # backend on :8000, frontend on :5173
+```
+
+**Windows** (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+.\run-dev.ps1
+```
+
+### Docker (optional)
+
+```bash
+docker compose up --build   # frontend on http://localhost:8081
+```
+
+No AI models are bundled or downloaded; the images only contain the app.
+
+### Run everything at once (after setup)
+
+`./run-dev.sh` starts the backend and frontend together, streams both logs to your terminal (and `logs/`), and stops both on Ctrl-C:
 
 ```bash
 ./run-dev.sh                        # backend on :8000, frontend on :5173
