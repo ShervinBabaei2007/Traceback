@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
-  CircleDashed,
   Compass,
   Lightbulb,
   Loader2,
@@ -22,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Badge } from './ui/badge'
 import { Skeleton } from './ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
+import { BulletList, NumberedList, Question } from './analysis-parts'
 
 interface AnalysisPanelProps {
   fingerprint: string
@@ -33,55 +33,6 @@ function record(kind: Parameters<typeof api.recordProgress>[0], detail?: Record<
   api
     .recordProgress(kind, detail)
     .catch(() => {})
-}
-
-/** One numbered question section. */
-function Question({
-  icon: Icon,
-  question,
-  children,
-}: {
-  icon: typeof Compass
-  question: string
-  children: React.ReactNode
-}) {
-  return (
-    <section className="rounded-lg border bg-card p-4">
-      <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-        <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-        {question}
-      </h4>
-      <div className="text-sm leading-relaxed text-foreground/90">{children}</div>
-    </section>
-  )
-}
-
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-1.5">
-      {items.map((item, i) => (
-        <li key={i} className="flex gap-2">
-          <CircleDashed className="mt-1 h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function NumberedList({ items }: { items: string[] }) {
-  return (
-    <ol className="space-y-1.5">
-      {items.map((item, i) => (
-        <li key={i} className="flex gap-2">
-          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[10px] font-semibold text-primary">
-            {i + 1}
-          </span>
-          <span>{item}</span>
-        </li>
-      ))}
-    </ol>
-  )
 }
 
 /**
