@@ -65,7 +65,7 @@ Cloud AI debugging tools require uploading stack traces, log excerpts, and somet
 | `parsers.py` | Regex parsers for Python / JS / Node stack traces; severity heuristics |
 | `categorizer.py` | Exception-type lookup first, then word-boundary message rules -> error category |
 | `fingerprint.py` | Deterministic dedup fingerprint (message normalization + top-frame signature) |
-| `ai.py` | PolyStrata client, six-question prompt building (beginner/advanced), JSON extraction/repair, Pydantic response validation, baseline fallback |
+| `ai.py` | OpenAI-compatible client (PolyStrata primary), six-question prompt building (beginner/advanced), JSON extraction/repair, Pydantic response validation, baseline fallback, connection test with fix-it hints |
 | `knowledge.py` | Educational content: glossary, category lessons, built-in example errors, prompt context |
 | `models.py` | SQLAlchemy models (`ErrorEvent`, `AnalysisJob`, `LearningEvent`) |
 | `database.py` | Engine/session setup |
@@ -186,6 +186,8 @@ Copy `.env.example` to `.env` (or export variables). All have working defaults:
 | `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Frontend API base |
 
 Optional source code attached to an event is capped at 20,000 characters (`MAX_SOURCE_CODE_CHARS`).
+
+Any local OpenAI-compatible server works (`POLYSTRATA_URL` + `POLYSTRATA_MODEL`). PolyStrata with Qwen4 is the verified setup; Ollama, LM Studio, and llama.cpp are expected to work (same `/v1` API) but were not tested here — see the compatibility table in [docs/INSTALLATION.md](docs/INSTALLATION.md). The in-app connection test (Settings → Local AI server) tells you definitively whether your server works.
 
 The API binds to `127.0.0.1` by default and has no authentication — it is designed for local use only. Do not expose it to the network.
 

@@ -131,18 +131,35 @@ POLYSTRATA_URL=http://localhost:8080/v1   # any OpenAI-compatible /v1 endpoint
 POLYSTRATA_MODEL=<model-id>               # the model your server exposes
 ```
 
-Known to work with the OpenAI-compatible chat-completions API:
+Provider compatibility status (honest about what was actually tested):
 
-- **PolyStrata** serving a local model (the project's primary setup)
-- **Ollama** (`http://localhost:11434/v1`) — expected to work; verify with
-  `GET /api/ai/health` in the app after starting it
-- **LM Studio** (`http://localhost:1234/v1`) — expected to work; same note
-- **llama.cpp** server (`http://localhost:8080/v1`) — expected to work; same note
+| Provider | Endpoint (typical) | Status |
+|---|---|---|
+| **PolyStrata** (Qwen4) | `http://localhost:8080/v1` | **Verified** — the project's primary setup; end-to-end analysis tested against a live server (Dec 2026) |
+| **Ollama** | `http://localhost:11434/v1` | Expected to work — implements the same OpenAI-compatible `/v1` API; not tested in this project |
+| **LM Studio** | `http://localhost:1234/v1` | Expected to work — same note |
+| **llama.cpp server** | `http://localhost:8080/v1` | Expected to work — same note |
 
-Check connectivity from the app: the header shows an AI status indicator, and
-`GET http://127.0.0.1:8000/api/ai/health` reports what the backend sees.
+Traceback only uses the standard OpenAI chat-completions API
+(`POST /v1/chat/completions`, `GET /v1/models`), so anything implementing
+that surface should work. Verify yours with the built-in connection test
+(see below) rather than assuming.
+
+Checking connectivity:
+
+- The sidebar shows a live AI indicator (auto-checked every 30 s): green
+  when connected, amber when unreachable **or** when the configured model
+  is missing from the server's model list.
+- **Settings → Local AI server** shows the endpoint, the configured model,
+  the models the server actually offers, and a **Test connection** button.
+  Failures come with a fix-it hint (server not running, wrong `/v1` base
+  URL, model name mismatch, timeout).
+- `GET http://127.0.0.1:8000/api/ai/health` reports the same for scripts.
+
 Requests time out after `AI_TIMEOUT_SECONDS` (default 60) and fall back to
-baseline analysis — an unreachable server never blocks the app.
+baseline analysis — an unreachable server never blocks the app, and a
+malformed model response is schema-validated and rejected in favor of the
+baseline too.
 
 ## Troubleshooting
 
