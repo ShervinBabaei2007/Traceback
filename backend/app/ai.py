@@ -380,14 +380,62 @@ def analyze_with_ai(exception_type: str | None, message: str | None, category: s
 
 
 def check_ai_server() -> dict:
-    """Health check for the local inference server (used by the dashboard)."""
+    """Connection test for the configured OpenAI-compatible inference server.
+
+    Reports *why* a server is unreachable (not running, wrong URL, timeout,
+    or a non-OpenAI-compatible response) with a fix-it hint, and checks
+    whether the configured model is actually served. Never raises.
+    """
+    base = {
+        "endpoint": POLYSTRATA_URL,
+        "models": [],
+        "model_in_use": POLYSTRATA_MODEL,
+    }
     try:
         with httpx.Client(timeout=5) as client:
             resp = client.get(f"{POLYSTRATA_URL}/models")
-            resp.raise_for_status()
-            data = resp.json()
-        models = [m.get("id") for m in data.get("data", []) if isinstance(m, dict)]
-        return {"available": True, "models": models, "model_in_use": POLYSTRATA_MODEL}
-    except (httpx.HTTPError, ValueError) as exc:
-        return {"available": False, "models": [], "model_in_use": POLYSTRATA_MODEL,
-                "error": str(exc)}
+    except httpx.TimeoutException:
+        return {**base, "available": False, "error_kind": "timeout",
+                "error": f"Timed out contacting {POLYSTRATA_URL}",
+                "hint": "The server accepted the connection but did not reply in "
+                        "time. It may still be loading a model — try again shortly."}
+    except httpx.ConnectError:
+        return {**base, "available": False, "error_kind": "connection",
+                "error": f"Could not connect to {POLYSTRATA_URL}",
+                "hint": "Is the inference server running? Check POLYSTRATA_URL in "
+                        "your .env. In Docker use "
+                        "http://host.docker.internal:<port>/v1 to reach the host."}
+    except httpx.HTTPError as exc:
+        return {**base, "available": False, "error_kind": "error",
+                "error": str(exc),
+                "hint": "Check POLYSTRATA_URL in your .env."}
+
+    if resp.status_code == 404:
+        return {**base, "available": False, "error_kind": "protocol",
+                "error": f"GET {POLYSTRATA_URL}/models returned 404",
+                "hint": "The server responded, but this does not look like an "
+                        "OpenAI-compatible /v1 root. POLYSTRATA_URL should point "
+                        "at the API base, e.g. http://localhost:8080/v1."}
+    if resp.status_code >= 400:
+        return {**base, "available": False, "error_kind": "http",
+                "error": f"GET /models returned HTTP {resp.status_code}",
+                "hint": "The server is reachable but rejected the request — "
+                        "check the server's own logs."}
+
+    try:
+        data = resp.json()
+    except ValueError:
+        return {**base, "available": False, "error_kind": "protocol",
+                "error": "GET /models did not return JSON",
+                "hint": "The server responded with something other than JSON — "
+                        "it is probably not an OpenAI-compatible server at this URL."}
+
+    models = [m.get("id") for m in data.get("data", []) if isinstance(m, dict)]
+    result = {**base, "models": models, "available": True,
+              "model_available": POLYSTRATA_MODEL in models if models else None}
+    if result["model_available"] is False:
+        result["hint"] = (
+            f"Connected, but the configured model '{POLYSTRATA_MODEL}' is not "
+            "in the server's list of models. Check POLYSTRATA_MODEL in your .env."
+        )
+    return result

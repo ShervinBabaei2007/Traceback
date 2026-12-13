@@ -534,3 +534,96 @@ def test_progress_record_and_summary(client):
     assert data["glossary_size"] >= 15
     assert data["first_activity"] and data["last_activity"]
 
+
+# ---------------------------------------------------------------------------
+# Unit: AI connection test (check_ai_server)
+# ---------------------------------------------------------------------------
+
+
+def _free_port() -> int:
+    """Grab an unused port (bind then release) to simulate a dead server."""
+    import socket
+
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def _serve(handler_cls):
+    """Start a tiny HTTP server in a thread; returns (server, base_url)."""
+    import threading
+    from http.server import HTTPServer
+
+    srv = HTTPServer(("127.0.0.1", 0), handler_cls)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    host, port = srv.server_address[:2]
+    return srv, f"http://{host}:{port}/v1"
+
+
+def test_ai_health_connection_refused(monkeypatch):
+    """A closed port must report a friendly 'connection' error, not raise."""
+    from app import ai
+
+    url = f"http://127.0.0.1:{_free_port()}/v1"
+    monkeypatch.setattr(ai, "POLYSTRATA_URL", url)
+    result = ai.check_ai_server()
+    assert result["available"] is False
+    assert result["error_kind"] == "connection"
+    assert "POLYSTRATA_URL" in result["hint"]
+
+
+def test_ai_health_non_openai_server(monkeypatch):
+    """A server that answers 404 to /models must be flagged as protocol mismatch."""
+    from http.server import BaseHTTPRequestHandler
+
+    from app import ai
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    srv, url = _serve(Handler)
+    try:
+        monkeypatch.setattr(ai, "POLYSTRATA_URL", url)
+        result = ai.check_ai_server()
+        assert result["available"] is False
+        assert result["error_kind"] == "protocol"
+    finally:
+        srv.shutdown()
+
+
+def test_ai_health_model_mismatch(monkeypatch):
+    """Connected server without the configured model -> model_available=False."""
+    import json
+    from http.server import BaseHTTPRequestHandler
+
+    from app import ai
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = json.dumps({"data": [{"id": "some-other-model"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    srv, url = _serve(Handler)
+    try:
+        monkeypatch.setattr(ai, "POLYSTRATA_URL", url)
+        result = ai.check_ai_server()
+        assert result["available"] is True
+        assert result["models"] == ["some-other-model"]
+        assert result["model_available"] is False
+        assert "POLYSTRATA_MODEL" in result["hint"]
+    finally:
+        srv.shutdown()
