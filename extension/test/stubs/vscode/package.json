@@ -1,0 +1,6 @@
+{
+  "name": "vscode",
+  "version": "0.0.0-stub",
+  "description": "Runtime stub of the VS Code API for unit tests (node --test). Copied to out-test/node_modules/vscode by scripts/prepare-test-stubs.mjs.",
+  "main": "index.js"
+}

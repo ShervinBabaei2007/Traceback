@@ -170,7 +170,7 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -w -p ./",
-    "test": "tsc -p tsconfig.test.json && node --test out-test/test/",
+    "test": "tsc -p tsconfig.test.json && node scripts/prepare-test-stubs.mjs && node --test out-test/test/",
     "lint": "tsc -p ./ --noEmit",
     "package": "npm run compile && vsce package --out Traceback.vsix",
     "vscode:prepublish": "npm run compile"
