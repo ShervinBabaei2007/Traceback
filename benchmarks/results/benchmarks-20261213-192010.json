@@ -1,0 +1,1674 @@
+{
+  "started_utc": "2026-12-13 19:07:30 UTC",
+  "environment": {
+    "python": "3.14.4",
+    "node": "v26.13.0",
+    "os": "Linux",
+    "arch": "x86_64"
+  },
+  "fixtures_total": 21,
+  "fixtures_ran": 21,
+  "fixtures_skipped": [],
+  "parsing": {
+    "passed": 21,
+    "total": 21,
+    "accuracy": "21/21",
+    "failed": []
+  },
+  "top_file_detection": {
+    "passed": 21,
+    "total": 21,
+    "failed": []
+  },
+  "categorization": {
+    "passed": 21,
+    "total": 21,
+    "accuracy": "21/21",
+    "failed": []
+  },
+  "duplicates": {
+    "declared_groups": [
+      {
+        "group": "zerodiv",
+        "members": [
+          "py-zero-division",
+          "py-dup-a",
+          "py-dup-b"
+        ],
+        "fingerprints": [
+          "d690e5975b151c6b"
+        ],
+        "all_match": true
+      },
+      {
+        "group": "null-port-pair",
+        "members": [
+          "js-dup-a",
+          "js-dup-b"
+        ],
+        "fingerprints": [
+          "bc9cf253ab0d7ad8"
+        ],
+        "all_match": true
+      }
+    ],
+    "groups_fully_detected": 2,
+    "groups_total": 2,
+    "cross_group_collisions": [],
+    "pass": true
+  },
+  "pipeline_latency_ms": {
+    "count": 21,
+    "min": 0.1,
+    "median": 0.2,
+    "mean": 0.2,
+    "max": 0.4
+  },
+  "ai": {
+    "ran": true,
+    "model": "qwen4-35b-a3b-ud-q4_k_xl",
+    "endpoint": "http://localhost:8080/v1",
+    "fixtures_attempted": 21,
+    "ai_succeeded": 18,
+    "fell_back_to_baseline": 3,
+    "relevant": 18,
+    "accuracy": "18/21",
+    "latency_ms": {
+      "count": 18,
+      "min": 17721.8,
+      "median": 28862.2,
+      "mean": 32134.3,
+      "max": 53572.9
+    },
+    "per_fixture": [
+      {
+        "id": "py-zero-division",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 45307.4
+      },
+      {
+        "id": "py-name-error",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 27324.1
+      },
+      {
+        "id": "py-type-concat",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 35860.2
+      },
+      {
+        "id": "py-value-int",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 30400.2
+      },
+      {
+        "id": "py-index",
+        "source": "baseline",
+        "relevant": false,
+        "latency_ms": 60070.2
+      },
+      {
+        "id": "py-key",
+        "source": "baseline",
+        "relevant": false,
+        "latency_ms": 60071.3
+      },
+      {
+        "id": "py-attribute",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 42686.6
+      },
+      {
+        "id": "py-file-not-found",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 21379.8
+      },
+      {
+        "id": "py-module-not-found",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 17721.8
+      },
+      {
+        "id": "py-syntax",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 53572.9
+      },
+      {
+        "id": "py-recursion",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 23717.4
+      },
+      {
+        "id": "py-assertion",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 22795.6
+      },
+      {
+        "id": "py-dup-a",
+        "source": "baseline",
+        "relevant": false,
+        "latency_ms": 60067.4
+      },
+      {
+        "id": "py-dup-b",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 48879.0
+      },
+      {
+        "id": "js-reference",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 25680.4
+      },
+      {
+        "id": "js-type-null",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 24402.0
+      },
+      {
+        "id": "js-type-call",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 22614.1
+      },
+      {
+        "id": "js-syntax",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 36761.2
+      },
+      {
+        "id": "js-range",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 41502.9
+      },
+      {
+        "id": "js-dup-a",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 22150.6
+      },
+      {
+        "id": "js-dup-b",
+        "source": "ai",
+        "relevant": true,
+        "latency_ms": 35660.5
+      }
+    ]
+  },
+  "offline": {
+    "ran": true,
+    "endpoint_tried": "http://127.0.0.1:9/v1",
+    "source": "baseline",
+    "fell_back_cleanly": true,
+    "in_process_latency_ms": 31.1,
+    "wall_time_ms": 310.5
+  },
+  "results": [
+    {
+      "id": "py-zero-division",
+      "entry": {
+        "id": "py-zero-division",
+        "file": "python/zero_division.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "ZeroDivisionError",
+        "expected_category": "runtime",
+        "expected_top_file": "zero_division.py",
+        "group": "zerodiv",
+        "ai_keywords": [
+          "zero",
+          "divi"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py\", line 4, in <module>\n    print(compute(10, 0))\n          ~~~~~~~^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py\", line 2, in compute\n    return total / count  # BUG: count can be zero\n           ~~~~~~^~~~~~~\nZeroDivisionError: division by zero\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "ZeroDivisionError",
+        "message": " division by zero",
+        "category": "runtime",
+        "fingerprint": "d690e5975b151c6b",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py",
+            "function": "compute",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/zero_division.py\", line 2, in compute"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "zero_division.py",
+        "top_line": 4,
+        "latency_ms": 0.34
+      }
+    },
+    {
+      "id": "py-name-error",
+      "entry": {
+        "id": "py-name-error",
+        "file": "python/name_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "NameError",
+        "expected_category": "type",
+        "expected_top_file": "name_error.py",
+        "group": null,
+        "ai_keywords": [
+          "defined",
+          "name"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py\", line 4, in <module>\n    print(greet())\n          ~~~~~^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py\", line 2, in greet\n    return message  # BUG: 'message' is never defined\n           ^^^^^^^\nNameError: name 'message' is not defined\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "NameError",
+        "message": " name 'message' is not defined",
+        "category": "type",
+        "fingerprint": "3bc24a943edea93f",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py",
+            "function": "greet",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/name_error.py\", line 2, in greet"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "name_error.py",
+        "top_line": 4,
+        "latency_ms": 0.2
+      }
+    },
+    {
+      "id": "py-type-concat",
+      "entry": {
+        "id": "py-type-concat",
+        "file": "python/type_error_concat.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "TypeError",
+        "expected_category": "type",
+        "expected_top_file": "type_error_concat.py",
+        "group": null,
+        "ai_keywords": [
+          "string",
+          "int",
+          "concat",
+          "type"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py\", line 4, in <module>\n    print(label(3))\n          ~~~~~^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py\", line 2, in label\n    return \"Items: \" + count  # BUG: count is an int, not a string\n           ~~~~~~~~~~^~~~~~~\nTypeError: can only concatenate str (not \"int\") to str\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "TypeError",
+        "message": " can only concatenate str (not \"int\") to str",
+        "category": "type",
+        "fingerprint": "7811b510cf1c65d2",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py",
+            "function": "label",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/type_error_concat.py\", line 2, in label"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "type_error_concat.py",
+        "top_line": 4,
+        "latency_ms": 0.16
+      }
+    },
+    {
+      "id": "py-value-int",
+      "entry": {
+        "id": "py-value-int",
+        "file": "python/value_error_int.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "ValueError",
+        "expected_category": "validation",
+        "expected_top_file": "value_error_int.py",
+        "group": null,
+        "ai_keywords": [
+          "int",
+          "convert",
+          "abc",
+          "literal",
+          "number"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py\", line 4, in <module>\n    print(parse_age(\"abc\"))\n          ~~~~~~~~~^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py\", line 2, in parse_age\n    return int(raw)  # BUG: raw is not a valid number\nValueError: invalid literal for int() with base 10: 'abc'\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "ValueError",
+        "message": " invalid literal for int() with base 10: 'abc'",
+        "category": "validation",
+        "fingerprint": "c1e2f1100672a06e",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py",
+            "function": "parse_age",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/value_error_int.py\", line 2, in parse_age"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "value_error_int.py",
+        "top_line": 4,
+        "latency_ms": 0.17
+      }
+    },
+    {
+      "id": "py-index",
+      "entry": {
+        "id": "py-index",
+        "file": "python/index_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "IndexError",
+        "expected_category": "validation",
+        "expected_top_file": "index_error.py",
+        "group": null,
+        "ai_keywords": [
+          "index",
+          "empty",
+          "range",
+          "list"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py\", line 4, in <module>\n    print(first([]))\n          ~~~~~^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py\", line 2, in first\n    return items[0]  # BUG: items can be empty\n           ~~~~~^^^\nIndexError: list index out of range\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "IndexError",
+        "message": " list index out of range",
+        "category": "validation",
+        "fingerprint": "eaf74d7ba1410348",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py",
+            "function": "first",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/index_error.py\", line 2, in first"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "index_error.py",
+        "top_line": 4,
+        "latency_ms": 0.13
+      }
+    },
+    {
+      "id": "py-key",
+      "entry": {
+        "id": "py-key",
+        "file": "python/key_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "KeyError",
+        "expected_category": "validation",
+        "expected_top_file": "key_error.py",
+        "group": null,
+        "ai_keywords": [
+          "key",
+          "dict",
+          "missing"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py\", line 4, in <module>\n    print(city({\"name\": \"traceback\"}))\n          ~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py\", line 2, in city\n    return config[\"city\"]  # BUG: the key may be missing\n           ~~~~~~^^^^^^^^\nKeyError: 'city'\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "KeyError",
+        "message": " 'city'",
+        "category": "validation",
+        "fingerprint": "e621f7ed4430307f",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py",
+            "function": "city",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/key_error.py\", line 2, in city"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "key_error.py",
+        "top_line": 4,
+        "latency_ms": 0.15
+      }
+    },
+    {
+      "id": "py-attribute",
+      "entry": {
+        "id": "py-attribute",
+        "file": "python/attribute_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "AttributeError",
+        "expected_category": "type",
+        "expected_top_file": "attribute_error.py",
+        "group": null,
+        "ai_keywords": [
+          "none",
+          "attribute",
+          "upper"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py\", line 4, in <module>\n    print(shout(None))\n          ~~~~~^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py\", line 2, in shout\n    return text.upper()  # BUG: text can be None\n           ^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'upper'\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "AttributeError",
+        "message": " 'NoneType' object has no attribute 'upper'",
+        "category": "type",
+        "fingerprint": "cb0c0afcf008d2c0",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py",
+            "function": "shout",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/attribute_error.py\", line 2, in shout"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "attribute_error.py",
+        "top_line": 4,
+        "latency_ms": 0.15
+      }
+    },
+    {
+      "id": "py-file-not-found",
+      "entry": {
+        "id": "py-file-not-found",
+        "file": "python/file_not_found.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "FileNotFoundError",
+        "expected_category": "configuration",
+        "expected_top_file": "file_not_found.py",
+        "group": null,
+        "ai_keywords": [
+          "file",
+          "exist",
+          "path",
+          "open"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py\", line 5, in <module>\n    read_config()\n    ~~~~~~~~~~~^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py\", line 2, in read_config\n    with open(\"settings.yaml\") as f:  # BUG: this file does not exist\n         ~~~~^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'settings.yaml'\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "FileNotFoundError",
+        "message": " [Errno 2] No such file or directory: 'settings.yaml'",
+        "category": "configuration",
+        "fingerprint": "d1f03132dd47ac28",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py",
+            "function": "<module>",
+            "line": 5,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py\", line 5, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py",
+            "function": "read_config",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/file_not_found.py\", line 2, in read_config"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "file_not_found.py",
+        "top_line": 5,
+        "latency_ms": 0.14
+      }
+    },
+    {
+      "id": "py-module-not-found",
+      "entry": {
+        "id": "py-module-not-found",
+        "file": "python/module_not_found.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "ModuleNotFoundError",
+        "expected_category": "dependency",
+        "expected_top_file": "module_not_found.py",
+        "group": null,
+        "ai_keywords": [
+          "module",
+          "install",
+          "import",
+          "pip"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/module_not_found.py\", line 1, in <module>\n    import definitely_not_a_real_module  # BUG: not installed\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'definitely_not_a_real_module'\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "ModuleNotFoundError",
+        "message": " No module named 'definitely_not_a_real_module'",
+        "category": "dependency",
+        "fingerprint": "e14749c5f6c3fb26",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/module_not_found.py",
+            "function": "<module>",
+            "line": 1,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/module_not_found.py\", line 1, in <module>"
+          }
+        ],
+        "frame_count": 1,
+        "top_file": "module_not_found.py",
+        "top_line": 1,
+        "latency_ms": 0.17
+      }
+    },
+    {
+      "id": "py-syntax",
+      "entry": {
+        "id": "py-syntax",
+        "file": "python/syntax_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "SyntaxError",
+        "expected_category": "syntax",
+        "expected_top_file": "syntax_error.py",
+        "group": null,
+        "ai_keywords": [
+          "syntax",
+          "parenthes",
+          "invalid",
+          "def"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/syntax_error.py\", line 1\n    def broken(:\n               ^\nSyntaxError: invalid syntax\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "SyntaxError",
+        "message": " invalid syntax",
+        "category": "syntax",
+        "fingerprint": "3832c2d5342c1de2",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/syntax_error.py",
+            "function": null,
+            "line": 1,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/syntax_error.py\", line 1"
+          }
+        ],
+        "frame_count": 1,
+        "top_file": "syntax_error.py",
+        "top_line": 1,
+        "latency_ms": 0.14
+      }
+    },
+    {
+      "id": "py-recursion",
+      "entry": {
+        "id": "py-recursion",
+        "file": "python/recursion_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "RecursionError",
+        "expected_category": "runtime",
+        "expected_top_file": "recursion_error.py",
+        "group": null,
+        "ai_keywords": [
+          "recursion",
+          "recursive",
+          "base case",
+          "stack",
+          "depth"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 9, in <module>\n    print(countdown(10**9))\n          ~~~~~~~~~^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown\n    return countdown(n - 1)  # BUG: start value too deep for the limit\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown\n    return countdown(n - 1)  # BUG: start value too deep for the limit\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown\n    return countdown(n - 1)  # BUG: start value too deep for the limit\n  [Previous line repeated 76 more times]\nRecursionError: maximum recursion depth exceeded\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "RecursionError",
+        "message": " maximum recursion depth exceeded",
+        "category": "runtime",
+        "fingerprint": "3ebeba2382ba18b0",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py",
+            "function": "<module>",
+            "line": 9,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 9, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py",
+            "function": "countdown",
+            "line": 6,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py",
+            "function": "countdown",
+            "line": 6,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py",
+            "function": "countdown",
+            "line": 6,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/recursion_error.py\", line 6, in countdown"
+          }
+        ],
+        "frame_count": 4,
+        "top_file": "recursion_error.py",
+        "top_line": 9,
+        "latency_ms": 0.15
+      }
+    },
+    {
+      "id": "py-assertion",
+      "entry": {
+        "id": "py-assertion",
+        "file": "python/assertion_error.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "AssertionError",
+        "expected_category": "validation",
+        "expected_top_file": "assertion_error.py",
+        "group": null,
+        "ai_keywords": [
+          "assert",
+          "condition",
+          "expect"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py\", line 6, in <module>\n    average([1, 2, 3])\n    ~~~~~~~^^^^^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py\", line 3, in average\n    assert result == 42, f\"average was {result}, expected 42\"  # BUG: wrong expectation\n           ^^^^^^^^^^^^\nAssertionError: average was 2.0, expected 42\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "AssertionError",
+        "message": " average was 2.0, expected 42",
+        "category": "validation",
+        "fingerprint": "6b7715d0d5640e60",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py",
+            "function": "<module>",
+            "line": 6,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py\", line 6, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py",
+            "function": "average",
+            "line": 3,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/assertion_error.py\", line 3, in average"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "assertion_error.py",
+        "top_line": 6,
+        "latency_ms": 0.14
+      }
+    },
+    {
+      "id": "py-dup-a",
+      "entry": {
+        "id": "py-dup-a",
+        "file": "python/dup/a/zero_division.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "ZeroDivisionError",
+        "expected_category": "runtime",
+        "expected_top_file": "zero_division.py",
+        "group": "zerodiv",
+        "ai_keywords": [
+          "zero",
+          "divi"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py\", line 4, in <module>\n    print(compute(10, 0))\n          ~~~~~~~^^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py\", line 2, in compute\n    return total / count\n           ~~~~~~^~~~~~~\nZeroDivisionError: division by zero\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "ZeroDivisionError",
+        "message": " division by zero",
+        "category": "runtime",
+        "fingerprint": "d690e5975b151c6b",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py",
+            "function": "compute",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/a/zero_division.py\", line 2, in compute"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "zero_division.py",
+        "top_line": 4,
+        "latency_ms": 0.18
+      }
+    },
+    {
+      "id": "py-dup-b",
+      "entry": {
+        "id": "py-dup-b",
+        "file": "python/dup/b/zero_division.py",
+        "runner": "python",
+        "language": "python",
+        "expected_exception": "ZeroDivisionError",
+        "expected_category": "runtime",
+        "expected_top_file": "zero_division.py",
+        "group": "zerodiv",
+        "ai_keywords": [
+          "zero",
+          "divi"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py\", line 4, in <module>\n    print(compute(7, 0))\n          ~~~~~~~^^^^^^\n  File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py\", line 2, in compute\n    return a / b  # same error as machine A, different variable names\n           ~~^~~\nZeroDivisionError: division by zero\n"
+      },
+      "analysis": {
+        "language": "python",
+        "exception_type": "ZeroDivisionError",
+        "message": " division by zero",
+        "category": "runtime",
+        "fingerprint": "d690e5975b151c6b",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py",
+            "function": "<module>",
+            "line": 4,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py\", line 4, in <module>"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py",
+            "function": "compute",
+            "line": 2,
+            "column": null,
+            "raw": "File \"/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/python/dup/b/zero_division.py\", line 2, in compute"
+          }
+        ],
+        "frame_count": 2,
+        "top_file": "zero_division.py",
+        "top_line": 4,
+        "latency_ms": 0.17
+      }
+    },
+    {
+      "id": "js-reference",
+      "entry": {
+        "id": "js-reference",
+        "file": "javascript/reference_error.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "ReferenceError",
+        "expected_category": "type",
+        "expected_top_file": "reference_error.js",
+        "group": null,
+        "ai_keywords": [
+          "defined",
+          "variable",
+          "reference"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:2\n  return message; // BUG: message is never defined\n  ^\n\nReferenceError: message is not defined\n    at greet (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:2:3)\n    at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:5:13)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "ReferenceError",
+        "message": "message is not defined",
+        "category": "type",
+        "fingerprint": "f342cede34bfbaf3",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js",
+            "function": null,
+            "line": 2,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:2"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js",
+            "function": "greet",
+            "line": 2,
+            "column": 3,
+            "raw": "at greet (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:2:3)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js",
+            "function": "Object.<anonymous>",
+            "line": 5,
+            "column": 13,
+            "raw": "at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/reference_error.js:5:13)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1968,
+            "column": 14,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1968:14)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 10,
+        "top_file": "reference_error.js",
+        "top_line": 2,
+        "latency_ms": 0.39
+      }
+    },
+    {
+      "id": "js-type-null",
+      "entry": {
+        "id": "js-type-null",
+        "file": "javascript/type_error_null.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "TypeError",
+        "expected_category": "type",
+        "expected_top_file": "type_error_null.js",
+        "group": null,
+        "ai_keywords": [
+          "null",
+          "property",
+          "reading",
+          "object"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:2\n  return user.name; // BUG: user is null\n              ^\n\nTypeError: Cannot read properties of null (reading 'name')\n    at describe (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:2:15)\n    at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:5:13)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "TypeError",
+        "message": "Cannot read properties of null (reading 'name')",
+        "category": "type",
+        "fingerprint": "75e938d4064c6138",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js",
+            "function": null,
+            "line": 2,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:2"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js",
+            "function": "describe",
+            "line": 2,
+            "column": 15,
+            "raw": "at describe (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:2:15)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js",
+            "function": "Object.<anonymous>",
+            "line": 5,
+            "column": 13,
+            "raw": "at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_null.js:5:13)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1968,
+            "column": 14,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1968:14)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 10,
+        "top_file": "type_error_null.js",
+        "top_line": 2,
+        "latency_ms": 0.36
+      }
+    },
+    {
+      "id": "js-type-call",
+      "entry": {
+        "id": "js-type-call",
+        "file": "javascript/type_error_call.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "TypeError",
+        "expected_category": "type",
+        "expected_top_file": "type_error_call.js",
+        "group": null,
+        "ai_keywords": [
+          "function",
+          "callable",
+          "undefined"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:3\n  helper();\n  ^\n\nTypeError: helper is not a function\n    at run (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:3:3)\n    at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:6:1)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "TypeError",
+        "message": "helper is not a function",
+        "category": "type",
+        "fingerprint": "e542e8d1f83cb24b",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js",
+            "function": null,
+            "line": 3,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:3"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js",
+            "function": "run",
+            "line": 3,
+            "column": 3,
+            "raw": "at run (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:3:3)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js",
+            "function": "Object.<anonymous>",
+            "line": 6,
+            "column": 1,
+            "raw": "at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/type_error_call.js:6:1)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1968,
+            "column": 14,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1968:14)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 10,
+        "top_file": "type_error_call.js",
+        "top_line": 3,
+        "latency_ms": 0.33
+      }
+    },
+    {
+      "id": "js-syntax",
+      "entry": {
+        "id": "js-syntax",
+        "file": "javascript/syntax_error.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "SyntaxError",
+        "expected_category": "syntax",
+        "expected_top_file": "syntax_error.js",
+        "group": null,
+        "ai_keywords": [
+          "syntax",
+          "string",
+          "quote",
+          "token"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/syntax_error.js:1\nconst greeting = \"hello;\n                 ^^^^^^^\n\nSyntaxError: Invalid or unexpected token\n    at wrapSafe (node:internal/modules/cjs/loader:1900:18)\n    at Module._compile (node:internal/modules/cjs/loader:1942:20)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "SyntaxError",
+        "message": "Invalid or unexpected token",
+        "category": "syntax",
+        "fingerprint": "00f331986c87f925",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/syntax_error.js",
+            "function": null,
+            "line": 1,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/syntax_error.js:1"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapSafe",
+            "line": 1900,
+            "column": 18,
+            "raw": "at wrapSafe (node:internal/modules/cjs/loader:1900:18)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1942,
+            "column": 20,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1942:20)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 9,
+        "top_file": "syntax_error.js",
+        "top_line": 1,
+        "latency_ms": 0.31
+      }
+    },
+    {
+      "id": "js-range",
+      "entry": {
+        "id": "js-range",
+        "file": "javascript/range_error.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "RangeError",
+        "expected_category": "runtime",
+        "expected_top_file": "range_error.js",
+        "group": null,
+        "ai_keywords": [
+          "stack",
+          "recursion",
+          "recursive",
+          "base case"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2\n  return countdown(n - 1); // BUG: no base case\n  ^\n\nRangeError: Maximum call stack size exceeded\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:3)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n    at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "RangeError",
+        "message": "Maximum call stack size exceeded",
+        "category": "runtime",
+        "fingerprint": "3df7ce4150ea3148",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": null,
+            "line": 2,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 3,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:3)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js",
+            "function": "countdown",
+            "line": 2,
+            "column": 10,
+            "raw": "at countdown (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/range_error.js:2:10)"
+          }
+        ],
+        "frame_count": 11,
+        "top_file": "range_error.js",
+        "top_line": 2,
+        "latency_ms": 0.32
+      }
+    },
+    {
+      "id": "js-dup-a",
+      "entry": {
+        "id": "js-dup-a",
+        "file": "javascript/dup/a/app.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "TypeError",
+        "expected_category": "type",
+        "expected_top_file": "app.js",
+        "group": "null-port-pair",
+        "ai_keywords": [
+          "null",
+          "property",
+          "reading",
+          "object"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:2\n  return config.port; // BUG: config is null\n                ^\n\nTypeError: Cannot read properties of null (reading 'port')\n    at startup (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:2:17)\n    at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:5:1)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "TypeError",
+        "message": "Cannot read properties of null (reading 'port')",
+        "category": "type",
+        "fingerprint": "bc9cf253ab0d7ad8",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js",
+            "function": null,
+            "line": 2,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:2"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js",
+            "function": "startup",
+            "line": 2,
+            "column": 17,
+            "raw": "at startup (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:2:17)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js",
+            "function": "Object.<anonymous>",
+            "line": 5,
+            "column": 1,
+            "raw": "at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/a/app.js:5:1)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1968,
+            "column": 14,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1968:14)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 10,
+        "top_file": "app.js",
+        "top_line": 2,
+        "latency_ms": 0.34
+      }
+    },
+    {
+      "id": "js-dup-b",
+      "entry": {
+        "id": "js-dup-b",
+        "file": "javascript/dup/b/app.js",
+        "runner": "node",
+        "language": "javascript",
+        "expected_exception": "TypeError",
+        "expected_category": "type",
+        "expected_top_file": "app.js",
+        "group": "null-port-pair",
+        "ai_keywords": [
+          "null",
+          "property",
+          "reading",
+          "object"
+        ]
+      },
+      "run": {
+        "status": "ok",
+        "reason": "",
+        "stderr": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:2\n  return options.port; // same error as machine A, different variable name\n                 ^\n\nTypeError: Cannot read properties of null (reading 'port')\n    at startup (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:2:18)\n    at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:5:1)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n"
+      },
+      "analysis": {
+        "language": "javascript",
+        "exception_type": "TypeError",
+        "message": "Cannot read properties of null (reading 'port')",
+        "category": "type",
+        "fingerprint": "bc9cf253ab0d7ad8",
+        "frames": [
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js",
+            "function": null,
+            "line": 2,
+            "column": null,
+            "raw": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:2"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js",
+            "function": "startup",
+            "line": 2,
+            "column": 18,
+            "raw": "at startup (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:2:18)"
+          },
+          {
+            "file": "/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js",
+            "function": "Object.<anonymous>",
+            "line": 5,
+            "column": 1,
+            "raw": "at Object.<anonymous> (/home/linuxbabaeishervin/Projects/Traceback/benchmarks/fixtures/javascript/dup/b/app.js:5:1)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._compile",
+            "line": 1968,
+            "column": 14,
+            "raw": "at Module._compile (node:internal/modules/cjs/loader:1968:14)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Object..js",
+            "line": 2108,
+            "column": 10,
+            "raw": "at Object..js (node:internal/modules/cjs/loader:2108:10)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module.load",
+            "line": 1690,
+            "column": 32,
+            "raw": "at Module.load (node:internal/modules/cjs/loader:1690:32)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "Module._load",
+            "line": 1480,
+            "column": 12,
+            "raw": "at Module._load (node:internal/modules/cjs/loader:1480:12)"
+          },
+          {
+            "file": "node:internal/modules/cjs/loader",
+            "function": "wrapModuleLoad",
+            "line": 261,
+            "column": 19,
+            "raw": "at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+          },
+          {
+            "file": "node:internal/modules/run_main",
+            "function": "Module.executeUserEntryPoint [as runMain]",
+            "line": 171,
+            "column": 5,
+            "raw": "at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)"
+          },
+          {
+            "file": "node:internal/main/run_main_module",
+            "function": null,
+            "line": 33,
+            "column": 47,
+            "raw": "at node:internal/main/run_main_module:33:47"
+          }
+        ],
+        "frame_count": 10,
+        "top_file": "app.js",
+        "top_line": 2,
+        "latency_ms": 0.33
+      }
+    }
+  ]
+}
