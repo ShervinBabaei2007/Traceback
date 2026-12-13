@@ -41,19 +41,19 @@ export function DemoFingerprint() {
           <div className="grid gap-3 lg:grid-cols-2">
             <div className="space-y-2">
               <CodeBlock code={a.log.trimEnd()} language="python" label="Machine A (Linux)" />
-              <p className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Fingerprint:</span>
                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{a.fingerprint}</code>
                 <Badge variant="success">match</Badge>
-              </p>
+              </div>
             </div>
             <div className="space-y-2">
               <CodeBlock code={b.log.trimEnd()} language="python" label="Machine B (Windows)" />
-              <p className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Fingerprint:</span>
                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{b.fingerprint}</code>
                 <Badge variant="success">match</Badge>
-              </p>
+              </div>
             </div>
           </div>
         </div>
@@ -70,13 +70,13 @@ export function DemoFingerprint() {
           </p>
           <div className="space-y-2">
             <CodeBlock code={different.log.trimEnd()} language="python" label="A genuinely different error" />
-            <p className="flex flex-wrap items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">Fingerprint:</span>
               <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
                 {different.fingerprint}
               </code>
               <Badge variant="destructive">no match</Badge>
-            </p>
+            </div>
           </div>
         </div>
 
