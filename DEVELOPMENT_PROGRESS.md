@@ -2,6 +2,18 @@
 
 Last updated: 2026-12-13
 
+## Release plan (v1.0.0-rc.1) — implementation plan
+
+Phases tracked below; each phase is implemented, verified, and committed before the next starts.
+
+- [ ] **Phase 1 — VS Code extension** (`extension/`): TypeScript, sidebar webview, analyze-selection / analyze-log / analyze-problems commands, diagnostics integration, safe workspace file navigation, beginner/advanced modes, backend URL setting, connection indicators, onboarding, VSIX packaging.
+- [ ] **Phase 2 — Public demo** (frontend `/demo` route + static demo build): landing page, interactive Python/JS examples with pre-generated (clearly labeled) analyses, progressive hints, before/after code, fingerprinting demo, privacy explanation, GitHub Pages build.
+- [ ] **Phase 3 — Installation & DX**: one-command setup scripts (bash + PowerShell), Docker Compose (optional), health checks, startup errors, troubleshooting docs.
+- [ ] **Phase 4 — Provider compatibility**: configurable OpenAI-compatible endpoint/model, connection-test endpoint, timeouts, structured validation, offline behavior; documented as verified vs expected.
+- [ ] **Phase 5 — Tests, benchmarks, CI**: backend/frontend/extension/demo tests, GitHub Actions, reproducible benchmark suite with real measured results.
+- [ ] **Phase 6 — Open-source release docs**: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, LICENSE, ARCHITECTURE (Mermaid), TROUBLESHOOTING, issue/PR templates, v1.0.0-rc.1 tag (local only).
+- [ ] **Phase 7 — Portfolio materials**: PORTFOLIO_CASE_STUDY.md, resume bullets, LinkedIn post, demo video script.
+
 ## Completed milestones
 
 ### M1 — Project scaffolding ✅
