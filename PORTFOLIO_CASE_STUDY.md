@@ -101,7 +101,7 @@ configured model is actually served, with fix-it hints.
 - **Testing code that imports `vscode`.** The extension's sidebar/diagnostics
   modules can't run outside VS Code. Solution: a minimal runtime stub at
   `extension/test/stubs/vscode/`, copied into the test output tree, plus
-  typed accessors — 39 tests run under plain `node --test`.
+  typed accessors — 41 tests run under plain `node --test`.
 - **jsdom and `localStorage`.** Node 22+'s experimental storage getter
   shadows jsdom's, leaving `localStorage` undefined in tests. Solution: an
   in-memory Storage polyfill in the test setup — found by the tests, fixed

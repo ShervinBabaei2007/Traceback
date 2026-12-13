@@ -46,12 +46,19 @@ framed as six educational questions with a beginner-friendly default mode.
   machine-specific snapshots and never fabricated.
 - **Tests**: 58 backend tests (parsers, categorization, fingerprinting, AI
   validation, malicious inputs, prompt injection, offline behavior, API),
-  35 frontend tests (vitest + React Testing Library), 39 extension tests
+  35 frontend tests (vitest + React Testing Library), 41 extension tests
   (node:test with a vscode stub), plus lint (ruff) and CI (GitHub Actions:
   backend, frontend typecheck/build/demo, extension compile/package).
 - **Community & docs**: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
   CHANGELOG, LICENSE (MIT), architecture docs with Mermaid diagrams,
   troubleshooting guide, issue/PR templates, and an interview guide.
+
+### Fixed
+
+- Extension: analyses started from commands (selection, clipboard, log file,
+  Problems panel) now render their result in the sidebar instead of only
+  showing a "Results are in the sidebar" notification (regression tests
+  added).
 
 ### Security notes
 
@@ -71,8 +78,9 @@ framed as six educational questions with a beginner-friendly default mode.
   Windows during development.
 - Ollama / LM Studio / llama.cpp compatibility is expected, not verified —
   only PolyStrata has been live-tested.
-- No VS Code extension screenshots yet; the README ships real captures of the
-  web-app demo build only.
+- No animated demo GIF or Marketplace-promo screenshots yet; the README ships
+  real captures of the web-app demo build and of the VS Code extension
+  (sidebar analysis and Problems-panel diagnostics from an actual run).
 
 ## [0.1.0] — initial development
 
