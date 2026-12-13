@@ -14,6 +14,7 @@ Design rules:
   where, why, how to fix, concept to learn, how to prevent). Deterministic
   lesson context from knowledge.py fills any question the model leaves out.
 """
+
 from __future__ import annotations
 
 import json
@@ -62,8 +63,9 @@ class AIAnalysis(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-def _lesson_parsed(exception_type: str | None, message: str | None,
-                   frames: list[dict] | None) -> ParsedTrace:
+def _lesson_parsed(
+    exception_type: str | None, message: str | None, frames: list[dict] | None
+) -> ParsedTrace:
     """Rebuild a light ParsedTrace from stored fields for lesson context."""
     parsed = ParsedTrace(exception_type=exception_type, message=message)
     for f in (frames or [])[:3]:
@@ -79,16 +81,15 @@ def _lesson_parsed(exception_type: str | None, message: str | None,
     return parsed
 
 
-def basic_analysis(exception_type: str | None, category: str, message: str | None,
-                   frames: list[dict] | None = None) -> dict:
+def basic_analysis(
+    exception_type: str | None, category: str, message: str | None, frames: list[dict] | None = None
+) -> dict:
     """Deterministic analysis used when AI is unavailable or returns junk."""
     parsed = _lesson_parsed(exception_type, message, frames)
     lesson = build_lesson_context(parsed, category)
 
     if exception_type:
-        lesson["what_happened"] = (
-            f"Exception raised: {exception_type}. " + lesson["what_happened"]
-        )
+        lesson["what_happened"] = f"Exception raised: {exception_type}. " + lesson["what_happened"]
     if message:
         lesson["what_happened"] += f" Reported message: {message[:300]}"
 
@@ -116,13 +117,16 @@ def basic_summary(exception_type: str | None, message: str | None, category: str
     return f"{et}{msg} (category: {category})"
 
 
-def _fill_gaps(result: dict, exception_type: str | None, category: str,
-               message: str | None, frames: list[dict] | None) -> dict:
+def _fill_gaps(
+    result: dict,
+    exception_type: str | None,
+    category: str,
+    message: str | None,
+    frames: list[dict] | None,
+) -> dict:
     """Fill any of the six questions the model left empty from the
     deterministic lesson context, so every analysis answers all six."""
-    lesson = build_lesson_context(
-        _lesson_parsed(exception_type, message, frames), category
-    )
+    lesson = build_lesson_context(_lesson_parsed(exception_type, message, frames), category)
     if not result.get("what_happened"):
         result["what_happened"] = lesson["what_happened"]
     if not result.get("where_it_happens"):
@@ -194,18 +198,18 @@ def _system_prompt(mode: str) -> str:
     style = _ADVANCED_STYLE if mode == "advanced" else _BEGINNER_STYLE
     return (
         "You are a senior debugging assistant teaching a beginner-friendly "
-        "error analysis.\n\n"
-        + _JSON_SHAPE
-        + "\n\n"
-        + style
-        + "\n\n"
-        + _ANTI_HALLUCINATION_RULES
+        "error analysis.\n\n" + _JSON_SHAPE + "\n\n" + style + "\n\n" + _ANTI_HALLUCINATION_RULES
     )
 
 
-def build_prompt(exception_type: str | None, message: str | None, category: str,
-                 frames: list[dict], log_excerpt: str,
-                 source_code: str | None = None) -> str:
+def build_prompt(
+    exception_type: str | None,
+    message: str | None,
+    category: str,
+    frames: list[dict],
+    log_excerpt: str,
+    source_code: str | None = None,
+) -> str:
     frame_lines = "\n".join(
         f"  - {f.get('file') or '?'}:{f.get('line') or '?'} in {f.get('function') or '<anon>'}"
         for f in frames[:10]
@@ -270,8 +274,11 @@ def _repair_truncated_json(text: str) -> Any:
     if in_string:
         # Truncated inside a string literal: drop the partial element by
         # cutting back to the last structural boundary (comma / open bracket).
-        bounds = [candidate_pos for candidate_pos in
-                  (text.rfind(","), text.rfind("["), text.rfind("{")) if candidate_pos != -1]
+        bounds = [
+            candidate_pos
+            for candidate_pos in (text.rfind(","), text.rfind("["), text.rfind("{"))
+            if candidate_pos != -1
+        ]
         if not bounds:
             return None
         candidate = text[: max(bounds)]
@@ -312,16 +319,23 @@ def _extract_json(text: str) -> Any:
     return _repair_truncated_json(text)
 
 
-def analyze_with_ai(exception_type: str | None, message: str | None, category: str,
-                    frames: list[dict], log_excerpt: str,
-                    mode: str = "beginner", source_code: str | None = None) -> dict:
+def analyze_with_ai(
+    exception_type: str | None,
+    message: str | None,
+    category: str,
+    frames: list[dict],
+    log_excerpt: str,
+    mode: str = "beginner",
+    source_code: str | None = None,
+) -> dict:
     """Call the local PolyStrata endpoint and validate the response.
 
     Raises nothing for expected failures: on timeout, connection error, or
     invalid JSON it falls back to `basic_analysis` with source="baseline".
     """
-    prompt = build_prompt(exception_type, message, category, frames, log_excerpt,
-                          source_code=source_code)
+    prompt = build_prompt(
+        exception_type, message, category, frames, log_excerpt, source_code=source_code
+    )
     payload = {
         "model": POLYSTRATA_MODEL,
         "messages": [
@@ -350,7 +364,8 @@ def analyze_with_ai(exception_type: str | None, message: str | None, category: s
 
     content = (
         data.get("choices", [{}])[0].get("message", {}).get("content", "")
-        if isinstance(data, dict) else ""
+        if isinstance(data, dict)
+        else ""
     )
     parsed = _extract_json(content) if content else None
     if not isinstance(parsed, dict):
@@ -404,44 +419,72 @@ def check_ai_server() -> dict:
         with httpx.Client(timeout=5) as client:
             resp = client.get(f"{POLYSTRATA_URL}/models")
     except httpx.TimeoutException:
-        return {**base, "available": False, "error_kind": "timeout",
-                "error": f"Timed out contacting {POLYSTRATA_URL}",
-                "hint": "The server accepted the connection but did not reply in "
-                        "time. It may still be loading a model — try again shortly."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "timeout",
+            "error": f"Timed out contacting {POLYSTRATA_URL}",
+            "hint": "The server accepted the connection but did not reply in "
+            "time. It may still be loading a model — try again shortly.",
+        }
     except httpx.ConnectError:
-        return {**base, "available": False, "error_kind": "connection",
-                "error": f"Could not connect to {POLYSTRATA_URL}",
-                "hint": "Is the inference server running? Check POLYSTRATA_URL in "
-                        "your .env. In Docker use "
-                        "http://host.docker.internal:<port>/v1 to reach the host."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "connection",
+            "error": f"Could not connect to {POLYSTRATA_URL}",
+            "hint": "Is the inference server running? Check POLYSTRATA_URL in "
+            "your .env. In Docker use "
+            "http://host.docker.internal:<port>/v1 to reach the host.",
+        }
     except httpx.HTTPError as exc:
-        return {**base, "available": False, "error_kind": "error",
-                "error": str(exc),
-                "hint": "Check POLYSTRATA_URL in your .env."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "error",
+            "error": str(exc),
+            "hint": "Check POLYSTRATA_URL in your .env.",
+        }
 
     if resp.status_code == 404:
-        return {**base, "available": False, "error_kind": "protocol",
-                "error": f"GET {POLYSTRATA_URL}/models returned 404",
-                "hint": "The server responded, but this does not look like an "
-                        "OpenAI-compatible /v1 root. POLYSTRATA_URL should point "
-                        "at the API base, e.g. http://localhost:8080/v1."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "protocol",
+            "error": f"GET {POLYSTRATA_URL}/models returned 404",
+            "hint": "The server responded, but this does not look like an "
+            "OpenAI-compatible /v1 root. POLYSTRATA_URL should point "
+            "at the API base, e.g. http://localhost:8080/v1.",
+        }
     if resp.status_code >= 400:
-        return {**base, "available": False, "error_kind": "http",
-                "error": f"GET /models returned HTTP {resp.status_code}",
-                "hint": "The server is reachable but rejected the request — "
-                        "check the server's own logs."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "http",
+            "error": f"GET /models returned HTTP {resp.status_code}",
+            "hint": "The server is reachable but rejected the request — "
+            "check the server's own logs.",
+        }
 
     try:
         data = resp.json()
     except ValueError:
-        return {**base, "available": False, "error_kind": "protocol",
-                "error": "GET /models did not return JSON",
-                "hint": "The server responded with something other than JSON — "
-                        "it is probably not an OpenAI-compatible server at this URL."}
+        return {
+            **base,
+            "available": False,
+            "error_kind": "protocol",
+            "error": "GET /models did not return JSON",
+            "hint": "The server responded with something other than JSON — "
+            "it is probably not an OpenAI-compatible server at this URL.",
+        }
 
     models = [m.get("id") for m in data.get("data", []) if isinstance(m, dict)]
-    result = {**base, "models": models, "available": True,
-              "model_available": POLYSTRATA_MODEL in models if models else None}
+    result = {
+        **base,
+        "models": models,
+        "available": True,
+        "model_available": POLYSTRATA_MODEL in models if models else None,
+    }
     if result["model_available"] is False:
         result["hint"] = (
             f"Connected, but the configured model '{POLYSTRATA_MODEL}' is not "

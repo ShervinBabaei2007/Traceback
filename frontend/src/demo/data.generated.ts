@@ -661,7 +661,7 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "Check for missing/extra quotes, brackets, commas, and colons.",
         "Compare with a nearby line that works — syntax errors are often copy-paste drift."
       ],
-      "code_example": "# Illustrative: a missing closing bracket\ndef greet(name):\n    return f\"hello {name}\"  # syntax errors stop the\n# whole file before any code runs — read the caret line",
+      "code_example": "# Illustrative: a stray quote breaks parsing\n# greeting = \"hello   <- missing closing quote: SyntaxError on this line\ngreeting = \"hello\"    # balanced quotes parse fine",
       "concept_to_learn": "Computers read code as grammar. A single misplaced character breaks the whole file — which is why editors highlight syntax as you type.",
       "how_to_prevent": [
         "Let your editor/linter flag syntax before running.",

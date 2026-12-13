@@ -3,6 +3,7 @@
 Reads a handful of environment variables with sensible local-first defaults.
 No secrets are required: Traceback talks only to a local inference server.
 """
+
 import os
 import sys
 from pathlib import Path

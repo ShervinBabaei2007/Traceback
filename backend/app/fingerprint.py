@@ -17,6 +17,7 @@ Normalization rules (all deterministic, no regex surprises):
 This is intentionally conservative: two errors only group when they look the
 same to a human skimming the stack trace header and first frame.
 """
+
 from __future__ import annotations
 
 import hashlib

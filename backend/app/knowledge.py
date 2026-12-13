@@ -17,6 +17,7 @@ The six questions every analysis answers:
   5. What concept should I learn?
   6. How can I prevent it?
 """
+
 from __future__ import annotations
 
 from .parsers import ParsedTrace
@@ -192,15 +193,13 @@ resp.raise_for_status()""",
         "code can only control how it reacts.",
         "prevention": [
             "Add timeouts and retries with backoff to every network call.",
-            "Health-check dependencies at startup and fail fast with a "
-            "clear message.",
+            "Health-check dependencies at startup and fail fast with a clear message.",
             "Log the target URL/host so failures are easy to diagnose.",
         ],
         "hints": [
             "Is the service you are calling actually running? Try it "
             "directly (browser, curl) outside your program.",
-            "Check the host and port in the error — typos and wrong ports "
-            "are extremely common.",
+            "Check the host and port in the error — typos and wrong ports are extremely common.",
             "'Connection refused' means nothing is listening; 'timed out' "
             "means something is listening but not answering.",
         ],
@@ -226,8 +225,7 @@ if not api_url:
         "hints": [
             "The error usually names the exact file, variable, or port that "
             "is missing — start there.",
-            "Compare this machine's setup with one where it works (paths, "
-            "permissions, env vars).",
+            "Compare this machine's setup with one where it works (paths, permissions, env vars).",
             "Print or log the resolved config value at startup to see what "
             "the program actually read.",
         ],
@@ -245,15 +243,12 @@ pip install -r requirements.txt""",
         "'It works on my machine' usually means the environments differ — "
         "lockfiles exist to keep them identical.",
         "prevention": [
-            "Commit a lockfile (requirements.txt / package-lock.json) and "
-            "install from it.",
+            "Commit a lockfile (requirements.txt / package-lock.json) and install from it.",
             "Use a virtual environment per project.",
-            "After pulling new code, re-install dependencies before "
-            "debugging anything else.",
+            "After pulling new code, re-install dependencies before debugging anything else.",
         ],
         "hints": [
-            "Check the exact module name in the error for typos and "
-            "capitalisation.",
+            "Check the exact module name in the error for typos and capitalisation.",
             "Is the package installed in the environment you are running? "
             "Check with pip list / npm ls.",
             "If it is installed, check you are not shadowing it with a "
@@ -274,8 +269,7 @@ if not session.user.can_edit(document):
         "decides what you may do. 401/403 errors tell you which one failed.",
         "prevention": [
             "Store tokens securely and refresh them before expiry.",
-            "Surface auth failures with actionable messages, not stack "
-            "traces.",
+            "Surface auth failures with actionable messages, not stack traces.",
             "Test with expired/invalid credentials, not just valid ones.",
         ],
         "hints": [
@@ -316,7 +310,9 @@ if not isinstance(name, str):
     },
     "validation": {
         "label": "Validation",
-        "code_example": "# Illustrative: validate early, at the boundary\nif not isinstance(page, int) or page < 1:\n    page = 1  # or raise ValueError(f\"bad page: {page!r}\")",
+        "code_example": """# Illustrative: validate early, at the boundary
+if not isinstance(page, int) or page < 1:
+    page = 1  # or raise ValueError(f"bad page: {page!r}")""",
         "what_happened": "A value failed a check: wrong format, missing "
         "key, out-of-range index, or an assertion that no longer holds.",
         "concept": "input-validation",
@@ -331,15 +327,16 @@ if not isinstance(name, str):
         "hints": [
             "The error names the key, index, or format that failed — find "
             "where that value comes from.",
-            "Log the actual input at the failure point; inputs are rarely "
-            "what we assume.",
+            "Log the actual input at the failure point; inputs are rarely what we assume.",
             "Ask: should this have been rejected earlier, at the boundary, "
             "with a friendlier message?",
         ],
     },
     "syntax": {
         "label": "Syntax",
-        "code_example": "# Illustrative: a missing closing bracket\ndef greet(name):\n    return f\"hello {name}\"  # syntax errors stop the\n# whole file before any code runs — read the caret line",
+        "code_example": """# Illustrative: a stray quote breaks parsing
+# greeting = "hello   <- missing closing quote: SyntaxError on this line
+greeting = "hello"    # balanced quotes parse fine""",
         "what_happened": "The code could not be parsed: a bracket, quote, "
         "keyword, or indentation is wrong. The program never ran the "
         "offending line.",
@@ -356,13 +353,15 @@ if not isinstance(name, str):
             "The error gives a line number — look at that line AND the line "
             "before it (unclosed brackets often report late).",
             "Check for missing/extra quotes, brackets, commas, and colons.",
-            "Compare with a nearby line that works — syntax errors are "
-            "often copy-paste drift.",
+            "Compare with a nearby line that works — syntax errors are often copy-paste drift.",
         ],
     },
     "runtime": {
         "label": "Runtime",
-        "code_example": "# Illustrative: guard the operation, not the symptom\nif denominator == 0:\n    raise ValueError(\"denominator must not be zero\")\nresult = numerator / denominator",
+        "code_example": """# Illustrative: guard the operation, not the symptom
+if denominator == 0:
+    raise ValueError("denominator must not be zero")
+result = numerator / denominator""",
         "what_happened": "The code ran but hit an invalid operation at that "
         "moment: division by zero, infinite recursion, or an operation the "
         "environment could not complete.",
@@ -379,13 +378,14 @@ if not isinstance(name, str):
             "Find the operation in the top frame and ask: which value "
             "would make this invalid right now?",
             "Print the operands just before the failing line.",
-            "For recursion errors, count how deep the calls go and find "
-            "the missing base case.",
+            "For recursion errors, count how deep the calls go and find the missing base case.",
         ],
     },
     "resource": {
         "label": "Resource",
-        "code_example": "# Illustrative: let context managers own the handle\nwith open(path) as f:  # closed for you, even on errors\n    data = f.read()",
+        "code_example": """# Illustrative: let context managers own the handle
+with open(path) as f:  # closed for you, even on errors
+    data = f.read()""",
         "what_happened": "The program ran out of something the system "
         "provides: memory, disk space, or open files.",
         "concept": "resource-management",
@@ -393,23 +393,24 @@ if not isinstance(name, str):
         "without releasing) slowly exhaust them — which is why resources "
         "are acquired and released in pairs.",
         "prevention": [
-            "Use context managers (with ... / try-finally) for files and "
-            "connections.",
+            "Use context managers (with ... / try-finally) for files and connections.",
             "Stream large data instead of loading it all into memory.",
             "Monitor memory in long-running processes.",
         ],
         "hints": [
-            "Identify the exhausted resource from the message (memory, "
-            "disk, file descriptors).",
-            "Look for things created in a loop but never closed or "
-            "released.",
+            "Identify the exhausted resource from the message (memory, disk, file descriptors).",
+            "Look for things created in a loop but never closed or released.",
             "Reproduce with a smaller input; if it works small but not "
             "big, you have a leak or a loading-everything bug.",
         ],
     },
     "other": {
         "label": "Other",
-        "code_example": "# Illustrative: narrow the failure down before fixing\ntry:\n    risky()\nexcept Exception:\n    import traceback; traceback.print_exc()  # full chain, real cause",
+        "code_example": """# Illustrative: narrow the failure down before fixing
+try:
+    risky()
+except Exception:
+    import traceback; traceback.print_exc()  # full chain, real cause""",
         "what_happened": "Something went wrong that does not fit a common "
         "pattern. The exception type and message are your best clues.",
         "concept": "systematic-debugging",
@@ -423,10 +424,8 @@ if not isinstance(name, str):
         ],
         "hints": [
             "Reproduce the error with the smallest input you can.",
-            "Add a print/log line just before the top frame and inspect "
-            "the values there.",
-            "Search the exact exception message — someone has hit it "
-            "before.",
+            "Add a print/log line just before the top frame and inspect the values there.",
+            "Search the exact exception message — someone has hit it before.",
         ],
     },
 }
@@ -450,14 +449,12 @@ ZeroDivisionError: division by zero
 """,
         "what_happened": "The program divided a number by zero, because the "
         "list of scores was empty and len([]) is 0.",
-        "where": "report.py, line 12, inside average_score — the expression "
-        "total / len(scores).",
+        "where": "report.py, line 12, inside average_score — the expression total / len(scores).",
         "why": "The function assumed the list would never be empty. An "
         "empty list is a valid edge case that the code did not handle.",
         "fix_steps": [
             "Check for an empty list before dividing.",
-            "Decide what an average of nothing means (0? None?) and "
-            "document it.",
+            "Decide what an average of nothing means (0? None?) and document it.",
         ],
         "before_code": """def average_score(scores):
     total = sum(scores)
@@ -472,8 +469,7 @@ ZeroDivisionError: division by zero
         "hints": [
             "What is len([])?",
             "Guard the division with an emptiness check.",
-            "Return a defined value for the empty case instead of "
-            "dividing.",
+            "Return a defined value for the empty case instead of dividing.",
         ],
     },
     {
@@ -496,8 +492,7 @@ KeyError: 'email'
         "there.",
         "fix_steps": [
             "Use user.get('email') and handle the missing case, or",
-            "Validate the input earlier so missing keys are rejected with "
-            "a clear message.",
+            "Validate the input earlier so missing keys are rejected with a clear message.",
         ],
         "before_code": """def greeting(user):
     return f"Hello, {user['email']}!"  # KeyError if 'email' missing""",
@@ -597,16 +592,13 @@ import requests""",
     with open("config/settings.json") as f:
 FileNotFoundError: [Errno 2] No such file or directory: 'config/settings.json'
 """,
-        "what_happened": "The program tried to open a file that does not "
-        "exist at that path.",
+        "what_happened": "The program tried to open a file that does not exist at that path.",
         "where": "loader.py, line 5, inside load_config — the open() call.",
         "why": "Relative paths depend on the current working directory. "
         "Running from a different folder than expected breaks the path.",
         "fix_steps": [
-            "Print the absolute path (os.path.abspath) to see where Python "
-            "actually looked.",
-            "Build paths relative to the script's location, or make the "
-            "path configurable.",
+            "Print the absolute path (os.path.abspath) to see where Python actually looked.",
+            "Build paths relative to the script's location, or make the path configurable.",
         ],
         "before_code": """with open("config/settings.json") as f:
     ...  # breaks when run from another directory""",
@@ -655,8 +647,7 @@ with open(CONFIG_PATH) as f:
         "prevention": "Validate API responses at the boundary; use optional "
         "chaining and defaults instead of assuming shape.",
         "hints": [
-            "What is before the dot in 'undefined.map'? That is the "
-            "missing value.",
+            "What is before the dot in 'undefined.map'? That is the missing value.",
             "Log that expression to see what arrived instead.",
             "Provide a default: ?? [] or an if-check.",
         ],
@@ -709,12 +700,11 @@ DATABASE_URL=postgres://localhost:5432/app""",
         ),
         "what_happened": "The JavaScript engine could not parse the file: "
         "a string was opened with a quote but never closed.",
-        "where": "server.js, line 7 — the caret points at the offending "
-        "token.",
+        "where": "server.js, line 7 — the caret points at the offending token.",
         "why": "A missing closing quote makes the parser treat the rest of "
         "the file as part of the string, until something breaks.",
         "fix_steps": [
-            "Close the quote: const greeting = \"hello\";",
+            'Close the quote: const greeting = "hello";',
             "Let your editor/linter catch unbalanced quotes as you type.",
         ],
         "before_code": """const greeting = \"hello;   // missing closing quote""",
@@ -790,16 +780,12 @@ def build_lesson_context(parsed: ParsedTrace, category: str) -> dict:
 
 def glossary_list() -> list[dict]:
     """Glossary as a sorted list for the API."""
-    return [
-        {"term": term, **info} for term, info in sorted(GLOSSARY.items())
-    ]
+    return [{"term": term, **info} for term, info in sorted(GLOSSARY.items())]
 
 
 def category_lessons() -> list[dict]:
     """All category lessons for the learn pages."""
-    return [
-        {"category": key, **value} for key, value in CATEGORY_LESSONS.items()
-    ]
+    return [{"category": key, **value} for key, value in CATEGORY_LESSONS.items()]
 
 
 def example_summaries() -> list[dict]:

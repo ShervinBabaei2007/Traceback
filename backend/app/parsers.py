@@ -5,6 +5,7 @@ from raw log text without executing anything. Each parser is best-effort: if
 nothing matches, a single fallback frame is produced so the event is still
 stored and analyzable.
 """
+
 from __future__ import annotations
 
 import re
@@ -51,8 +52,12 @@ class ParsedTrace:
 # ---------------------------------------------------------------------------
 
 CRITICAL_EXCEPTIONS = {
-    "MemoryError", "RecursionError", "SystemError", "FatalError",
-    "OOMKilled", "SegmentationFault",
+    "MemoryError",
+    "RecursionError",
+    "SystemError",
+    "FatalError",
+    "OOMKilled",
+    "SegmentationFault",
 }
 WARNING_EXCEPTIONS = {"Warning", "DeprecationWarning", "UserWarning"}
 
@@ -78,20 +83,50 @@ def detect_severity(exception_type: str | None, text: str) -> str:
 # ---------------------------------------------------------------------------
 
 _PY_FILE_LINE_RE = re.compile(r'^File "(?P<file>[^"]+)", line (?P<line>\d+)(?:, in (?P<func>.+))?$')
-_PY_EXC_RE = re.compile(r"^(?P<type>(?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Za-z_][A-Za-z0-9_]*)"
-                        r"(?::(?P<msg>.*))?$")
+_PY_EXC_RE = re.compile(
+    r"^(?P<type>(?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?::(?P<msg>.*))?$"
+)
 _PY_KNOWN_TYPES = {
-    "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError",
-    "NameError", "ImportError", "ModuleNotFoundError", "RuntimeError",
-    "ZeroDivisionError", "FileNotFoundError", "PermissionError",
-    "ConnectionError", "TimeoutError", "AssertionError", "StopIteration",
-    "SyntaxError", "IndentationError", "MemoryError", "RecursionError",
-    "OSError", "IOError", "NotImplementedError", "UnicodeDecodeError",
-    "UnicodeEncodeError", "OverflowError", "ArithmeticError",
-    "LookupError", "SystemError", "TabError", "ReferenceError",
-    "Exception", "BaseException", "SystemExit", "KeyboardInterrupt",
-    "sqlalchemy.exc.OperationalError", "sqlalchemy.exc.IntegrityError",
-    "httpx.HTTPError", "requests.exceptions.ConnectionError",
+    "ValueError",
+    "TypeError",
+    "KeyError",
+    "IndexError",
+    "AttributeError",
+    "NameError",
+    "ImportError",
+    "ModuleNotFoundError",
+    "RuntimeError",
+    "ZeroDivisionError",
+    "FileNotFoundError",
+    "PermissionError",
+    "ConnectionError",
+    "TimeoutError",
+    "AssertionError",
+    "StopIteration",
+    "SyntaxError",
+    "IndentationError",
+    "MemoryError",
+    "RecursionError",
+    "OSError",
+    "IOError",
+    "NotImplementedError",
+    "UnicodeDecodeError",
+    "UnicodeEncodeError",
+    "OverflowError",
+    "ArithmeticError",
+    "LookupError",
+    "SystemError",
+    "TabError",
+    "ReferenceError",
+    "Exception",
+    "BaseException",
+    "SystemExit",
+    "KeyboardInterrupt",
+    "sqlalchemy.exc.OperationalError",
+    "sqlalchemy.exc.IntegrityError",
+    "httpx.HTTPError",
+    "requests.exceptions.ConnectionError",
     "django.core.exceptions.ImproperlyConfigured",
 }
 
@@ -160,9 +195,7 @@ _JS_FILE_POS_RE = re.compile(
     r"^\s*(?P<loc>\S+?\.(?:js|mjs|cjs|jsx|ts|tsx|mts|cts))"
     r":(?P<line>\d+)(?::(?P<col>\d+))?\s*$"
 )
-_NODE_EXC_RE = re.compile(
-    r"^(?P<type>[A-Z][A-Za-z0-9_]*(?:Error|Exception))(?::\s*(?P<msg>.*))?$"
-)
+_NODE_EXC_RE = re.compile(r"^(?P<type>[A-Z][A-Za-z0-9_]*(?:Error|Exception))(?::\s*(?P<msg>.*))?$")
 
 
 def _parse_js_frame(line: str) -> Frame | None:

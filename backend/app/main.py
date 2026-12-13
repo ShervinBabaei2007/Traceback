@@ -4,6 +4,7 @@ Endpoints are grouped: ingestion, history/groups, dashboard stats, AI.
 AI analysis runs asynchronously via BackgroundTasks; the client polls the
 analysis job. Nothing AI-generated is ever executed by the server.
 """
+
 from __future__ import annotations
 
 import logging
@@ -23,6 +24,7 @@ from .models import AnalysisJob, ErrorEvent, LearningEvent
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("traceback")
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -41,14 +43,21 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Traceback", version="1.0.0",
-              description="Local-first error log analysis and debugging assistant.",
-              lifespan=lifespan)
+app = FastAPI(
+    title="Traceback",
+    version="1.0.0",
+    description="Local-first error log analysis and debugging assistant.",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",
-                   "http://localhost:4173", "http://127.0.0.1:4173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -124,8 +133,9 @@ def event_to_dict(ev: ErrorEvent) -> dict:
     }
 
 
-def ingest_text(text: str, source: str, filename: str | None, db: Session,
-                source_code: str | None = None) -> ErrorEvent:
+def ingest_text(
+    text: str, source: str, filename: str | None, db: Session, source_code: str | None = None
+) -> ErrorEvent:
     """Parse → categorize → fingerprint → store. Deterministic pipeline."""
     text = text.strip("\ufeff")
     if not text.strip():
@@ -163,15 +173,19 @@ def ingest_text(text: str, source: str, filename: str | None, db: Session,
 @app.post("/api/events", status_code=201)
 def create_event(body: PasteRequest, db: Session = Depends(get_db)):
     """Ingest pasted log text (optionally with attached source code)."""
-    ev = ingest_text(body.text, source="paste", filename=body.filename, db=db,
-                     source_code=body.source_code)
+    ev = ingest_text(
+        body.text, source="paste", filename=body.filename, db=db, source_code=body.source_code
+    )
     return {"event": event_to_dict(ev), "duplicate_of_existing": _is_duplicate(ev, db)}
 
 
 def _is_duplicate(ev: ErrorEvent, db: Session) -> bool:
-    return db.query(ErrorEvent).filter(
-        ErrorEvent.fingerprint == ev.fingerprint, ErrorEvent.id != ev.id
-    ).first() is not None
+    return (
+        db.query(ErrorEvent)
+        .filter(ErrorEvent.fingerprint == ev.fingerprint, ErrorEvent.id != ev.id)
+        .first()
+        is not None
+    )
 
 
 @app.post("/api/events/upload", status_code=201)
@@ -296,19 +310,21 @@ def list_groups(
             .filter(ErrorEvent.fingerprint == row.fingerprint, ErrorEvent.status == "open")
             .count()
         )
-        groups.append({
-            "fingerprint": row.fingerprint,
-            "count": row.count,
-            "first_seen": row.first_seen.isoformat() if row.first_seen else None,
-            "last_seen": row.last_seen.isoformat() if row.last_seen else None,
-            "open_count": open_count,
-            "exception_type": sample.exception_type,
-            "message": sample.message,
-            "category": sample.category,
-            "severity": sample.severity,
-            "language": sample.language,
-            "analysis": sample.analysis,
-        })
+        groups.append(
+            {
+                "fingerprint": row.fingerprint,
+                "count": row.count,
+                "first_seen": row.first_seen.isoformat() if row.first_seen else None,
+                "last_seen": row.last_seen.isoformat() if row.last_seen else None,
+                "open_count": open_count,
+                "exception_type": sample.exception_type,
+                "message": sample.message,
+                "category": sample.category,
+                "severity": sample.severity,
+                "language": sample.language,
+                "analysis": sample.analysis,
+            }
+        )
     groups.sort(key=lambda g: (-g["count"], g["last_seen"] or ""))
     return {"groups": groups}
 
@@ -368,11 +384,7 @@ def _run_analysis_job(job_id: int, payload: dict) -> None:
         db.commit()
 
         # Cache the analysis on every event in the group.
-        events = (
-            db.query(ErrorEvent)
-            .filter(ErrorEvent.fingerprint == payload["fingerprint"])
-            .all()
-        )
+        events = db.query(ErrorEvent).filter(ErrorEvent.fingerprint == payload["fingerprint"]).all()
         for ev in events:
             ev.analysis = result
         db.commit()
@@ -388,8 +400,12 @@ def _run_analysis_job(job_id: int, payload: dict) -> None:
 
 
 @app.post("/api/groups/{fp}/analyze", status_code=202)
-def analyze_group(fp: str, background: BackgroundTasks,
-                  body: AnalyzeRequest | None = None, db: Session = Depends(get_db)):
+def analyze_group(
+    fp: str,
+    background: BackgroundTasks,
+    body: AnalyzeRequest | None = None,
+    db: Session = Depends(get_db),
+):
     """Start an AI analysis job for a group.
 
     Optional body: {"mode": "beginner"|"advanced", "source_code": "..."}.
@@ -413,11 +429,17 @@ def analyze_group(fp: str, background: BackgroundTasks,
     job = AnalysisJob(fingerprint=fp, status="pending")
     db.add(job)
     # Record the interaction for learning progress (real action only).
-    db.add(LearningEvent(
-        kind="analyzed",
-        detail={"fingerprint": fp, "category": sample.category, "mode": mode,
-                "has_source_code": bool(source_code)},
-    ))
+    db.add(
+        LearningEvent(
+            kind="analyzed",
+            detail={
+                "fingerprint": fp,
+                "category": sample.category,
+                "mode": mode,
+                "has_source_code": bool(source_code),
+            },
+        )
+    )
     db.commit()
     db.refresh(job)
 
@@ -560,27 +582,26 @@ def stats(db: Session = Depends(get_db)):
     by_category = {
         cat: cnt
         for cat, cnt in db.query(ErrorEvent.category, func.count(ErrorEvent.id))
-        .group_by(ErrorEvent.category).all()
+        .group_by(ErrorEvent.category)
+        .all()
     }
     by_severity = {
         sev: cnt
         for sev, cnt in db.query(ErrorEvent.severity, func.count(ErrorEvent.id))
-        .group_by(ErrorEvent.severity).all()
+        .group_by(ErrorEvent.severity)
+        .all()
     }
     by_language = {
         lang: cnt
         for lang, cnt in db.query(ErrorEvent.language, func.count(ErrorEvent.id))
-        .group_by(ErrorEvent.language).all()
+        .group_by(ErrorEvent.language)
+        .all()
     }
 
     # Events per day for the last 14 days.
     since = datetime.now(UTC) - timedelta(days=13)
     since = since.replace(hour=0, minute=0, second=0, microsecond=0)
-    recent_rows = (
-        db.query(ErrorEvent.created_at)
-        .filter(ErrorEvent.created_at >= since)
-        .all()
-    )
+    recent_rows = db.query(ErrorEvent.created_at).filter(ErrorEvent.created_at >= since).all()
     per_day: dict[str, int] = {}
     for i in range(14):
         day = (since + timedelta(days=i)).date().isoformat()
@@ -608,14 +629,16 @@ def stats(db: Session = Depends(get_db)):
             .order_by(ErrorEvent.created_at.desc())
             .first()
         )
-        top_group_details.append({
-            "fingerprint": fp,
-            "count": count,
-            "exception_type": sample.exception_type,
-            "message": (sample.message or "")[:120],
-            "category": sample.category,
-            "severity": sample.severity,
-        })
+        top_group_details.append(
+            {
+                "fingerprint": fp,
+                "count": count,
+                "exception_type": sample.exception_type,
+                "message": (sample.message or "")[:120],
+                "category": sample.category,
+                "severity": sample.severity,
+            }
+        )
 
     return {
         "total_events": total,

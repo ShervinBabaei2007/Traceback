@@ -1,4 +1,5 @@
 """Backend tests: parsers, fingerprinting, categorization, and the API."""
+
 import sys
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def test_same_error_different_lines_same_fingerprint():
 
     log_a = PYTHON_LOG
     log_b = PYTHON_LOG.replace("line 42", "line 99").replace(
-        "routes.py\", line 42", "routes.py\", line 99"
+        'routes.py", line 42', 'routes.py", line 99'
     )
     # Change line numbers inside the frames text.
     log_b = log_b.replace("line 42,", "line 123,").replace("(user_id)", "(uid)")
@@ -151,7 +152,7 @@ def test_categorize_module_not_found_is_dependency_not_network():
     from app.parsers import parse_log
 
     log = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File "app/main.py", line 3, in <module>\n'
         "    import requests\n"
         "ModuleNotFoundError: No module named 'requests'\n"
@@ -164,7 +165,7 @@ def test_categorize_syntax_error_is_syntax_not_validation():
     from app.parsers import parse_log
 
     log = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File "app/x.py", line 1, in <module>\n'
         '    eval("(")\n'
         "SyntaxError: invalid syntax\n"
@@ -178,10 +179,10 @@ def test_categorize_value_error_is_validation_not_database():
     from app.parsers import parse_log
 
     log = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File "app/x.py", line 9, in f\n'
         '    raise ValueError("invalid query parameter")\n'
-        'ValueError: invalid query parameter\n'
+        "ValueError: invalid query parameter\n"
     )
     assert categorize(parse_log(log)) == "validation"
 
@@ -332,7 +333,8 @@ def test_analysis_job_falls_back_without_server(monkeypatch, client):
     monkeypatch.setattr(ai_module, "AI_TIMEOUT_SECONDS", 1)
 
     group = next(
-        g for g in client.get("/api/groups").json()["groups"]
+        g
+        for g in client.get("/api/groups").json()["groups"]
         if g["exception_type"] == "OperationalError"
     )
     resp = client.post(f"/api/groups/{group['fingerprint']}/analyze")
@@ -368,9 +370,22 @@ def test_knowledge_examples_are_well_formed():
     assert len(knowledge.EXAMPLE_ERRORS) >= 6
     languages = {ex["language"] for ex in knowledge.EXAMPLE_ERRORS}
     assert languages == {"python", "javascript"}
-    required = {"id", "language", "title", "category", "log", "what_happened",
-                "where", "why", "fix_steps", "before_code", "after_code",
-                "concept", "prevention", "hints"}
+    required = {
+        "id",
+        "language",
+        "title",
+        "category",
+        "log",
+        "what_happened",
+        "where",
+        "why",
+        "fix_steps",
+        "before_code",
+        "after_code",
+        "concept",
+        "prevention",
+        "hints",
+    }
     for ex in knowledge.EXAMPLE_ERRORS:
         assert required <= set(ex), f"example {ex.get('id')} missing fields"
         assert ex["category"] in knowledge.CATEGORY_LESSONS
@@ -387,8 +402,16 @@ def test_build_lesson_context_answers_six_questions():
     from app.parsers import parse_log
 
     context = knowledge.build_lesson_context(parse_log(PYTHON_LOG), "database")
-    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "code_example", "concept_to_learn", "how_to_prevent", "hints"):
+    for key in (
+        "what_happened",
+        "where_it_happens",
+        "why",
+        "how_to_fix",
+        "code_example",
+        "concept_to_learn",
+        "how_to_prevent",
+        "hints",
+    ):
         assert context.get(key), f"missing {key}"
     assert "routes.py" in context["where_it_happens"]
 
@@ -397,9 +420,17 @@ def test_basic_analysis_answers_six_questions():
     from app.ai import basic_analysis
 
     result = basic_analysis("OperationalError", "database", "no such table: users")
-    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "code_example", "concept_to_learn", "how_to_prevent", "hints",
-                "summary"):
+    for key in (
+        "what_happened",
+        "where_it_happens",
+        "why",
+        "how_to_fix",
+        "code_example",
+        "concept_to_learn",
+        "how_to_prevent",
+        "hints",
+        "summary",
+    ):
         assert result.get(key), f"missing {key}"
     assert result["source"] == "baseline"
 
@@ -425,8 +456,9 @@ def test_ai_prompt_anti_hallucination_and_modes():
     assert "No source code was provided" in prompt
 
     # With source code it is included and labelled as ground truth.
-    prompt = ai.build_prompt("TypeError", "boom", "type", [], "log text",
-                             source_code="def f(): return 1")
+    prompt = ai.build_prompt(
+        "TypeError", "boom", "type", [], "log text", source_code="def f(): return 1"
+    )
     assert "ground truth" in prompt
     assert "def f(): return 1" in prompt
 
@@ -471,10 +503,13 @@ def test_learn_examples_endpoints(client):
 
 
 def test_event_with_source_code(client):
-    resp = client.post("/api/events", json={
-        "text": JS_LOG,
-        "source_code": "function buildChart(data) { return data.items.map(f); }",
-    })
+    resp = client.post(
+        "/api/events",
+        json={
+            "text": JS_LOG,
+            "source_code": "function buildChart(data) { return data.items.map(f); }",
+        },
+    )
     assert resp.status_code == 201
     ev = resp.json()["event"]
     assert ev["has_source_code"] is True
@@ -494,10 +529,13 @@ def test_analyze_with_mode_and_source_code(monkeypatch, client):
     resp = client.post("/api/events", json={"text": PYTHON_LOG})
     fp = resp.json()["event"]["fingerprint"]
 
-    resp = client.post(f"/api/groups/{fp}/analyze", json={
-        "mode": "advanced",
-        "source_code": "def get_user(uid): ...",
-    })
+    resp = client.post(
+        f"/api/groups/{fp}/analyze",
+        json={
+            "mode": "advanced",
+            "source_code": "def get_user(uid): ...",
+        },
+    )
     assert resp.status_code == 202
     assert resp.json()["mode"] == "advanced"
 
@@ -512,29 +550,42 @@ def test_analyze_with_mode_and_source_code(monkeypatch, client):
     assert job["status"] == "done"
     # Baseline fallback must still answer all six questions.
     result = job["result"]
-    for key in ("what_happened", "where_it_happens", "why", "how_to_fix",
-                "code_example", "concept_to_learn", "how_to_prevent"):
+    for key in (
+        "what_happened",
+        "where_it_happens",
+        "why",
+        "how_to_fix",
+        "code_example",
+        "concept_to_learn",
+        "how_to_prevent",
+    ):
         assert result.get(key), f"missing {key} in analysis"
     assert result["mode"] == "advanced"
 
 
 def test_invalid_analyze_mode_rejected(client):
     group = next(g for g in client.get("/api/groups").json()["groups"])
-    resp = client.post(f"/api/groups/{group['fingerprint']}/analyze",
-                       json={"mode": "expert"})
+    resp = client.post(f"/api/groups/{group['fingerprint']}/analyze", json={"mode": "expert"})
     assert resp.status_code == 422
 
 
 def test_progress_record_and_summary(client):
-    resp = client.post("/api/learn/progress", json={
-        "kind": "hint_revealed",
-        "detail": {"example_id": "py-zero-division", "level": 2},
-    })
+    resp = client.post(
+        "/api/learn/progress",
+        json={
+            "kind": "hint_revealed",
+            "detail": {"example_id": "py-zero-division", "level": 2},
+        },
+    )
     assert resp.status_code == 201
 
-    resp = client.post("/api/learn/progress", json={
-        "kind": "glossary_viewed", "detail": {"term": "stack trace"},
-    })
+    resp = client.post(
+        "/api/learn/progress",
+        json={
+            "kind": "glossary_viewed",
+            "detail": {"term": "stack trace"},
+        },
+    )
     assert resp.status_code == 201
 
     resp = client.post("/api/learn/progress", json={"kind": "not_a_kind"})
