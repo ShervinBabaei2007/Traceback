@@ -149,6 +149,14 @@ def parse_python(text: str) -> ParsedTrace | None:
 #   at eval (eval at <anonymous> (/inner.js:2:2), <anonymous>:1:1)
 _JS_AT_RE = re.compile(r"^\s*at\s+(?P<rest>\S.*)$")
 _JS_POS_RE = re.compile(r"(?P<loc>[^\s()]+):(?P<line>\d+):(?P<col>\d+)")
+# Node's syntax errors have no stack; instead the offending location is
+# printed on its own line, e.g. "/home/dev/app/src/server.js:7" or
+# "C:\Users\dev\app\server.js:7:24". Only JS/TS-style file extensions count,
+# so random "text:123" lines are not mistaken for frames.
+_JS_FILE_POS_RE = re.compile(
+    r"^\s*(?P<loc>\S+?\.(?:js|mjs|cjs|jsx|ts|tsx|mts|cts))"
+    r":(?P<line>\d+)(?::(?P<col>\d+))?\s*$"
+)
 _NODE_EXC_RE = re.compile(
     r"^(?P<type>[A-Z][A-Za-z0-9_]*(?:Error|Exception))(?::\s*(?P<msg>.*))?$"
 )
@@ -164,24 +172,34 @@ def _parse_js_frame(line: str) -> Frame | None:
     shape above) only the part before it is kept.
     """
     m = _JS_AT_RE.match(line)
-    if not m:
-        return None
-    rest = m.group("rest")
-    positions = list(_JS_POS_RE.finditer(rest))
-    if not positions:
-        return None
-    last = positions[-1]
-    func = rest[: last.start()].rstrip().rstrip(",")
-    if "(" in func:
-        func = func.split("(", 1)[0].strip()
-    loc = last.group("loc").removeprefix("file://")
-    return Frame(
-        file=loc,
-        function=func or None,
-        line=int(last.group("line")),
-        column=int(last.group("col")),
-        raw=line.strip(),
-    )
+    if m:
+        rest = m.group("rest")
+        positions = list(_JS_POS_RE.finditer(rest))
+        if not positions:
+            return None
+        last = positions[-1]
+        func = rest[: last.start()].rstrip().rstrip(",")
+        if "(" in func:
+            func = func.split("(", 1)[0].strip()
+        loc = last.group("loc").removeprefix("file://")
+        return Frame(
+            file=loc,
+            function=func or None,
+            line=int(last.group("line")),
+            column=int(last.group("col")),
+            raw=line.strip(),
+        )
+    # Standalone Node position line (syntax-error style): no function name.
+    m = _JS_FILE_POS_RE.match(line)
+    if m:
+        return Frame(
+            file=m.group("loc"),
+            function=None,
+            line=int(m.group("line")),
+            column=int(m.group("col")) if m.group("col") else None,
+            raw=line.strip(),
+        )
+    return None
 
 
 def parse_javascript(text: str) -> ParsedTrace | None:
@@ -224,6 +242,12 @@ def detect_language(text: str) -> str:
     if re.search(r'^\s*File "[^"]+", line \d+', text, re.MULTILINE):
         return "python"
     if re.search(r"^\s*at\s+.*\(\S+:\d+:\d+\)", text, re.MULTILINE):
+        return "javascript"
+    if re.search(
+        r"^\s*\S+?\.(?:js|mjs|cjs|jsx|ts|tsx|mts|cts):\d+(?::\d+)?\s*$",
+        text,
+        re.MULTILINE,
+    ):
         return "javascript"
     return "unknown"
 
