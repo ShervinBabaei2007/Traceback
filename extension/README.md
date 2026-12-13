@@ -15,7 +15,8 @@ local AI model.
 
 - **Sidebar (Error Analysis view)** — paste an error, pick beginner/advanced
   mode, analyze, and read the structured explanation: what happened, where,
-  why, how to fix, the concept to learn, and how to prevent it.
+  why, how to fix (with an illustrative code example), the concept to learn,
+  and how to prevent it.
 - **Commands**
   - `Traceback: Analyze Error with Traceback` — analyzes the current selection
     (also in the editor context menu).

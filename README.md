@@ -31,7 +31,7 @@ VS Code's Problems panel.*
 - **Parse** Python tracebacks, JavaScript/TypeScript stack traces, and Node.js errors (regex-based, no execution).
 - **Categorize** deterministically (database, network, configuration, dependency, type, validation, …) and detect severity.
 - **Group duplicates** with a deterministic SHA-256 fingerprint over language + exception type + normalized message + top frame.
-- **Analyze with local AI** (Qwen4 via PolyStrata), structured around six questions: *what happened, where, why, how to fix, what concept to learn, how to prevent*. Runs as an async background job with a hard timeout.
+- **Analyze with local AI** (Qwen4 via PolyStrata), structured around six questions: *what happened, where, why, how to fix, what concept to learn, how to prevent*, plus an illustrative code example of a possible fix. Runs as an async background job with a hard timeout.
 - **Graceful degradation:** if the AI server is down or returns malformed output, a deterministic baseline analysis is shown instead. AI output is never executed automatically.
 - **Honest labeling:** AI-suggested causes are shown as hypotheses; the app never claims to know how your code behaves unless you provided the source.
 - **History & triage:** searchable event history, filters, resolution status (open / resolved / ignored), and per-group occurrence tracking.
@@ -82,7 +82,7 @@ there is exactly one implementation of parsing/categorization/AI.
   indicator and onboarding.
 - **Safe navigation** — file/line links only open files inside your workspace.
 - **Beginner/advanced modes**, progressive hints, concept explanations,
-  expandable details, error history.
+  illustrative fix examples, expandable details, error history.
 - Source-code attachment is **opt-in**; nothing leaves your machine
   automatically.
 
