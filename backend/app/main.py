@@ -25,7 +25,19 @@ logger = logging.getLogger("traceback")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
+    try:
+        init_db()
+    except OSError as exc:
+        # Almost always a permissions problem or a bad DATABASE_URL path.
+        logger.error(
+            "Database initialization failed (%s). The database file or its "
+            "directory is not writable. Fix the permissions, point DATABASE_URL "
+            "at a writable location (see .env.example), then restart. "
+            "Full error: %s",
+            type(exc).__name__,
+            exc,
+        )
+        raise
     yield
 
 
