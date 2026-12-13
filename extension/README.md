@@ -91,17 +91,29 @@ The icons in `media/` are generated deterministically by
 ## Publishing to the Marketplace
 
 The extension is **not published yet** — publishing requires the project
-owner's explicit decision. When that happens, the steps are:
+owner's explicit decision. Note that Azure DevOps global Personal Access
+Tokens were retired on December 1, 2026, so the classic `vsce publish -p
+<PAT>` flow is no longer available. The supported options are:
 
 1. Add Marketplace screenshots to `media/` — the real captures in
    `../docs/screenshots/` (sidebar analysis, Problems panel) can be cropped
    and reused — and set `"galleryBanner"` in `package.json` if desired.
-2. Create a Personal Access Token (Azure DevOps) with *Marketplace → Manage*
-   permissions for the `ShervinBabaei2007` publisher.
-3. Bump the `version` in `package.json` (semantic versioning) and update the
-   root `CHANGELOG.md`.
-4. `npx @vscode/vsce publish -p <PAT>` — or publish the packaged `Traceback.vsix`
-   manually via the Marketplace portal.
+2. Bump the `version` in `package.json` (semantic versioning) and update the
+   root `CHANGELOG.md`. Note the Marketplace does not support semver
+   pre-release tags: uploading version `1.0.0` publishes it as a stable
+   release (or flag it pre-release at upload time, in which case a later
+   stable upload needs a different version).
+3. **Manual upload (simplest for a first publish)**: create a publisher with
+   the ID `ShervinBabaei2007` (must match the `publisher` field in
+   `package.json`; IDs cannot be changed once created) at
+   [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage),
+   then upload the packaged `Traceback.vsix` (`npx @vscode/vsce package`)
+   from the publisher management page.
+4. **Trusted Publishing (for CI, no stored secrets)**: create a Trusted
+   Publishing policy for this repository and workflow on the same management
+   page, then run `npx @vscode/vsce publish --oidc` from a GitHub Actions
+   job with `permissions: id-token: write`. For a private repository, the
+   policy must be exercised within 48 hours of creation to activate.
 
 ## Privacy
 

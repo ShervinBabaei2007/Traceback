@@ -119,8 +119,9 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Pushed to GitHub** (authorized): `main` (`35cc3b8..a2d8771`, 44 commits) and annotated tag `v1.0.0-rc.1` → `https://github.com/ShervinBabaei2007/Traceback`.
 - **GitHub release created**: `v1.0.0-rc.1` as a prerelease with honest-limitations notes in the body; `Traceback.vsix` (29,534 bytes, built fresh from HEAD) attached as a release asset → `https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1`.
 - **Demo deployed to GitHub Pages**: `npm run build:demo` output pushed to a `gh-pages` branch (dependency-free publish per `docs/INSTALLATION.md`); Pages enabled on `/` of `gh-pages`, build succeeded, and the site responds publicly (index + hashed assets HTTP 200, relative `./assets/...` paths) → `https://shervinbabaei2007.github.io/Traceback/`.
-- **Post-push CI finding fixed**: the first CI run on the pushed HEAD failed in the Extension job — Node 22's `node --test` no longer accepts a bare directory argument (local Node 26 passed, masking it). Reproduced in a Node 22 container; fixed by switching to a quoted glob (`9cf7582`), verified 42/42 on Node 22 (docker) and Node 26, `engines.node >=22` declared. CI is green on all three jobs at `9cf7582`. Note: the `v1.0.0-rc.1` tag still points at `a2d8771` (the audited snapshot); the CI-only fix sits on `main` after the tag.
-- **Marketplace publishing blocked**: no Marketplace/Azure DevOps PAT exists in this environment; `vsce publish` requires the owner to supply one. Documented, not attempted further.
+- **Post-push CI finding fixed**: the first CI run on the pushed HEAD failed in the Extension job — Node 22's `node --test` no longer accepts a bare directory argument (local Node 26 passed, masking it). Reproduced in a Node 22 container; fixed by switching to a quoted glob (`9cf7582`), verified 42/42 on Node 22 (docker) and Node 26, `engines.node >=22` declared. CI is green on all three jobs at `9cf7582`.
+- **Tag re-pointed to the CI-green commit** (owner-approved): `v1.0.0-rc.1` moved from `a2d8771` (whose CI run was red) to `9cf7582` — only the tag ref was force-pushed, no commits rewritten. The VSIX was rebuilt from a clean worktree of that commit (29,551 bytes; manifest now carries `engines.node >=22`), the initial asset deleted, and the new one attached; the downloaded asset was verified byte-for-byte (size, zip integrity, manifest). Release and tag now both resolve to a commit with green CI.
+- **Marketplace publishing blocked**: no Marketplace/Azure DevOps PAT exists in this environment; `vsce publish` requires the owner to supply one. Documented, not attempted further. *(Update: the official publishing docs, updated 2026-12-09, state that global Azure DevOps PATs were retired on Dec 1, 2026 — the PAT route is no longer available at all; see Remaining tasks for the current options.)*
 
 ## Remaining tasks / known gaps
 
@@ -133,7 +134,7 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - [ ] `on_event`-style lifespan is used; consider adding a proper `/api/version` endpoint and OpenAPI examples.
 - [ ] Bundle-size warning remains for the main chunk (~930 kB raw / ~188 kB gzip); could code-split the learn pages and dashboard charts via dynamic imports.
 - [ ] `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested (no Windows/pwsh available during development) — needs a pass on a real Windows machine.
-- [ ] VS Code Marketplace publishing is pending — needs a Marketplace PAT from the owner (`vsce publish`); the packaged VSIX is already attached to the GitHub release.
+- [ ] VS Code Marketplace publishing is pending — Azure DevOps global PATs were retired on Dec 1, 2026, so publishing now requires either Trusted Publishing (GitHub Actions OIDC, policy created at marketplace.visualstudio.com/manage) or a manual VSIX upload via the publisher management page. The packaged VSIX is already attached to the GitHub release.
 
 ## How to run
 
