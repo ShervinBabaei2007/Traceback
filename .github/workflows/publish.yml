@@ -1,0 +1,50 @@
+name: Publish to VS Code Marketplace
+
+# Publishes the extension to the VS Code Marketplace using Trusted
+# Publishing (OIDC) — no stored credentials anywhere.
+#
+# One-time setup (owner, in a browser — cannot be automated):
+#   1. Create the publisher at https://marketplace.visualstudio.com/manage
+#      with ID "ShervinBabaei2007" (must match the `publisher` field in
+#      extension/package.json; publisher IDs cannot be changed later).
+#   2. Create a Trusted Publishing policy for that publisher bound to
+#      repository "Traceback" and workflow filename "publish.yml".
+#
+# To publish: bump `version` in extension/package.json (and the root
+# CHANGELOG.md), merge to main, then run this workflow from the Actions
+# tab. vsce refuses to publish a version that already exists, which
+# guards against accidental duplicates.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # mint the short-lived OIDC token for Trusted Publishing
+  contents: read
+
+# Never run two publishes concurrently.
+concurrency:
+  group: publish-marketplace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: extension
+        run: npm ci
+
+      - name: Run tests
+        working-directory: extension
+        run: npm test
+
+      - name: Publish to Marketplace (OIDC, no stored secret)
+        working-directory: extension
+        run: npx @vscode/vsce publish --oidc

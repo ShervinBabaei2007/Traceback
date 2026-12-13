@@ -90,36 +90,37 @@ The icons in `media/` are generated deterministically by
 
 ## Publishing to the Marketplace
 
-The extension is **not published to the Marketplace** — that was skipped by
-owner decision (the plan only requires packaging + metadata + publishing
-instructions). Meanwhile, distribution is via GitHub: the repository is
-public and the packaged `Traceback.vsix` is attached to the
+The extension is **not published to the Marketplace** — the owner skipped
+it (the plan only requires packaging + metadata + publishing instructions).
+Distribution is via GitHub: the repository is public and the packaged
+`Traceback.vsix` is attached to the
 [`v1.0.0-rc.1` release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1),
-so anyone can download and install it directly.
+so anyone can download and install it via *Extensions → `...` → Install from
+VSIX…*.
 
-If Marketplace publishing is ever wanted, note that Azure DevOps global
-Personal Access Tokens were retired on December 1, 2026, so the classic
-`vsce publish -p <PAT>` flow is no longer available. The supported options are:
+To list it on the Marketplace later, note that Azure DevOps global Personal
+Access Tokens were retired on December 1, 2026 — the classic `vsce publish
+-p <PAT>` flow is no longer available. The supported options:
 
-1. Add Marketplace screenshots to `media/` — the real captures in
-   `../docs/screenshots/` (sidebar analysis, Problems panel) can be cropped
-   and reused — and set `"galleryBanner"` in `package.json` if desired.
-2. Bump the `version` in `package.json` (semantic versioning) and update the
-   root `CHANGELOG.md`. Note the Marketplace does not support semver
-   pre-release tags: uploading version `1.0.0` publishes it as a stable
-   release (or flag it pre-release at upload time, in which case a later
-   stable upload needs a different version).
-3. **Manual upload (simplest for a first publish)**: create a publisher with
+1. **Manual upload (simplest for a first publish)**: create a publisher with
    the ID `ShervinBabaei2007` (must match the `publisher` field in
    `package.json`; IDs cannot be changed once created) at
    [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage),
-   then upload the packaged `Traceback.vsix` (`npx @vscode/vsce package`)
-   from the publisher management page.
-4. **Trusted Publishing (for CI, no stored secrets)**: create a Trusted
-   Publishing policy for this repository and workflow on the same management
-   page, then run `npx @vscode/vsce publish --oidc` from a GitHub Actions
-   job with `permissions: id-token: write`. For a private repository, the
-   policy must be exercised within 48 hours of creation to activate.
+   then upload the packaged `Traceback.vsix` (`npm run package`). Real
+   screenshots for the listing: `../docs/screenshots/`
+   (`vscode-sidebar-analysis.png`, `vscode-problems-panel.png`).
+2. **Trusted Publishing (for releases, no stored secrets)**:
+   `.github/workflows/publish.yml` in this repository is ready. Create a
+   Trusted Publishing policy on the same management page bound to repository
+   `Traceback` and workflow `publish.yml`, bump `version` (and the root
+   `CHANGELOG.md`), then run the workflow from the Actions tab — it tests
+   and publishes with `vsce publish --oidc`. Trusted Publishing is currently
+   GitHub Actions only.
+
+Note: the Marketplace does not support semver pre-release tags — version
+`1.0.0` publishes as stable (or flag it pre-release at upload time, in which
+case a later stable upload needs a different version). `"galleryBanner"` in
+`package.json` is an optional cosmetic addition.
 
 ## Privacy
 
