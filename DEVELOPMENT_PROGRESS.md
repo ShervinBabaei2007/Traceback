@@ -10,7 +10,7 @@ Last updated: 2026-12-13
 
 ### M2 — Deterministic analysis engine (backend) ✅
 - **Parsers** (`app/parsers.py`): Python traceback parser (file/line/function frames + exception type/message), JavaScript/TypeScript/Node.js frame parser (`at fn (file:line:col)` forms), language detection, severity heuristics, safe fallback for unstructured logs.
-- **Categorizer** (`app/categorizer.py`): ordered regex rules → 11 categories (database, network, configuration, dependency, authentication, type, validation, syntax, runtime, resource, other).
+- **Categorizer** (`app/categorizer.py`): exception-type lookup first, then word-boundary message rules → 11 categories (database, network, configuration, dependency, authentication, type, validation, runtime, resource, syntax, other).
 - **Fingerprinting** (`app/fingerprint.py`): deterministic SHA-256 fingerprint over language + exception type + normalized message (hex/UUID/line-number/path normalization) + top-frame signature. Verified: same error at different lines groups together; different errors do not.
 - **Storage** (`app/models.py`, `app/database.py`): SQLite via SQLAlchemy — `ErrorEvent` (full parsed state + raw log) and `AnalysisJob` (async AI job tracking).
 
@@ -30,26 +30,46 @@ Last updated: 2026-12-13
 
 ### M5 — Frontend ✅
 - Vite + React 18 + TypeScript (strict), Tailwind CSS + shadcn-style UI primitives (button, card, badge, input, textarea, select, skeleton, separator), Lucide icons.
-- TanStack Query for all data (cache invalidation, polling for analysis jobs), React Router (5 routes), Recharts dashboard charts (14-day area chart, severity donut, category bars).
+- TanStack Query for all data (cache invalidation, polling for analysis jobs), React Router, Recharts dashboard charts (14-day area chart, severity donut, category bars).
 - Pages: Dashboard (stat cards + charts + top errors), Analyze (paste + drag-and-drop upload with client-side validation), History (search, filters, expandable rows, status controls, delete, pagination), Groups (client-side filter, frequency counts), Group detail (AI analysis panel with live polling, latest stack trace, per-occurrence resolve/ignore).
-- Stack trace viewer: parsed frame list (top frame highlighted) + syntax-highlighted raw log (Prism, light/dark aware).
+- Stack trace viewer: parsed frame list (top frame highlighted) + raw log display.
 - Light/dark theme (class strategy, persisted, system-preference default), responsive layout (sidebar on desktop, top bar + bottom nav on mobile), loading skeletons, error states, accessible labels/aria attributes.
-- Vendor bundle split via manualChunks (react / charts / highlight / query).
+- Vendor bundle split via manualChunks (react / charts / query).
 
 ### M6 — Tests & verification ✅
-- **Backend: 19/19 pytest tests pass** (`backend/tests/test_app.py`) — parser unit tests (Python/JS/Node/fallback), fingerprint stability & discrimination, message normalization, categorization, and API integration tests (ingestion, duplicate detection, upload, validation limits, search, groups, status workflow, stats, AI health, job fallback with unreachable server, 404s).
+- **Backend: 35/35 pytest tests pass** (`backend/tests/test_app.py`) — parser unit tests (Python/JS/Node/fallback), fingerprint stability & discrimination, message normalization, categorization, and API integration tests (ingestion, duplicate detection, upload, validation limits, search, groups, status workflow, stats, AI health, job fallback with unreachable server, learn endpoints, 404s).
 - **Frontend: production build passes** (`tsc -b && vite build`, zero TypeScript errors).
 - **End-to-end smoke test**: live uvicorn + real paste → group → AI analyze → validated Qwen4 result; `/api/ai/health` reports the local model as available; `vite preview` serves the built app.
+
+### M7 — Categorizer & parser hardening ✅
+- **Categorizer rewritten**: exception-type lookup first (a direct map like `OperationalError` → database), then word-boundary message rules — common words like "request" or "query" can no longer trigger a wrong category on their own.
+- **JS frame parser**: added `_JS_FILE_POS_RE` so Node syntax-error location lines (`/path/file.js:3`) parse as frames.
+
+### M8 — Educational backend ✅
+- **`app/knowledge.py`**: glossary (24 terms in plain language), category lessons (concept, prevention, hints per category), and 8 built-in example errors (5 Python, 3 JavaScript) with logs, six-question worked explanations, hints, and labeled before/after code. Also builds prompt context for the AI.
+- **`LearningEvent` model**: records real interactions (analyzed, hint_revealed, glossary_viewed, example_completed, exercise_completed, mode_changed) with a JSON detail field. SQLite-safe `ALTER TABLE` migration for existing databases.
+- **`source_code` on `ErrorEvent`**: optional, 20k-char cap; returned only on `GET /api/events/{id}` (list responses get a `has_source_code` flag).
+- **Six-question AI schema**: `AIAnalysis` now carries what_happened / where_it_happens / why / how_to_fix / concept_to_learn / how_to_prevent, with beginner/advanced prompt styles and anti-hallucination rules (never claim code behavior without provided source; label causes as hypotheses). Legacy fields kept optional so cached pre-redesign analyses still validate.
+- **`/api/learn/*` endpoints**: glossary, categories, examples, example detail, progress recording (kind-validated), and progress aggregation (completion counts, categories seen, modes used).
+
+### M9 — Educational frontend ✅
+- **Shiki replaces Prism**: shared lazily-created `shiki/core` highlighter with the JS regex engine (no WASM), dual vitesse-light/dark themes swapped via CSS variables, only the grammars we render bundled (python, js/ts, json, bash), plain-`<pre>` fallback. Copy button with sonner toast. Bundle: the old ~630 kB Prism chunk is gone; per-language chunks load on demand.
+- **New shadcn primitives**: accordion, dialog, tabs, tooltip, progress, switch, label (Radix-based).
+- **Six-question analysis panel**: What/Where/Why/Fix/Concept/Prevention sections, Beginner (default) / Advanced tabs, progressive hints, AI causes labeled as hypotheses, evidence section in advanced mode, legacy-analysis fallback with re-analyze note.
+- **Learn pages**: `/learn` hub (progress dashboard + category lessons), `/learn/glossary` (searchable, records term views), `/learn/examples` (practice dialog: hints one at a time → worked explanation → labeled before/after code → completion). All progress recording is fire-and-forget so it never blocks the UI.
+- **Analyze page**: optional collapsible source-code input passed to `createEvent`; accurate privacy wording (stored locally, shared only with the local AI when analyzing).
+- **Verified**: production build clean; learn endpoints smoke-tested live (shapes match the frontend types; progress record + aggregate round-trip confirmed).
 
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.
-- [ ] No frontend automated tests (vitest + React Testing Library); backend tests cover the analysis pipeline and API.
+- [ ] No frontend automated tests (vitest + React Testing Library); backend tests cover the analysis pipeline, API, and learn endpoints.
 - [ ] Fingerprinting is intentionally conservative (top frame + message); a configurable "strict" mode could include more frames.
 - [ ] Analysis results are cached per group but there is no diffing between re-analyses.
 - [ ] No export (JSON/CSV) of history yet.
-- [ ] Bundle size warning for the `highlight` chunk (~630 kB raw / ~230 kB gzip) — could lazy-load `react-syntax-highlighter` or switch to a lighter highlighter.
+- [ ] Learning progress is per-database (no per-user accounts — single local user by design); streaks/spaced repetition are not implemented.
 - [ ] `on_event`-style lifespan is used; consider adding a proper `/api/version` endpoint and OpenAPI examples.
+- [ ] Bundle-size warning remains for the main chunk (~930 kB raw / ~188 kB gzip); could code-split the learn pages and dashboard charts via dynamic imports.
 
 ## How to run
 
