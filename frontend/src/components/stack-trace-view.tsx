@@ -1,9 +1,7 @@
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { FileCode2 } from 'lucide-react'
-import { useTheme } from './theme-provider'
 import type { Frame } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { CodeBlock } from './ui/code-block'
 
 interface StackTraceViewProps {
   rawLog: string
@@ -13,10 +11,8 @@ interface StackTraceViewProps {
 
 /** Stack trace viewer: parsed frames list + syntax-highlighted raw log. */
 export function StackTraceView({ rawLog, frames, affectedFiles = [] }: StackTraceViewProps) {
-  const { theme } = useTheme()
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {frames.length > 0 && (
         <div>
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -27,35 +23,40 @@ export function StackTraceView({ rawLog, frames, affectedFiles = [] }: StackTrac
               <li
                 key={i}
                 className={cn(
-                  'flex items-start gap-3 border-b px-3 py-2 font-mono text-xs last:border-b-0',
+                  'flex items-start gap-3 border-b px-4 py-3 font-mono text-xs last:border-b-0',
                   i === 0 && 'bg-destructive/5',
                 )}
               >
-                <span className="w-6 shrink-0 pt-0.5 text-right text-muted-foreground">{i}</span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <span className="w-5 shrink-0 select-none text-right leading-5 text-muted-foreground">
+                  {i}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-5">
                     {frame.file ? (
-                      <span className="inline-flex items-center gap-1 text-foreground">
-                        <FileCode2 className="h-3 w-3 text-muted-foreground" aria-hidden />
-                        {frame.file}
+                      <span className="inline-flex min-w-0 items-center gap-1.5 text-foreground">
+                        <FileCode2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                        <span className="break-all">{frame.file}</span>
                         {frame.line != null && (
-                          <span className="text-muted-foreground">:{frame.line}</span>
+                          <span className="shrink-0 text-muted-foreground">:{frame.line}</span>
                         )}
                         {frame.column != null && (
-                          <span className="text-muted-foreground">:{frame.column}</span>
+                          <span className="shrink-0 text-muted-foreground">:{frame.column}</span>
                         )}
                       </span>
                     ) : (
                       <span className="text-muted-foreground">native / unknown</span>
                     )}
                     {frame.function && (
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                      <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] leading-4 text-muted-foreground">
                         {frame.function}
                       </span>
                     )}
                   </div>
                   {frame.raw && (
-                    <p className="mt-0.5 truncate text-muted-foreground" title={frame.raw}>
+                    <p
+                      className="whitespace-pre-wrap break-all pl-5 leading-5 text-muted-foreground"
+                      title={frame.raw}
+                    >
                       {frame.raw}
                     </p>
                   )}
@@ -63,6 +64,11 @@ export function StackTraceView({ rawLog, frames, affectedFiles = [] }: StackTrac
               </li>
             ))}
           </ol>
+          {frames.length > 12 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Showing the first 12 of {frames.length} frames.
+            </p>
+          )}
         </div>
       )}
 
@@ -75,7 +81,7 @@ export function StackTraceView({ rawLog, frames, affectedFiles = [] }: StackTrac
             {affectedFiles.map((f) => (
               <code
                 key={f}
-                className="rounded bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground"
+                className="break-all rounded bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground"
               >
                 {f}
               </code>
@@ -88,23 +94,7 @@ export function StackTraceView({ rawLog, frames, affectedFiles = [] }: StackTrac
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Raw log
         </h4>
-        <div className="overflow-hidden rounded-md border text-xs">
-          <SyntaxHighlighter
-            language="text"
-            style={theme === 'dark' ? oneDark : oneLight}
-            customStyle={{
-              margin: 0,
-              borderRadius: 0,
-              maxHeight: 320,
-              background: 'transparent',
-              fontSize: '12px',
-              lineHeight: 1.6,
-            }}
-            wrapLongLines
-          >
-            {rawLog}
-          </SyntaxHighlighter>
-        </div>
+        <CodeBlock code={rawLog} language="text" className="[&_pre]:max-h-80 [&_pre]:overflow-y-auto [&_pre]:whitespace-pre-wrap" />
       </div>
     </div>
   )

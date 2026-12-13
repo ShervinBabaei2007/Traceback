@@ -15,7 +15,6 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           charts: ['recharts'],
-          highlight: ['react-syntax-highlighter'],
           query: ['@tanstack/react-query'],
         },
       },

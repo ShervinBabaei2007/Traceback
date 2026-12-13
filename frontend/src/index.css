@@ -64,3 +64,13 @@
     scrollbar-color: hsl(var(--border)) transparent;
   }
 }
+
+/* Shiki dual themes: swap to the dark palette when the .dark class is set.
+   Shiki inlines the light-theme values; these overrides win via !important. */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
