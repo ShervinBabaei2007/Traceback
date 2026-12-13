@@ -35,3 +35,6 @@ data/
 coverage/
 htmlcov/
 INTERVIEW_GUIDE.md
+
+# Dev script logs
+logs/

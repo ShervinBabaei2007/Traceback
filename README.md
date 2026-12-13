@@ -104,6 +104,15 @@ Cloud AI debugging tools require uploading stack traces, log excerpts, and somet
 - Node.js 18+ (tested on 26)
 - A local OpenAI-compatible inference server (optional but recommended): PolyStrata serving Qwen4 on `http://localhost:8080/v1`. Without it, Traceback still works using deterministic baseline analysis.
 
+### Run everything at once
+
+Once both halves are installed (steps below), `./run-dev.sh` starts the backend and frontend together, streams both logs to your terminal (and `logs/`), and stops both on Ctrl-C:
+
+```bash
+./run-dev.sh                        # backend on :8000, frontend on :5173
+BACKEND_PORT=9000 ./run-dev.sh      # override ports as needed
+```
+
 ### Backend
 
 ```bash
