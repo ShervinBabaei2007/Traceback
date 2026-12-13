@@ -35,6 +35,8 @@ data/
 coverage/
 htmlcov/
 INTERVIEW_GUIDE.md
+out-test/
+*.vsix
 
 # Dev script logs
 logs/

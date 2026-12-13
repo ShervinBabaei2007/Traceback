@@ -1,0 +1,184 @@
+{
+  "name": "traceback",
+  "displayName": "Traceback",
+  "description": "Beginner-friendly error analysis for VS Code. Paste an error, get a plain-English explanation, progressive hints, and a fix suggestion — powered by your local Traceback backend and a local AI model.",
+  "version": "1.0.0",
+  "publisher": "ShervinBabaei2007",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShervinBabaei2007/Traceback"
+  },
+  "homepage": "https://github.com/ShervinBabaei2007/Traceback#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Education"
+  ],
+  "keywords": [
+    "debugger",
+    "error",
+    "traceback",
+    "stack trace",
+    "learning",
+    "beginner",
+    "local ai"
+  ],
+  "activationEvents": [
+    "onView:traceback.sidebar",
+    "onCommand:traceback.analyzeSelection",
+    "onCommand:traceback.analyzeClipboard",
+    "onCommand:traceback.analyzeLog",
+    "onCommand:traceback.analyzeProblems",
+    "onCommand:traceback.showHistory",
+    "onCommand:traceback.checkConnection",
+    "onCommand:traceback.openWebApp",
+    "onCommand:traceback.clearDiagnostics",
+    "onCommand:traceback.showSetup"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "traceback.analyzeSelection",
+        "title": "Analyze Error with Traceback",
+        "category": "Traceback",
+        "icon": "$(bug)"
+      },
+      {
+        "command": "traceback.analyzeClipboard",
+        "title": "Analyze Error from Clipboard",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.analyzeLog",
+        "title": "Paste and Analyze Log",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.analyzeProblems",
+        "title": "Analyze Problems Panel Errors",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.showHistory",
+        "title": "Show Error History",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.checkConnection",
+        "title": "Check Backend and AI Connection",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.openWebApp",
+        "title": "Open Traceback Web App",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.clearDiagnostics",
+        "title": "Clear Traceback Diagnostics",
+        "category": "Traceback"
+      },
+      {
+        "command": "traceback.showSetup",
+        "title": "Show Setup Guide",
+        "category": "Traceback",
+        "icon": "$(question)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "traceback.analyzeSelection",
+          "when": "editorHasSelection",
+          "group": "1_traceback@1"
+        },
+        {
+          "command": "traceback.analyzeProblems",
+          "group": "1_traceback@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "traceback.analyzeSelection",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Traceback",
+      "properties": {
+        "traceback.backendUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "URL of your local Traceback backend (FastAPI server).",
+          "examples": [
+            "http://127.0.0.1:8000"
+          ]
+        },
+        "traceback.webAppUrl": {
+          "type": "string",
+          "default": "http://localhost:5173",
+          "description": "URL of the Traceback web application opened by the 'Open Traceback Web App' command."
+        },
+        "traceback.explanationMode": {
+          "type": "string",
+          "enum": [
+            "beginner",
+            "advanced"
+          ],
+          "default": "beginner",
+          "description": "Default explanation mode: 'beginner' uses plain language for first-year students; 'advanced' is concise and technical."
+        },
+        "traceback.attachCurrentFileSource": {
+          "type": "boolean",
+          "default": false,
+          "description": "When analyzing, also attach the current file's source code to the request so the AI can reason about your actual code. Off by default: nothing leaves your machine except what you explicitly analyze, and source code is only sent when this is enabled or you tick the box in the sidebar."
+        },
+        "traceback.showStatusBar": {
+          "type": "boolean",
+          "default": "true",
+          "description": "Show the Traceback connection indicator in the status bar."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "traceback",
+          "title": "Traceback",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "traceback": [
+        {
+          "type": "webview",
+          "id": "traceback.sidebar",
+          "name": "Error Analysis",
+          "icon": "bug",
+          "contextualTitle": "Traceback"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -w -p ./",
+    "test": "tsc -p tsconfig.test.json && node --test out-test/test/",
+    "lint": "tsc -p ./ --noEmit",
+    "package": "npm run compile && vsce package --out Traceback.vsix",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.15.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.6.0"
+  }
+}
