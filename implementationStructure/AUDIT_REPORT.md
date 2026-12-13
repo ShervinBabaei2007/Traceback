@@ -174,7 +174,29 @@ separately.
   (working as designed).
 - Root LICENSE (MIT) was added to match the extension's existing license; owner should confirm.
 
-## Pending — requires explicit authorization
+## Authorization-gated actions — final state (2026-12-13)
 
-- Pushing the 43 commits / tag to GitHub.
-- Publishing a GitHub Release, deploying the demo (GitHub Pages), or Marketplace publication.
+All items from the original "Pending — requires explicit authorization" list are
+resolved, each with the owner's explicit approval:
+
+- **Push**: `main` and tag `v1.0.0-rc.1` pushed; tag later re-pointed to the
+  CI-green commit `9cf7582` (owner-approved; only the tag ref was force-pushed,
+  no commits rewritten).
+- **GitHub release**: published as a prerelease with a verified `Traceback.vsix`
+  asset (29,551 bytes, built from `9cf7582`; re-downloaded anonymously and
+  verified — size, zip integrity, `engines.node >=22` manifest).
+- **Demo deployment**: publicly live at
+  `https://shervinbabaei2007.github.io/Traceback/` (verified unauthenticated).
+- **Repository visibility**: flipped private → public (owner-approved,
+  2026-12-13) after a full-history secret scan (`git grep` across all revisions
+  for GitHub PAT, OpenAI-key, AWS-key, private-key, and Slack-token patterns)
+  came back clean. Anonymous access verified afterwards: repo page HTTP 200,
+  release API HTTP 200, direct VSIX download link HTTP 200.
+- **Marketplace publication**: skipped by owner decision. Plan line 40 requires
+  packaging + metadata + publishing instructions (all done); line 42 only gates
+  publication behind authorization/credentials — publication itself is optional.
+  Distribution is via the public GitHub release. The classic Azure DevOps PAT
+  route was retired on Dec 1, 2026; the remaining options (Trusted Publishing,
+  manual upload — both need a one-time Microsoft-account publisher setup, or
+  Open VSX with a GitHub sign-in) are documented in `extension/README.md` for
+  later if ever wanted.

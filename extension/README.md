@@ -90,10 +90,16 @@ The icons in `media/` are generated deterministically by
 
 ## Publishing to the Marketplace
 
-The extension is **not published yet** — publishing requires the project
-owner's explicit decision. Note that Azure DevOps global Personal Access
-Tokens were retired on December 1, 2026, so the classic `vsce publish -p
-<PAT>` flow is no longer available. The supported options are:
+The extension is **not published to the Marketplace** — that was skipped by
+owner decision (the plan only requires packaging + metadata + publishing
+instructions). Meanwhile, distribution is via GitHub: the repository is
+public and the packaged `Traceback.vsix` is attached to the
+[`v1.0.0-rc.1` release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1),
+so anyone can download and install it directly.
+
+If Marketplace publishing is ever wanted, note that Azure DevOps global
+Personal Access Tokens were retired on December 1, 2026, so the classic
+`vsce publish -p <PAT>` flow is no longer available. The supported options are:
 
 1. Add Marketplace screenshots to `media/` — the real captures in
    `../docs/screenshots/` (sidebar analysis, Problems panel) can be cropped
