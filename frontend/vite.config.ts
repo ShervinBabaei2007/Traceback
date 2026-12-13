@@ -2,7 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Relative asset paths so the demo build works from any static host,
+  // including GitHub Pages project sites (https://user.github.io/repo/).
+  base: mode === 'demo' ? './' : '/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -29,4 +32,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
