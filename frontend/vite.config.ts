@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    // Keep the demo build separate from the production build so running
+    // `build:demo` never overwrites the deployable app output in `dist/`.
+    outDir: mode === 'demo' ? 'dist-demo' : 'dist',
     rollupOptions: {
       output: {
         manualChunks: {

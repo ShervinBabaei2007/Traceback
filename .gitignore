@@ -11,6 +11,7 @@ venv/
 # Node / frontend
 node_modules/
 dist/
+dist-demo/
 *.tsbuildinfo
 npm-debug.log*
 
