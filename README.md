@@ -279,6 +279,7 @@ The API binds to `127.0.0.1` by default and has no authentication — it is desi
 - Single local user by design: no accounts, no history export, no diffing between re-analyses of the same group.
 - Ollama / LM Studio / llama.cpp support is *expected* compatibility (same `/v1` API), not verified — only PolyStrata + Qwen4 has been live-tested.
 - `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested on Windows during development (Linux setup script is verified end-to-end).
+- No UI screenshots or demo GIF are committed yet — capture them from a real run before any public announcement.
 
 ## Privacy and security
 

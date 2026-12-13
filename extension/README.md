@@ -87,6 +87,20 @@ code --install-extension Traceback.vsix
 The icons in `media/` are generated deterministically by
 `python3 scripts/generate_icon.py` (no image tooling required).
 
+## Publishing to the Marketplace
+
+The extension is **not published yet** — publishing requires the project
+owner's explicit decision. When that happens, the steps are:
+
+1. Add Marketplace screenshots to `media/` (none are committed yet) and set
+   `"galleryBanner"` in `package.json` if desired.
+2. Create a Personal Access Token (Azure DevOps) with *Marketplace → Manage*
+   permissions for the `ShervinBabaei2007` publisher.
+3. Bump the `version` in `package.json` (semantic versioning) and update the
+   root `CHANGELOG.md`.
+4. `npx @vscode/vsce publish -p <PAT>` — or publish the packaged `Traceback.vsix`
+   manually via the Marketplace portal.
+
 ## Privacy
 
 - Requests are made **only** when you explicitly analyze something (command,
