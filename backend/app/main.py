@@ -44,6 +44,20 @@ app.add_middleware(
 
 
 # ---------------------------------------------------------------------------
+# Liveness probe
+# ---------------------------------------------------------------------------
+
+
+@app.get("/health")
+def health():
+    """Minimal liveness endpoint for monitors and load balancers.
+
+    Deliberately cheap: no DB or AI checks — use /api/ai/health for that.
+    """
+    return {"status": "ok"}
+
+
+# ---------------------------------------------------------------------------
 # Schemas
 # ---------------------------------------------------------------------------
 

@@ -318,6 +318,12 @@ def test_ai_health_endpoint(client):
     assert "available" in data
 
 
+def test_health_liveness_endpoint(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok"}
+
+
 def test_analysis_job_falls_back_without_server(monkeypatch, client):
     """With no AI server, analysis must still complete using the baseline."""
     import app.ai as ai_module
