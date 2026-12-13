@@ -5,30 +5,7 @@ import {
   BackendUnavailableError,
   pollJob,
 } from '../src/backend';
-
-/** Install a mock fetch and return a handle to inspect calls. */
-function mockFetch(responder: (url: string, init?: RequestInit) => Promise<Response>) {
-  const calls: { url: string; init?: RequestInit }[] = [];
-  const original = globalThis.fetch;
-  globalThis.fetch = async (input: unknown, init?: RequestInit) => {
-    const url = String(input);
-    calls.push({ url, init });
-    return responder(url, init);
-  };
-  return {
-    calls,
-    restore: () => {
-      globalThis.fetch = original;
-    },
-  };
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+import { jsonResponse, mockFetch } from './helpers';
 
 const client = new BackendClient(() => 'http://127.0.0.1:8000');
 
