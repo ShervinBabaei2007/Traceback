@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an idea or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: |
+        Describe the pain, not the solution. Who hits this problem and when?
+      placeholder: |
+        As a beginner student, I often ... because ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you'd like Traceback to do. Keep it small and focused.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part of Traceback?
+      options:
+        - Web app (frontend)
+        - Backend API
+        - VS Code extension
+        - Demo mode
+        - Learning content
+        - Other / not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This fits Traceback's goal (helping beginners understand and fix errors, locally and privately).
+          required: true
+        - label: I checked that this doesn't duplicate an existing issue.
+          required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds you use today, or other approaches you thought about.

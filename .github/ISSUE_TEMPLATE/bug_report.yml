@@ -1,0 +1,71 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the
+        sections below — the more detail, the faster the fix.
+
+        **Before opening:** if the problem is about setting up the project,
+        check [docs/INSTALLATION.md](../blob/main/docs/INSTALLATION.md) and
+        [docs/TROUBLESHOOTING.md](../blob/main/docs/TROUBLESHOOTING.md) first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, including the exact error or log you saw.
+      placeholder: |
+        Paste the error log or stack trace here (Traceback formats welcome).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Paste '...'
+        3. Click '...'
+        4. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part of Traceback?
+      options:
+        - Web app (frontend)
+        - Backend API
+        - VS Code extension
+        - Demo mode
+        - Setup scripts / Docker
+        - AI analysis (PolyStrata / OpenAI-compatible server)
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Ubuntu 24.04, Windows 11, macOS 15
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: App version, Python version, Node version, and AI model if relevant.
+      placeholder: e.g. v1.0.0, Python 3.12, Node 22, qwen4-35b-a3b-ud-q4_k_xl
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Screenshots, browser console output, backend logs, etc.
