@@ -1,0 +1,42 @@
+# Optional Docker setup for Traceback.
+#
+#   docker compose up --build        # frontend on http://localhost:8081
+#
+# Direct installation still works and is the recommended default — see
+# README.md / docs/INSTALLATION.md. No AI models are bundled or downloaded;
+# AI analysis is optional and points at a server you run yourself.
+#
+# Reaching an AI server on your host machine from inside a container:
+#   - Linux:        POLYSTRATA_URL=http://host.docker.internal:8080/v1
+#                   (extra_hosts below maps host.docker.internal on Linux too)
+#   - macOS/Windows: POLYSTRATA_URL=http://host.docker.internal:8080/v1
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Optional AI analysis. Default points at an OpenAI-compatible server
+      # on the host (PolyStrata, Ollama, LM Studio, ...). Traceback works
+      # without it using deterministic baseline analysis.
+      POLYSTRATA_URL: ${POLYSTRATA_URL:-http://host.docker.internal:8080/v1}
+      POLYSTRATA_MODEL: ${POLYSTRATA_MODEL:-qwen4-35b-a3b-ud-q4_k_xl}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-60}
+    volumes:
+      # Persist the SQLite database on the host.
+      - ./data:/app/data
+    extra_hosts:
+      # Needed on Linux so host.docker.internal resolves.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      # 8081, not 8080: 8080 is the conventional port for a local inference
+      # server (PolyStrata default), which would otherwise conflict.
+      - "127.0.0.1:8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
