@@ -143,6 +143,13 @@ Each row cites concrete evidence. Three gaps were found during the audit and are
    `ruff format --check` added to CI with pinned ruff (`3905bbd`). Frontend/extension gates are
    `tsc` typechecks — no formatter configured there by design (judgment documented, not a gap).
 
+**Post-push finding (2026-12-13):** the first CI run on the pushed HEAD failed in the Extension
+job — Node 22's `node --test` no longer accepts a bare directory argument (local Node 26 passed,
+masking it). Reproduced in a Node 22 container; fixed by switching to a quoted glob pattern that
+Node expands itself (`9cf7582`), verified 42/42 on Node 22 (docker) and Node 26, and
+`engines.node >=22` declared. This is why "verified locally" and "verified in CI" are tracked
+separately.
+
 ## Verification at audited HEAD (`feedb68`)
 
 | Check | Result |

@@ -115,6 +115,13 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Re-verified at HEAD**: backend 60/60 (58 + 2 new code_example tests), frontend 37/37 (35 + 2 new) with `tsc` clean, extension 42/42 (41 + 1 new) with `tsc` clean, `ruff check` + `ruff format --check` clean, production build ✓ (3.98s), demo build ✓ (3.60s), VSIX packaged ✓ (14 files, 28.84 KB).
 - README / extension README feature lists mention the new code examples. Local tag `v1.0.0-rc.1` moved to the audited HEAD. Nothing pushed, published, or deployed (requires authorization).
 
+### M16 — Publish: push, GitHub release, demo deployment ✅ (Marketplace pending credentials)
+- **Pushed to GitHub** (authorized): `main` (`35cc3b8..a2d8771`, 44 commits) and annotated tag `v1.0.0-rc.1` → `https://github.com/ShervinBabaei2007/Traceback`.
+- **GitHub release created**: `v1.0.0-rc.1` as a prerelease with honest-limitations notes in the body; `Traceback.vsix` (29,534 bytes, built fresh from HEAD) attached as a release asset → `https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1`.
+- **Demo deployed to GitHub Pages**: `npm run build:demo` output pushed to a `gh-pages` branch (dependency-free publish per `docs/INSTALLATION.md`); Pages enabled on `/` of `gh-pages`, build succeeded, and the site responds publicly (index + hashed assets HTTP 200, relative `./assets/...` paths) → `https://shervinbabaei2007.github.io/Traceback/`.
+- **Post-push CI finding fixed**: the first CI run on the pushed HEAD failed in the Extension job — Node 22's `node --test` no longer accepts a bare directory argument (local Node 26 passed, masking it). Reproduced in a Node 22 container; fixed by switching to a quoted glob (`9cf7582`), verified 42/42 on Node 22 (docker) and Node 26, `engines.node >=22` declared. CI is green on all three jobs at `9cf7582`. Note: the `v1.0.0-rc.1` tag still points at `a2d8771` (the audited snapshot); the CI-only fix sits on `main` after the tag.
+- **Marketplace publishing blocked**: no Marketplace/Azure DevOps PAT exists in this environment; `vsce publish` requires the owner to supply one. Documented, not attempted further.
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.
@@ -126,6 +133,7 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - [ ] `on_event`-style lifespan is used; consider adding a proper `/api/version` endpoint and OpenAPI examples.
 - [ ] Bundle-size warning remains for the main chunk (~930 kB raw / ~188 kB gzip); could code-split the learn pages and dashboard charts via dynamic imports.
 - [ ] `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested (no Windows/pwsh available during development) — needs a pass on a real Windows machine.
+- [ ] VS Code Marketplace publishing is pending — needs a Marketplace PAT from the owner (`vsce publish`); the packaged VSIX is already attached to the GitHub release.
 
 ## How to run
 
