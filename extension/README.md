@@ -13,9 +13,9 @@ local AI model.
 
 ## See it in action
 
-[![Watch the 45-second demo](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
+[![Watch the 90-second demo](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
 
-**[▶ Watch the 45-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
+**[▶ Watch the 90-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
 it plays directly in your browser. The video walks through the hosted web
 demo (no install needed):
 **<https://shervinbabaei2007.github.io/Traceback/>**

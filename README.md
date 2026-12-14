@@ -2,7 +2,7 @@
 
 **Local-first debugging assistant and learning platform.** Traceback ingests application error logs, parses and groups them deterministically, and uses a **local** Qwen4 model served by PolyStrata (OpenAI-compatible API) to explain what happened — without your logs or source code ever leaving your machine. Analyses are framed as six educational questions (What happened? Where? Why? How to fix? What concept to learn? How to prevent?), with a beginner-friendly mode by default, so first-year CS students can learn debugging while triaging real errors.
 
-**[▶ Watch the 45-second demo](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** ·
+**[▶ Watch the 90-second demo](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** ·
 **[Try the live demo](https://shervinbabaei2007.github.io/Traceback/)** (no install) ·
 **[Install the VS Code extension](https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger)**
 
@@ -72,16 +72,17 @@ guided exercises with progressive hints, before/after code, and a live
 fingerprint/duplicate-detection demo. It is hosted at
 **<https://shervinbabaei2007.github.io/Traceback/>** — no install needed.
 
-[![Watch the 45-second demo](extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
+[![Watch the 90-second demo](extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
 
-**[▶ Watch the 45-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
+**[▶ Watch the 90-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
 plays directly in your browser.
 
-*The video is a screen-capture walkthrough of the hosted demo
-(landing page → raw log → parsed structure → plain-English analysis →
-progressive-hint exercise → dark theme). It is generated from real captures
-of the demo build, not mockups. A copy lives in the repo for download:
-[`docs/traceback-demo.mp4`](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/docs/traceback-demo.mp4).*
+*The video is a scripted, steady screen capture of the hosted demo (no
+handheld shake): landing tour → raw error log → parsed structure →
+six-question analysis → guided exercise with three progressive hints →
+before/after fix → duplicate detection → dark theme. It is generated from
+real interactions with the demo build, not mockups. A copy lives in the repo
+for download: [`docs/traceback-demo.mp4`](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/docs/traceback-demo.mp4).*
 
 ## VS Code extension
 

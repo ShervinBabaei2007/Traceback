@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] — demo video refresh
+
+### Changed
+
+- Demo video replaced with a new 92-second scripted capture of the hosted
+  demo (steady, no handheld shake): landing tour, raw log, parsed structure,
+  six-question analysis, guided exercise with three progressive hints,
+  before/after fix, duplicate detection, and dark theme. The thumbnail was
+  re-captured from the live site and the "45-second" duration text in both
+  READMEs updated to "90-second".
+- `docs/traceback-demo.mp4` is now 8.4 MB (was 12.8 MB).
+
 ## [1.1.2] — listing media rendering fixes
 
 ### Fixed

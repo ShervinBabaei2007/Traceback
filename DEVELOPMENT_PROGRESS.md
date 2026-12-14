@@ -142,6 +142,36 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Extension v1.1.0 (guided first run)**: added a `gettingStarted` walkthrough (try demo → start backend → check connection → first analysis) that opens automatically on first activation, with the old notification kept as fallback. New command `Traceback: Open Interactive Demo`; sidebar onboarding card gains "Try the demo (no setup)" and "Quick-start guide" buttons. Shared links live in `extension/src/links.ts`; new `manifest.test.ts` guards walkthrough/command drift. 47 extension tests + lint green.
 - **45-second demo video**: `docs/traceback-demo.mp4` (1920x1080@30, H.264/yuv420p, faststart, silent + stereo track, exactly 45.0s). Built deterministically from high-res screenshots of the real demo build (Playwright + system Chrome) with ffmpeg: title card, six Ken Burns zoom segments (landing → log → parsed view → analysis → hints exercise → dark theme), crossfades, outro card. Embedded in the README via `<video>`.
 
+### M20 — Demo video rebuilt: scripted steady capture ✅ (2026-12-14 UTC)
+
+- **Why**: the 45 s video was a shaky handheld capture that showcased little;
+  the owner asked for something "way better" or removal until further notice.
+- **Approach**: scripted headless-Chrome capture of the live demo site
+  (puppeteer-core + CDP `Page.startScreencast`, PNG frames → ffmpeg using
+  per-frame arrival timings). The demo is a deterministic React app, so the
+  result has zero shake, deliberate pacing, a gliding virtual cursor with
+  click-pulse feedback, and DOM assertions after every key interaction
+  (reveal registered, all 3 hints shown, before/after code rendered,
+  dark/light toggled correctly).
+- **Coverage**: hero → landing tour → interactive demo page → raw log →
+  "What Traceback sees" parsed view → six-question analysis → practice
+  exercise (reveal explanation → 3 progressive hints → before/after code) →
+  duplicate detection → dark-theme pass → closing CTA.
+- **Output**: `docs/traceback-demo.mp4` — 1440×900, H.264/yuv420p, faststart,
+  92.2 s, 8.4 MB (replaces the 12.8 MB capture). Verified: full decode pass,
+  sampled-frame pixel stats (no blank frames; dark-mode window detected),
+  moov atom before mdat (faststart OK).
+- **Also refreshed**: `extension/media/demo-thumb.jpg` re-captured from the
+  live site (1280×800, parsed-view frame); "45-second" → "90-second" in both
+  READMEs; video description paragraphs updated.
+- **Tooling** stays outside the repo (`/tmp/opencode/traceback-video/`:
+  capture.mjs, encode.mjs, thumb.mjs), same convention as M19.
+- **Release**: extension bumped to 1.1.3; tag `v1.1.3` runs the publish
+  workflow (tests → Marketplace → GitHub release with VSIX). `gh-pages`
+  gets the new MP4 so the streamed URL — and every README/listing link —
+  serves it. The Marketplace listing text only refreshes on publish; the
+  video link auto-updates once gh-pages is refreshed.
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.
