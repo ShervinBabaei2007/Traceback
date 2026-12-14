@@ -107,9 +107,15 @@ class ProgressRequest(BaseModel):
 
     kind: str = Field(
         pattern="^(analyzed|hint_revealed|glossary_viewed|example_completed|"
-        r"exercise_completed|mode_changed)$"
+        r"exercise_completed|mode_changed|guided_started|guided_attempt_submitted|"
+        r"guided_solution_revealed|guided_skipped)$"
     )
     detail: dict | None = None
+
+
+# Student attempts in guided mode are stored locally for progress only. They
+# are never executed and never sent to an AI provider; the cap keeps rows small.
+MAX_GUIDED_ATTEMPT_CHARS = 2000
 
 
 def event_to_dict(ev: ErrorEvent) -> dict:
@@ -512,7 +518,11 @@ def learn_example_detail(example_id: str):
 @app.post("/api/learn/progress", status_code=201)
 def record_progress(body: ProgressRequest, db: Session = Depends(get_db)):
     """Record one real learning interaction (hint revealed, term viewed, ...)."""
-    row = LearningEvent(kind=body.kind, detail=body.detail)
+    detail = body.detail
+    if detail and isinstance(detail.get("attempt"), str):
+        # Guided-mode attempts: store a bounded copy for progress only.
+        detail = {**detail, "attempt": detail["attempt"][:MAX_GUIDED_ATTEMPT_CHARS]}
+    row = LearningEvent(kind=body.kind, detail=detail)
     db.add(row)
     db.commit()
     db.refresh(row)
@@ -551,6 +561,15 @@ def learning_progress(db: Session = Depends(get_db)):
             exercises_completed.add(detail["example_id"])
 
     total_examples = len(knowledge.EXAMPLE_ERRORS)
+    guided_summary = {
+        kind: counts.get(kind, 0)
+        for kind in (
+            "guided_started",
+            "guided_attempt_submitted",
+            "guided_solution_revealed",
+            "guided_skipped",
+        )
+    }
     return {
         "total_interactions": len(rows),
         "counts_by_kind": counts,
@@ -561,6 +580,7 @@ def learning_progress(db: Session = Depends(get_db)):
         "examples_total": total_examples,
         "exercises_completed": sorted(exercises_completed),
         "modes_used": sorted(modes_used),
+        "guided": guided_summary,
         "first_activity": rows[0].created_at.isoformat() if rows else None,
         "last_activity": rows[-1].created_at.isoformat() if rows else None,
     }

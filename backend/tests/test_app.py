@@ -600,6 +600,50 @@ def test_progress_record_and_summary(client):
     assert data["first_activity"] and data["last_activity"]
 
 
+def test_guided_progress_kinds_recorded(client):
+    """Guided-mode interactions are recorded and summarized (issue: guided learning)."""
+    before = client.get("/api/learn/progress").json()["guided"]
+    kinds = (
+        "guided_started",
+        "guided_attempt_submitted",
+        "guided_solution_revealed",
+        "guided_skipped",
+    )
+    for kind in kinds:
+        resp = client.post(
+            "/api/learn/progress",
+            json={
+                "kind": kind,
+                "detail": {"fingerprint": "abc123", "category": "runtime_error"},
+            },
+        )
+        assert resp.status_code == 201, kind
+
+    after = client.get("/api/learn/progress").json()["guided"]
+    for kind in kinds:
+        assert after[kind] == before[kind] + 1, kind
+
+
+def test_guided_attempt_text_is_capped(client):
+    """Attempt text is stored bounded — never executed, never sent anywhere."""
+    long_attempt = "x" * 5000
+    resp = client.post(
+        "/api/learn/progress",
+        json={
+            "kind": "guided_attempt_submitted",
+            "detail": {"fingerprint": "abc123", "attempt": long_attempt},
+        },
+    )
+    assert resp.status_code == 201
+    stored = resp.json()["detail"]["attempt"]
+    assert len(stored) == 2000
+
+
+def test_invalid_progress_kind_still_rejected(client):
+    resp = client.post("/api/learn/progress", json={"kind": "guided_cheated"})
+    assert resp.status_code == 422
+
+
 # ---------------------------------------------------------------------------
 # Unit: AI connection test (check_ai_server)
 # ---------------------------------------------------------------------------
