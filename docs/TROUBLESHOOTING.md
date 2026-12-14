@@ -102,9 +102,11 @@ the URL in its settings (`traceback.backendUrl`) to be correct. Default is
 
 ### Installing the extension
 
-The VSIX is built with `cd extension && npm run package` (requires Node).
-Then in VS Code: Extensions → `...` → **Install from VSIX...**. The extension
-is not on the Marketplace yet.
+Install from the VS Code Marketplace (search **Traceback Debugger**, or
+`code --install-extension ShervinBabaei2007.traceback-debugger`). You can
+also build the VSIX yourself with `cd extension && npm run package`
+(requires Node), then in VS Code: Extensions → `...` → **Install from
+VSIX...**.
 
 ### File/line navigation opens the wrong file
 

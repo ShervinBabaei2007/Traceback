@@ -34,7 +34,7 @@ Each row cites concrete evidence. Three gaps were found during the audit and are
 | Native components, themes, a11y, keyboard (36) | ✅ | Webview respects theme CSS vars; semantic markup; tests |
 | Local-by-default, no auto-transmit/execute/telemetry (38) | ✅ | Explicit user action required; no telemetry code; AI output never executed |
 | VSIX + Marketplace metadata (40) | ✅ | `npm run package` → `Traceback.vsix` (14 files, 28.84 KB) built & verified at HEAD; icon, README, versioning, publishing instructions in `extension/README.md` |
-| No Marketplace publish without authorization (42) | ✅ | Not published |
+| No Marketplace publish without authorization (42) | ✅ | Published 2026-12-14 (UTC) only with the owner's explicit authorization — see distribution notes below |
 | Tests | ✅ | Extension suite **42/42**, `tsc` lint clean at HEAD |
 
 ## Phase 2 — Public Interactive Demo
@@ -192,11 +192,15 @@ resolved, each with the owner's explicit approval:
   for GitHub PAT, OpenAI-key, AWS-key, private-key, and Slack-token patterns)
   came back clean. Anonymous access verified afterwards: repo page HTTP 200,
   release API HTTP 200, direct VSIX download link HTTP 200.
-- **Marketplace publication**: skipped by owner decision. Plan line 40 requires
-  packaging + metadata + publishing instructions (all done); line 42 only gates
-  publication behind authorization/credentials — publication itself is optional.
-  Distribution is via the public GitHub release. The classic Azure DevOps PAT
-  route was retired on Dec 1, 2026; the remaining options (Trusted Publishing,
-  manual upload — both need a one-time Microsoft-account publisher setup, or
-  Open VSX with a GitHub sign-in) are documented in `extension/README.md` for
-  later if ever wanted.
+- **Marketplace publication**: initially skipped by owner decision, later
+  reversed — **published 2026-12-14 (UTC)** under the owner's explicit
+  authorization (satisfying the plan line 42 gate). Live as
+  `ShervinBabaei2007.traceback-debugger` ("Traceback Debugger" v1.0.0) at
+  <https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger>,
+  verified via the gallery API (`validated, public`; the CDN-served VSIX is
+  byte-identical to the release asset built at `6b9d8af`). The bare ID
+  `traceback` and the display name "Traceback" are globally taken by
+  `hyperdrive-eng.traceback`, hence the renames in commits `ed7b526` and
+  `6b9d8af`. The first upload was done by the owner via the management
+  portal; `.github/workflows/publish.yml` (Trusted Publishing, manual
+  dispatch) is staged for future version updates.

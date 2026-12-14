@@ -88,39 +88,48 @@ code --install-extension Traceback.vsix
 The icons in `media/` are generated deterministically by
 `python3 scripts/generate_icon.py` (no image tooling required).
 
-## Publishing to the Marketplace
+## Marketplace
 
-The extension is **not published to the Marketplace** — the owner skipped
-it (the plan only requires packaging + metadata + publishing instructions).
-Distribution is via GitHub: the repository is public and the packaged
-`Traceback.vsix` is attached to the
-[`v1.0.0-rc.1` release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1),
-so anyone can download and install it via *Extensions → `...` → Install from
-VSIX…*.
+Published as **[ShervinBabaei2007.traceback-debugger](https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger)**
+(display name "Traceback Debugger"). Install from the Extensions view or:
 
-To list it on the Marketplace later, note that Azure DevOps global Personal
-Access Tokens were retired on December 1, 2026 — the classic `vsce publish
--p <PAT>` flow is no longer available. The supported options:
+```bash
+code --install-extension ShervinBabaei2007.traceback-debugger
+```
 
-1. **Manual upload (simplest for a first publish)**: create a publisher with
-   the ID `ShervinBabaei2007` (must match the `publisher` field in
-   `package.json`; IDs cannot be changed once created) at
-   [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage),
-   then upload the packaged `Traceback.vsix` (`npm run package`). Real
-   screenshots for the listing: `../docs/screenshots/`
-   (`vscode-sidebar-analysis.png`, `vscode-problems-panel.png`).
-2. **Trusted Publishing (for releases, no stored secrets)**:
+Naming note: the Marketplace enforces globally unique extension IDs *and*
+display names. The bare ID `traceback` and the display name "Traceback" are
+taken by `hyperdrive-eng.traceback`, so the manifest uses
+`traceback-debugger` / "Traceback Debugger"; the repository, web app, and
+sidebar brand remain "Traceback". The GitHub release stays a valid install
+path too (attached `Traceback.vsix`, *Extensions → `...` → Install from
+VSIX…*).
+
+### Publishing updates
+
+The first publication (v1.0.0, 2026-12-14 UTC) was uploaded manually through
+[marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage)
+— Azure DevOps global Personal Access Tokens were retired on December 1,
+2026, so the classic `vsce publish -p <PAT>` flow no longer exists. For
+future versions:
+
+1. **Trusted Publishing (no stored secrets)**:
    `.github/workflows/publish.yml` in this repository is ready. Create a
-   Trusted Publishing policy on the same management page bound to repository
+   Trusted Publishing policy on the management page bound to repository
    `Traceback` and workflow `publish.yml`, bump `version` (and the root
    `CHANGELOG.md`), then run the workflow from the Actions tab — it tests
    and publishes with `vsce publish --oidc`. Trusted Publishing is currently
    GitHub Actions only.
+2. **Manual upload**: bump `version`, run `npm run package`, and upload the
+   new `Traceback.vsix` from the management page.
+
+Real listing screenshots, if ever wanted: `../docs/screenshots/`
+(`vscode-sidebar-analysis.png`, `vscode-problems-panel.png`) — they can be
+added from the management page without re-uploading the VSIX.
 
 Note: the Marketplace does not support semver pre-release tags — version
-`1.0.0` publishes as stable (or flag it pre-release at upload time, in which
-case a later stable upload needs a different version). `"galleryBanner"` in
-`package.json` is an optional cosmetic addition.
+`1.0.0` published as stable. `"galleryBanner"` in `package.json` is an
+optional cosmetic addition.
 
 ## Privacy
 

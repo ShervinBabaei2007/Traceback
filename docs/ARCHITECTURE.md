@@ -175,8 +175,8 @@ React + Vite + TypeScript, HashRouter, `@` alias to `src/`. Notable structure:
 - `paths.ts` — safe file/line navigation (validates paths stay inside the
   workspace before opening anything).
 - Source-code attachment is **opt-in**; nothing is sent automatically.
-  Shipped as a VSIX via `npx @vscode/vsce package` (not published to the
-  Marketplace).
+  Shipped as a VSIX via `npx @vscode/vsce package` and published on the
+  VS Code Marketplace as `ShervinBabaei2007.traceback-debugger`.
 
 ## 8. Configuration
 

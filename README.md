@@ -86,14 +86,20 @@ there is exactly one implementation of parsing/categorization/AI.
 - Source-code attachment is **opt-in**; nothing leaves your machine
   automatically.
 
-Install — the extension is not on the Marketplace yet, but a prebuilt
-`Traceback.vsix` is attached to the
-[v1.0.0-rc.1 release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1):
+Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger),
+where it is listed as **Traceback Debugger** — search for it in the
+Extensions view, or run:
 
-1. Download `Traceback.vsix` from that release page.
-2. In VS Code: Extensions → `...` → **Install from VSIX…** → pick the file.
-3. Set `traceback.backendUrl` (default `http://127.0.0.1:8000`) if your
-   backend runs elsewhere.
+```bash
+code --install-extension ShervinBabaei2007.traceback-debugger
+```
+
+Prefer the file? A prebuilt `Traceback.vsix` is attached to the
+[v1.0.0-rc.1 release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1):
+download it, then Extensions → `...` → **Install from VSIX…** → pick the file.
+
+After installing, set `traceback.backendUrl` (default `http://127.0.0.1:8000`)
+if your backend runs elsewhere.
 
 Or build it yourself from source:
 
@@ -302,7 +308,7 @@ The API binds to `127.0.0.1` by default and has no authentication — it is desi
 - Single local user by design: no accounts, no history export, no diffing between re-analyses of the same group.
 - Ollama / LM Studio / llama.cpp support is *expected* compatibility (same `/v1` API), not verified — only PolyStrata + Qwen4 has been live-tested.
 - `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested on Windows during development (Linux setup script is verified end-to-end).
-- No animated demo GIF or Marketplace-promo screenshots yet; the README shows real captures of the web-app demo and of the VS Code extension running against a live local backend.
+- No animated demo GIF yet, and the Marketplace listing has no screenshots yet (real captures live in `docs/screenshots/` and can be added from the Marketplace management page); the README shows real captures of the web-app demo and of the VS Code extension running against a live local backend.
 
 ## Privacy and security
 

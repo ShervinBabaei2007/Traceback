@@ -129,7 +129,8 @@ onboarding flow. Two safety decisions matter:
   source-code attachment is opt-in; nothing is sent automatically.
 
 It packages as an installable VSIX (`npx @vscode/vsce package`) and is
-deliberately **not** published to the Marketplace until the author decides.
+published on the VS Code Marketplace as **Traceback Debugger**
+(`ShervinBabaei2007.traceback-debugger`).
 
 ## 7. Local-first privacy decisions
 
