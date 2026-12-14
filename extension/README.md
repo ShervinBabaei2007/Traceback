@@ -126,7 +126,13 @@ future versions:
    `CHANGELOG.md`), then run the workflow from the Actions tab — it tests
    and publishes with `vsce publish --oidc`. Trusted Publishing is currently
    GitHub Actions only.
-2. **Manual upload**: bump `version`, run `npm run package`, and upload the
+2. **Tag-triggered publishing (automatic)**: after merging a version bump to
+   `main`, push a matching tag — `git tag v1.1.0 && git push origin v1.1.0`
+   — and the `publish.yml` workflow verifies the tag against the manifest
+   version, runs the tests, and publishes with `vsce publish --oidc`. No
+   stored secrets, no manual upload. (`workflow_dispatch` remains as a
+   manual fallback from the Actions tab.)
+3. **Manual upload**: bump `version`, run `npm run package`, and upload the
    new `Traceback.vsix` from the management page.
 
 Real listing screenshots, if ever wanted: `../docs/screenshots/`
