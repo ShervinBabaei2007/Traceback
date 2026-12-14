@@ -17,5 +17,11 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // Tests assert relative API URLs; pin the base so a VITE_API_BASE_URL
+    // exported in the developer's shell (or root .env) cannot leak into
+    // import.meta.env and break the suite.
+    env: {
+      VITE_API_BASE_URL: '',
+    },
   },
 })

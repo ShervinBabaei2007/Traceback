@@ -164,6 +164,18 @@ export function LearnPage() {
                     {p.counts_by_kind['analyzed']} analyses run
                   </span>
                 )}
+                {p.guided &&
+                  (p.guided.guided_started > 0 ||
+                    p.guided.guided_attempt_submitted > 0 ||
+                    p.guided.guided_skipped > 0 ||
+                    p.guided.guided_solution_revealed > 0) && (
+                    <span className="flex items-center gap-1">
+                      <GraduationCap className="h-3.5 w-3.5 text-primary" aria-hidden />
+                      Guided sessions: {p.guided.guided_started} · attempts:{' '}
+                      {p.guided.guided_attempt_submitted} · fixes revealed:{' '}
+                      {p.guided.guided_solution_revealed + p.guided.guided_skipped}
+                    </span>
+                  )}
                 {p.modes_used.length > 0 && (
                   <span>
                     Modes tried:{' '}

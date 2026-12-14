@@ -172,6 +172,10 @@ export type LearningKind =
   | 'example_completed'
   | 'exercise_completed'
   | 'mode_changed'
+  | 'guided_started'
+  | 'guided_attempt_submitted'
+  | 'guided_solution_revealed'
+  | 'guided_skipped'
 
 export interface LearningProgress {
   total_interactions: number
@@ -183,6 +187,12 @@ export interface LearningProgress {
   examples_total: number
   exercises_completed: string[]
   modes_used: string[]
+  guided: {
+    guided_started: number
+    guided_attempt_submitted: number
+    guided_solution_revealed: number
+    guided_skipped: number
+  }
   first_activity: string | null
   last_activity: string | null
 }
