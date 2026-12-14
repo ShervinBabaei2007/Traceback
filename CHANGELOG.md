@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — Marketplace readme sync
+
+### Changed
+
+- Extension README updated to reflect the Marketplace publication (published
+  status, naming history, and future update paths). The VS Code Marketplace
+  listing's Readme tab is baked into each uploaded VSIX, so the published
+  v1.0.0 listing still showed the pre-publication text; this release embeds
+  the current README. No functional changes to the extension.
+
 ## [1.0.0-rc.1] — release candidate (unreleased)
 
 First public release candidate. Traceback is a local-first debugging assistant
