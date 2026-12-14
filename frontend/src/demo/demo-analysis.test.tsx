@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { DemoAnalysis } from './demo-analysis'
 import { DEMO_EXAMPLES } from './data.generated'
 
@@ -33,5 +34,69 @@ describe('DemoAnalysis', () => {
     ).toBeInTheDocument()
     // The snippet itself is rendered (plain <pre> fallback in tests).
     expect(screen.getByText(/guard the operation, not the symptom/i)).toBeInTheDocument()
+  })
+})
+
+describe('DemoAnalysis guided mode', () => {
+  const user = userEvent.setup()
+
+  it('offers a guided toggle that is off by default with solutions visible', () => {
+    render(<DemoAnalysis analysis={example.baseline_analysis} />)
+
+    const toggle = screen.getByRole('button', { name: /guided/i })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    // Off by default: the suggested fix is visible immediately, like before.
+    expect(screen.getByText(/How do I fix it\?/i)).toBeInTheDocument()
+  })
+
+  it('hides the suggested fix after enabling guided mode', async () => {
+    render(<DemoAnalysis analysis={example.baseline_analysis} />)
+
+    await user.click(screen.getByRole('button', { name: /guided/i }))
+
+    expect(screen.getByText(/Guided debugging/i)).toBeInTheDocument()
+    expect(screen.queryByText(/How do I fix it\?/i)).toBeNull()
+    expect(screen.queryByText(/What concept should I learn\?/i)).toBeNull()
+    // The explanation questions stay visible.
+    expect(screen.getByText(/What happened\?/i)).toBeInTheDocument()
+    expect(screen.getByText(/Why did it happen\?/i)).toBeInTheDocument()
+  })
+
+  it('reveals the fix after an attempt is submitted and compared', async () => {
+    render(<DemoAnalysis analysis={example.baseline_analysis} />)
+    await user.click(screen.getByRole('button', { name: /guided/i }))
+
+    const attemptBox = screen.getByLabelText(/Your attempted solution/i)
+    await user.type(attemptBox, 'I would check the divisor before dividing')
+
+    const submit = screen.getByRole('button', { name: /I.ve tried a fix/i })
+    expect(submit).toBeEnabled()
+    await user.click(submit)
+
+    // The attempt is echoed back; the fix stays hidden until compare.
+    expect(screen.getByText(/I would check the divisor before dividing/i)).toBeInTheDocument()
+    expect(screen.queryByText(/How do I fix it\?/i)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /Compare with the suggested fix/i }))
+    expect(screen.getByText(/How do I fix it\?/i)).toBeInTheDocument()
+  })
+
+  it('lets a stuck student skip straight to the fix', async () => {
+    render(<DemoAnalysis analysis={example.baseline_analysis} />)
+    await user.click(screen.getByRole('button', { name: /guided/i }))
+
+    await user.click(screen.getByRole('button', { name: /Stuck\? Just show me the fix/i }))
+
+    expect(screen.getByText(/How do I fix it\?/i)).toBeInTheDocument()
+    expect(screen.getByText(/No problem — the suggested fix is below/i)).toBeInTheDocument()
+  })
+
+  it('says the demo attempt never leaves the page', async () => {
+    render(<DemoAnalysis analysis={example.baseline_analysis} />)
+    await user.click(screen.getByRole('button', { name: /guided/i }))
+
+    expect(
+      screen.getByText(/this attempt never leaves the page/i)
+    ).toBeInTheDocument()
   })
 })

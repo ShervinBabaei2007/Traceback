@@ -196,8 +196,8 @@ function DemoExampleDetail({ example }: { example: DemoExample }) {
         </CardContent>
       </Card>
 
-      {/* Pre-generated analysis */}
-      <DemoAnalysis analysis={example.baseline_analysis} />
+      {/* Pre-generated analysis (keyed per example so the guided session resets) */}
+      <DemoAnalysis key={example.id} analysis={example.baseline_analysis} />
 
       {/* Guided exercise (remounts per example so progress resets) */}
       <DemoExercise key={example.id} example={example} />
