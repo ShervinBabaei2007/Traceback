@@ -137,6 +137,11 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Post-publish verification**: the listing serves 1.0.1 with the new readme text; the CDN-served VSIXPackage is byte-identical to the local build.
 - **GitHub side synced**: annotated tag `v1.0.1` → `735527f`; stable GitHub release `v1.0.1` with the same VSIX attached (anonymous download verified byte-for-byte, zip integrity OK, manifest correct); README install link updated to v1.0.1. The `v1.0.0-rc.1` prerelease remains as history.
 
+### M19 — Guided onboarding + 45s demo video ✅ (2026-12-13)
+- **Demo deployment verified**: the live `gh-pages` build at <https://shervinbabaei2007.github.io/Traceback/> is byte-identical to a fresh `npm run build:demo` output; no redeploy needed.
+- **Extension v1.1.0 (guided first run)**: added a `gettingStarted` walkthrough (try demo → start backend → check connection → first analysis) that opens automatically on first activation, with the old notification kept as fallback. New command `Traceback: Open Interactive Demo`; sidebar onboarding card gains "Try the demo (no setup)" and "Quick-start guide" buttons. Shared links live in `extension/src/links.ts`; new `manifest.test.ts` guards walkthrough/command drift. 47 extension tests + lint green.
+- **45-second demo video**: `docs/traceback-demo.mp4` (1920x1080@30, H.264/yuv420p, faststart, silent + stereo track, exactly 45.0s). Built deterministically from high-res screenshots of the real demo build (Playwright + system Chrome) with ffmpeg: title card, six Ken Burns zoom segments (landing → log → parsed view → analysis → hints exercise → dark theme), crossfades, outro card. Embedded in the README via `<video>`.
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.

@@ -65,8 +65,17 @@ npx vite preview --mode demo --outDir dist-demo
 
 The demo includes a landing page, interactive Python/JS example analyses,
 guided exercises with progressive hints, before/after code, and a live
-fingerprint/duplicate-detection demo. (A hosted demo will be linked here once
-deployed; building and running it locally works today.)
+fingerprint/duplicate-detection demo. It is hosted at
+**<https://shervinbabaei2007.github.io/Traceback/>** — no install needed.
+
+<video src="docs/traceback-demo.mp4" controls width="100%" preload="metadata">
+  45-second demo video (MP4): <a href="docs/traceback-demo.mp4">watch or download</a>.
+</video>
+
+*The 45-second video above is a screen-capture walkthrough of the hosted demo
+(landing page → raw log → parsed structure → plain-English analysis →
+progressive-hint exercise → dark theme). It is generated from real captures
+of the demo build, not mockups.*
 
 ## VS Code extension
 
@@ -308,7 +317,7 @@ The API binds to `127.0.0.1` by default and has no authentication — it is desi
 - Single local user by design: no accounts, no history export, no diffing between re-analyses of the same group.
 - Ollama / LM Studio / llama.cpp support is *expected* compatibility (same `/v1` API), not verified — only PolyStrata + Qwen4 has been live-tested.
 - `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested on Windows during development (Linux setup script is verified end-to-end).
-- No animated demo GIF yet, and the Marketplace listing has no screenshots yet (real captures live in `docs/screenshots/` and can be added from the Marketplace management page); the README shows real captures of the web-app demo and of the VS Code extension running against a live local backend.
+- The Marketplace listing has no screenshots yet (real captures live in `docs/screenshots/` and can be added from the Marketplace management page); the README shows real captures of the web-app demo and of the VS Code extension running against a live local backend.
 
 ## Privacy and security
 
