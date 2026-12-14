@@ -195,7 +195,12 @@ _JS_FILE_POS_RE = re.compile(
     r"^\s*(?P<loc>\S+?\.(?:js|mjs|cjs|jsx|ts|tsx|mts|cts))"
     r":(?P<line>\d+)(?::(?P<col>\d+))?\s*$"
 )
-_NODE_EXC_RE = re.compile(r"^(?P<type>[A-Z][A-Za-z0-9_]*(?:Error|Exception))(?::\s*(?P<msg>.*))?$")
+# The prefix group is optional so bare ``Error`` / ``Exception`` lines match
+# too; without it the leading ``[A-Z]`` consumed the "E" and no suffix could
+# ever match, silently missing the most common JavaScript error type.
+_NODE_EXC_RE = re.compile(
+    r"^(?P<type>(?:[A-Z][A-Za-z0-9_]*)?(?:Error|Exception))(?::\s*(?P<msg>.*))?$"
+)
 
 
 def _parse_js_frame(line: str) -> Frame | None:

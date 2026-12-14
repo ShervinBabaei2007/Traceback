@@ -8,10 +8,9 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import os
-
-# Use an isolated in-memory-ish SQLite DB for tests.
-os.environ["DATABASE_URL"] = "sqlite:///./test_traceback.db"
+# Database isolation lives in tests/conftest.py: it pins DATABASE_URL to an
+# absolute test database before app modules are imported and removes the file
+# after the session.
 
 from app.main import app
 
@@ -44,7 +43,6 @@ ReferenceError: config is not defined
 def client():
     with TestClient(app) as c:
         yield c
-    Path("test_traceback.db").unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -233,6 +231,35 @@ def test_js_file_only_and_windows_frames():
     assert parsed.frames[0].function is None
     assert parsed.frames[1].file == "C:\\Users\\dev\\app\\server.js"
     assert parsed.frames[1].function == "Object.<anonymous>"
+
+
+def test_js_bare_error_and_exception_lines_are_recognized():
+    """Regression: bare ``Error`` / ``Exception`` summary lines must match.
+
+    The old regex required at least one character before the ``Error`` /
+    ``Exception`` suffix, so the very common bare ``Error: ...`` line (the
+    first character was consumed by ``[A-Z]``) was never recognized.
+    """
+    from app.parsers import parse_javascript
+
+    bare = parse_javascript(
+        "Error: something went wrong\n    at handler (/app/src/handler.js:10:15)\n"
+    )
+    assert bare is not None
+    assert bare.exception_type == "Error"
+    assert bare.message == "something went wrong"
+
+    no_message = parse_javascript("Error\n    at /app/src/index.js:2:9\n")
+    assert no_message is not None
+    assert no_message.exception_type == "Error"
+    assert no_message.message is None
+
+    prefixed = parse_javascript("RangeError: out of range\n    at tick (/app/timer.js:3:9)\n")
+    assert prefixed is not None
+    assert prefixed.exception_type == "RangeError"
+
+    # Lines that only look like an error type must not match.
+    assert parse_javascript("Errors: plural\n    at x (/a.js:1:2)\n").exception_type is None
 
 
 # ---------------------------------------------------------------------------
