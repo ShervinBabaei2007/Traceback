@@ -55,10 +55,12 @@ framed as six educational questions with a beginner-friendly default mode.
 
 ### Changed
 
-- Extension ID renamed from `traceback` to `traceback-debugger`: the bare
-  name is taken by another publisher on the VS Code Marketplace, where
-  extension names are globally unique. The user-facing display name remains
-  "Traceback"; command and settings IDs are unchanged.
+- Marketplace identity: extension ID renamed from `traceback` to
+  `traceback-debugger` and display name from "Traceback" to "Traceback
+  Debugger" — both are taken (case-insensitively) by other publishers, and
+  Marketplace extension names and display names are globally unique. The
+  repository, web app, sidebar title, and brand remain "Traceback";
+  command and settings IDs are unchanged.
 
 ### Fixed
 

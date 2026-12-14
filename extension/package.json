@@ -1,6 +1,6 @@
 {
   "name": "traceback-debugger",
-  "displayName": "Traceback",
+  "displayName": "Traceback Debugger",
   "description": "Beginner-friendly error analysis for VS Code. Paste an error, get a plain-English explanation, progressive hints, and a fix suggestion — powered by your local Traceback backend and a local AI model.",
   "version": "1.0.0",
   "publisher": "ShervinBabaei2007",
