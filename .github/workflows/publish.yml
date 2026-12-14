@@ -15,7 +15,8 @@ name: Publish to VS Code Marketplace
 #
 #   git tag v1.1.0 && git push origin v1.1.0
 #
-# The tag trigger runs the tests and publishes automatically. The tag
+# The tag trigger runs the tests, publishes to the Marketplace, and
+# creates the matching GitHub release with the VSIX attached. The tag
 # name must equal the manifest version (v-prefix stripped), otherwise
 # the job fails fast instead of publishing a mismatched version.
 # `workflow_dispatch` remains as a manual fallback (publishes whatever
@@ -68,3 +69,44 @@ jobs:
       - name: Publish to Marketplace (OIDC, no stored secret)
         working-directory: extension
         run: npx vsce publish --oidc
+
+  # Creates the GitHub release for the tag with the packaged VSIX
+  # attached, using the release notes from the root CHANGELOG.md.
+  github-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and upload the asset
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Package extension
+        working-directory: extension
+        run: |
+          npm ci
+          npm run package
+
+      - name: Create GitHub release
+        working-directory: extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v ver="$version" '
+            /^## \[/ {
+              if (in_sec) exit
+              in_sec = (index($0, "## [" ver "]") == 1)
+              next
+            }
+            in_sec
+          ' ../CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Traceback Debugger ${GITHUB_REF_NAME}" > notes.md
+          fi
+          gh release create "$GITHUB_REF_NAME" Traceback.vsix \
+            --title "Traceback Debugger ${GITHUB_REF_NAME}" \
+            --notes-file notes.md
