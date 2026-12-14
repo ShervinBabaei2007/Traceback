@@ -38,3 +38,13 @@ test('renders the illustrative code_example via textContent', () => {
   assert.ok(html.includes('Possible fix (illustrative)'));
   assert.ok(html.includes('pre.textContent = analysis.code_example'));
 });
+
+test('onboarding card offers demo, walkthrough, and retry actions', () => {
+  const html = buildSidebarHtml('n', (p) => p);
+  assert.ok(html.includes('id="open-demo"'), 'demo button exists');
+  assert.ok(html.includes('id="open-walkthrough"'), 'quick-start button exists');
+  assert.ok(html.includes('id="retry-connection"'), 'retry button exists');
+  // The buttons must be wired to postMessage, not inline handlers.
+  assert.ok(html.includes("post({ type: 'openDemo' })"));
+  assert.ok(html.includes("post({ type: 'openWalkthrough' })"));
+});

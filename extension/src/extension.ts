@@ -9,6 +9,7 @@ import * as vscode from 'vscode';
 import { Analyzer, readConfig, type AnalyzeOutcome } from './analyzer';
 import { BackendClient } from './backend';
 import { TracebackDiagnostics, collectProblemText } from './diagnostics';
+import { DEMO_URL, WALKTHROUGH_ID } from './links';
 import { SidebarProvider, analyzeWithFeedback, openFileAt } from './sidebar';
 
 let statusBar: vscode.StatusBarItem | undefined;
@@ -163,6 +164,10 @@ export function activate(context: vscode.ExtensionContext): void {
       sidebar.showSetup();
     }),
 
+    vscode.commands.registerCommand('traceback.openDemo', async () => {
+      await vscode.env.openExternal(vscode.Uri.parse(DEMO_URL));
+    }),
+
     vscode.commands.registerCommand('traceback.openFrame', async (path: string, line: number, column?: number) => {
       await openFileAt(path, line, column);
     })
@@ -185,15 +190,26 @@ export function activate(context: vscode.ExtensionContext): void {
     await startHealthMonitor(sidebar, context.subscriptions);
     if (!context.globalState.get('traceback.onboarded')) {
       await context.globalState.update('traceback.onboarded', true);
-      const choice = await vscode.window.showInformationMessage(
-        'Welcome to Traceback! Analyze errors in plain English with your local backend and AI.',
-        'Show Setup Guide',
-        'Open Sidebar'
-      );
-      if (choice === 'Show Setup Guide') {
-        await vscode.commands.executeCommand('traceback.showSetup');
-      } else if (choice === 'Open Sidebar') {
-        await sidebar.reveal();
+      // First run: open the guided walkthrough — the most discoverable way to
+      // learn the setup. If the command is unavailable (e.g. headless tests),
+      // fall back to pointing at the sidebar setup guide.
+      try {
+        await vscode.commands.executeCommand(
+          'workbench.action.openWalkthrough',
+          WALKTHROUGH_ID,
+          false
+        );
+      } catch {
+        const choice = await vscode.window.showInformationMessage(
+          'Welcome to Traceback! Analyze errors in plain English with your local backend and AI.',
+          'Show Setup Guide',
+          'Open Sidebar'
+        );
+        if (choice === 'Show Setup Guide') {
+          await vscode.commands.executeCommand('traceback.showSetup');
+        } else if (choice === 'Open Sidebar') {
+          await sidebar.reveal();
+        }
       }
     }
   })();

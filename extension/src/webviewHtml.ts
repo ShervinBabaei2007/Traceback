@@ -153,9 +153,11 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
     </ol>
     <div class="row">
       <button id="retry-connection">Retry connection</button>
+      <button class="secondary" id="open-demo">Try the demo (no setup)</button>
+      <button class="secondary" id="open-walkthrough">Quick-start guide</button>
       <button class="secondary" id="open-github">Extension README</button>
     </div>
-    <p class="small muted">If the backend runs on a different port, change the <code>traceback.backendUrl</code> setting.</p>
+    <p class="small muted">Just want to see what Traceback does? “Try the demo” opens the interactive walkthrough in your browser — no backend needed. If the backend runs on a different port, change the <code>traceback.backendUrl</code> setting.</p>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Traceback views">
@@ -417,6 +419,8 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
   $('retry-connection').addEventListener('click', () => post({ type: 'checkConnection' }));
   $('check-connection').addEventListener('click', () => post({ type: 'checkConnection' }));
   $('open-github').addEventListener('click', () => post({ type: 'openReadme' }));
+  $('open-demo').addEventListener('click', () => post({ type: 'openDemo' }));
+  $('open-walkthrough').addEventListener('click', () => post({ type: 'openWalkthrough' }));
   $('open-webapp').addEventListener('click', () => post({ type: 'openWebApp' }));
   $('clear-diagnostics').addEventListener('click', () => post({ type: 'clearDiagnostics' }));
   $('refresh-history').addEventListener('click', () => post({ type: 'loadHistory' }));

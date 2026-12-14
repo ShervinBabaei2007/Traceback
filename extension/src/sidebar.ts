@@ -10,6 +10,7 @@ import * as vscode from 'vscode';
 import { Analyzer, readConfig, reportAnalysisError, type AnalyzeOutcome } from './analyzer';
 import { BackendClient, BackendUnavailableError } from './backend';
 import { TracebackDiagnostics } from './diagnostics';
+import { DEMO_URL, README_URL, WALKTHROUGH_ID } from './links';
 import { resolveFramePath } from './paths';
 import { buildSidebarHtml } from './webviewHtml';
 
@@ -22,6 +23,8 @@ type WebviewMessage =
   | { type: 'openFile'; path: string; line: number; column?: number }
   | { type: 'openWebApp' }
   | { type: 'openReadme' }
+  | { type: 'openDemo' }
+  | { type: 'openWalkthrough' }
   | { type: 'clearDiagnostics' }
   | { type: 'recordHint' };
 
@@ -168,9 +171,15 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         break;
       }
       case 'openReadme': {
-        await vscode.env.openExternal(
-          vscode.Uri.parse('https://github.com/ShervinBabaei2007/Traceback#readme')
-        );
+        await vscode.env.openExternal(vscode.Uri.parse(README_URL));
+        break;
+      }
+      case 'openDemo': {
+        await vscode.env.openExternal(vscode.Uri.parse(DEMO_URL));
+        break;
+      }
+      case 'openWalkthrough': {
+        await vscode.commands.executeCommand('workbench.action.openWalkthrough', WALKTHROUGH_ID, false);
         break;
       }
       case 'clearDiagnostics': {

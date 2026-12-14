@@ -2,7 +2,7 @@
   "name": "traceback-debugger",
   "displayName": "Traceback Debugger",
   "description": "Beginner-friendly error analysis for VS Code. Paste an error, get a plain-English explanation, progressive hints, and a fix suggestion — powered by your local Traceback backend and a local AI model.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "ShervinBabaei2007",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -38,7 +38,8 @@
     "onCommand:traceback.checkConnection",
     "onCommand:traceback.openWebApp",
     "onCommand:traceback.clearDiagnostics",
-    "onCommand:traceback.showSetup"
+    "onCommand:traceback.showSetup",
+    "onCommand:traceback.openDemo"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -89,6 +90,55 @@
         "title": "Show Setup Guide",
         "category": "Traceback",
         "icon": "$(question)"
+      },
+      {
+        "command": "traceback.openDemo",
+        "title": "Open Interactive Demo",
+        "category": "Traceback",
+        "icon": "$(globe)"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "gettingStarted",
+        "title": "Get started with Traceback",
+        "description": "Analyze your first error in plain English — about two minutes, no account needed.",
+        "steps": [
+          {
+            "id": "tryDemo",
+            "title": "Just looking around? Try the demo first",
+            "description": "No setup needed: the interactive demo in your browser walks through a real error analysis, with progressive hints and practice exercises.\n\n[Open the interactive demo](https://shervinbabaei2007.github.io/Traceback/)",
+            "media": {
+              "image": "media/icon.png",
+              "altText": "Traceback logo"
+            },
+            "completionEvents": [
+              "onCommand:traceback.openDemo"
+            ]
+          },
+          {
+            "id": "startBackend",
+            "title": "Start the local backend",
+            "description": "Traceback explains errors with a small server that runs **only on your computer** — nothing is uploaded anywhere.\n\n1. Open a terminal in the Traceback project folder.\n2. Run `./run-dev.sh` (Linux/macOS), or follow the [installation guide](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/INSTALLATION.md) on Windows.\n3. Wait for the line `Uvicorn running on http://127.0.0.1:8000`.\n\nDon't have the project yet? [Get it from GitHub](https://github.com/ShervinBabaei2007/Traceback).",
+            "completionEvents": [
+              "onCommand:traceback.checkConnection"
+            ]
+          },
+          {
+            "id": "checkConnection",
+            "title": "Check the connection",
+            "description": "Run this command to confirm VS Code can reach your backend. The sidebar badges turn green when everything is ready.\n\n[Check backend and AI connection](command:traceback.checkConnection)",
+            "completionEvents": [
+              "onCommand:traceback.checkConnection"
+            ]
+          },
+          {
+            "id": "firstAnalysis",
+            "title": "Analyze your first error",
+            "description": "Paste any error message or traceback into the Traceback sidebar and press **Analyze** — or select error text in the editor, right-click, and choose **Analyze Error with Traceback**.\n\n[Open the sidebar](command:traceback.showSetup)",
+            "command": "traceback.showSetup"
+          }
+        ]
       }
     ],
     "menus": {

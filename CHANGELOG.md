@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — guided first-run experience
+
+### Added
+
+- **Getting-started walkthrough**: on first activation VS Code now opens the
+  "Get started with Traceback" walkthrough with concrete steps — try the
+  interactive demo (no setup needed), start the local backend, check the
+  connection, and run the first analysis. Re-openable anytime via the
+  sidebar's "Quick-start guide" button or the Welcome tab.
+- New command **Traceback: Open Interactive Demo**, which opens the browser
+  demo at <https://shervinbabaei2007.github.io/Traceback/>.
+- The sidebar setup card now offers "Try the demo (no setup)" and
+  "Quick-start guide" buttons next to "Retry connection".
+
+### Changed
+
+- First-run onboarding replaces the one-shot notification with the
+  walkthrough; the notification remains as a fallback for environments
+  where the walkthrough cannot open.
+
 ## [1.0.1] — Marketplace readme sync
 
 ### Changed

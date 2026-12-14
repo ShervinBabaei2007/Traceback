@@ -29,6 +29,12 @@ local AI model.
   - `Traceback: Open Traceback Web App`
   - `Traceback: Clear Traceback Diagnostics`
   - `Traceback: Show Setup Guide`
+  - `Traceback: Open Interactive Demo` — opens the browser demo, no local
+    setup needed.
+- **Guided first run** — on first activation VS Code opens the
+  "Get started with Traceback" walkthrough (try the demo, start the backend,
+  check the connection, run the first analysis). Re-open it anytime from the
+  sidebar's "Quick-start guide" button.
 - **Diagnostics integration** — after an analysis, affected workspace files
   get a Traceback diagnostic in the Problems panel with the summary and first
   fix step. Only files that resolve *inside your open workspace* are touched;
