@@ -67,4 +67,4 @@ jobs:
 
       - name: Publish to Marketplace (OIDC, no stored secret)
         working-directory: extension
-        run: npx @vscode/vsce publish --oidc
+        run: npx vsce publish --oidc
