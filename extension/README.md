@@ -11,6 +11,21 @@ local AI model.
 > automatic uploads, and AI suggestions are never executed for you. Source
 > code is only attached when you explicitly enable it.
 
+## See it in action
+
+[![Watch the 45-second demo](media/demo-thumb.jpg)](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)
+
+**[▶ Watch the 45-second demo video](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)** —
+a walkthrough of the hosted web demo (no install needed):
+**<https://shervinbabaei2007.github.io/Traceback/>**
+
+| Sidebar analysis | Problems panel integration |
+| --- | --- |
+| ![Traceback sidebar showing an AI analysis of a ZeroDivisionError](media/vscode-sidebar-analysis.png) | ![Traceback diagnostic in the VS Code Problems panel](media/vscode-problems-panel.png) |
+
+*Real captures from actual runs — the extension analyzing a live
+ZeroDivisionError against a local backend.*
+
 ## Features
 
 - **Sidebar (Error Analysis view)** — paste an error, pick beginner/advanced
@@ -113,31 +128,30 @@ VSIX…*).
 
 ### Publishing updates
 
-The first publication (v1.0.0, 2026-12-14 UTC) was uploaded manually through
+The first publication was uploaded manually through
 [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage)
 — Azure DevOps global Personal Access Tokens were retired on December 1,
-2026, so the classic `vsce publish -p <PAT>` flow no longer exists. For
-future versions:
+2026, so the classic `vsce publish -p <PAT>` flow no longer exists.
+Publishing now runs on **Trusted Publishing (OIDC)** with a policy bound to
+this repository and workflow `publish.yml` (created once on the management
+page). The release flow:
 
-1. **Trusted Publishing (no stored secrets)**:
-   `.github/workflows/publish.yml` in this repository is ready. Create a
-   Trusted Publishing policy on the management page bound to repository
-   `Traceback` and workflow `publish.yml`, bump `version` (and the root
-   `CHANGELOG.md`), then run the workflow from the Actions tab — it tests
-   and publishes with `vsce publish --oidc`. Trusted Publishing is currently
-   GitHub Actions only.
-2. **Tag-triggered publishing (automatic)**: after merging a version bump to
-   `main`, push a matching tag — `git tag v1.1.0 && git push origin v1.1.0`
-   — and the `publish.yml` workflow verifies the tag against the manifest
-   version, runs the tests, and publishes with `vsce publish --oidc`. No
-   stored secrets, no manual upload. (`workflow_dispatch` remains as a
-   manual fallback from the Actions tab.)
-3. **Manual upload**: bump `version`, run `npm run package`, and upload the
-   new `Traceback.vsix` from the management page.
+1. Bump `version` in `package.json` and add an entry to the root
+   `CHANGELOG.md`; merge to `main`.
+2. `git tag vX.Y.Z && git push origin vX.Y.Z` — the workflow verifies the
+   tag against the manifest version, runs the tests, publishes with
+   `vsce publish --oidc`, and creates the matching GitHub release with the
+   VSIX attached. No stored secrets, no manual upload.
+3. Fallbacks: `workflow_dispatch` from the Actions tab publishes a chosen
+   ref without a tag; or `npm run package` + manual VSIX upload from the
+   management page.
 
-Real listing screenshots, if ever wanted: `../docs/screenshots/`
-(`vscode-sidebar-analysis.png`, `vscode-problems-panel.png`) — they can be
-added from the management page without re-uploading the VSIX.
+vsce refuses to publish a version that already exists, which guards against
+accidental duplicates.
+
+Listing images (`media/*.png|jpg` referenced above) ship inside the VSIX and
+render on the Marketplace listing. The Marketplace does not embed video, so
+the demo video is linked above (hosted on GitHub, plays inline).
 
 Note: the Marketplace does not support semver pre-release tags — version
 `1.0.0` published as stable. `"galleryBanner"` in `package.json` is an

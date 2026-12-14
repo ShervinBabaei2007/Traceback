@@ -2,6 +2,10 @@
 
 **Local-first debugging assistant and learning platform.** Traceback ingests application error logs, parses and groups them deterministically, and uses a **local** Qwen4 model served by PolyStrata (OpenAI-compatible API) to explain what happened — without your logs or source code ever leaving your machine. Analyses are framed as six educational questions (What happened? Where? Why? How to fix? What concept to learn? How to prevent?), with a beginner-friendly mode by default, so first-year CS students can learn debugging while triaging real errors.
 
+**[▶ Watch the 45-second demo](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)** ·
+**[Try the live demo](https://shervinbabaei2007.github.io/Traceback/)** (no install) ·
+**[Install the VS Code extension](https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger)**
+
 ## Why
 
 Cloud AI debugging tools require uploading stack traces, log excerpts, and sometimes source code to third-party servers. Traceback keeps the whole loop local: parsing, fingerprinting, categorization, storage, and inference all run on your machine.
@@ -103,8 +107,8 @@ Extensions view, or run:
 code --install-extension ShervinBabaei2007.traceback-debugger
 ```
 
-Prefer the file? A prebuilt `Traceback.vsix` is attached to the
-[v1.0.1 release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.1):
+Prefer the file? A prebuilt `Traceback.vsix` is attached to every
+[GitHub release](https://github.com/ShervinBabaei2007/Traceback/releases/latest):
 download it, then Extensions → `...` → **Install from VSIX…** → pick the file.
 
 After installing, set `traceback.backendUrl` (default `http://127.0.0.1:8000`)
@@ -317,7 +321,7 @@ The API binds to `127.0.0.1` by default and has no authentication — it is desi
 - Single local user by design: no accounts, no history export, no diffing between re-analyses of the same group.
 - Ollama / LM Studio / llama.cpp support is *expected* compatibility (same `/v1` API), not verified — only PolyStrata + Qwen4 has been live-tested.
 - `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested on Windows during development (Linux setup script is verified end-to-end).
-- The Marketplace listing has no screenshots yet (real captures live in `docs/screenshots/` and can be added from the Marketplace management page); the README shows real captures of the web-app demo and of the VS Code extension running against a live local backend.
+- The Marketplace listing shows the extension screenshots and a link to the demo video (the Marketplace does not embed video players); the full walkthrough video lives in [`docs/traceback-demo.mp4`](docs/traceback-demo.mp4).
 
 ## Privacy and security
 

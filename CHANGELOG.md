@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] — listing refresh: screenshots and demo video
+
+### Added
+
+- The Marketplace listing (extension README, baked into the VSIX) now shows
+  real screenshots of the extension running (sidebar analysis, Problems
+  panel) and a clickable thumbnail linking to the 45-second demo video.
+- Repository README: quick links to the demo video, the live demo, and the
+  Marketplace listing at the top.
+
+### Changed
+
+- README VSIX install instructions now point at the latest GitHub release
+  instead of a pinned v1.0.1 tag.
+- Extension README "Publishing updates" section documents the live
+  tag-triggered Trusted Publishing flow.
+
 ## [1.1.0] — guided first-run experience
 
 ### Added
