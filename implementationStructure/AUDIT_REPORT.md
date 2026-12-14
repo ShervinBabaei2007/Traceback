@@ -195,12 +195,15 @@ resolved, each with the owner's explicit approval:
 - **Marketplace publication**: initially skipped by owner decision, later
   reversed — **published 2026-12-14 (UTC)** under the owner's explicit
   authorization (satisfying the plan line 42 gate). Live as
-  `ShervinBabaei2007.traceback-debugger` ("Traceback Debugger" v1.0.0) at
+  `ShervinBabaei2007.traceback-debugger` ("Traceback Debugger"; current
+  version **1.0.1**, a readme-sync patch over 1.0.0 with no functional
+  changes) at
   <https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger>,
   verified via the gallery API (`validated, public`; the CDN-served VSIX is
-  byte-identical to the release asset built at `6b9d8af`). The bare ID
-  `traceback` and the display name "Traceback" are globally taken by
-  `hyperdrive-eng.traceback`, hence the renames in commits `ed7b526` and
-  `6b9d8af`. The first upload was done by the owner via the management
-  portal; `.github/workflows/publish.yml` (Trusted Publishing, manual
-  dispatch) is staged for future version updates.
+  byte-identical to the 1.0.1 build at `735527f`, which is also the GitHub
+  `v1.0.1` release asset). The bare ID `traceback` and the display name
+  "Traceback" are globally taken by `hyperdrive-eng.traceback`, hence the
+  renames in commits `ed7b526` and `6b9d8af`. Uploads were done by the owner
+  via the management portal (v1.0.1 was needed because the listing's readme
+  tab is baked into the VSIX); `.github/workflows/publish.yml` (Trusted
+  Publishing, manual dispatch) is staged for future version updates.

@@ -131,6 +131,12 @@ Phases tracked below; each phase is implemented, verified, and committed before 
 - **Publication verified via the gallery API**: `ShervinBabaei2007.traceback-debugger` v1.0.0, `flags: validated, public`, `publishedDate: 2026-12-14T00:22:53Z`, publisher verified; the CDN-served VSIXPackage (30,048 bytes) is **byte-identical** to the local build. Listing and publisher pages return HTTP 200 → <https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger>
 - **Docs synced**: root README (Marketplace install now primary), `extension/README.md` (published status + future-update paths), TROUBLESHOOTING, ARCHITECTURE, PORTFOLIO_CASE_STUDY, AUDIT_REPORT, and this file. The Trusted Publishing workflow (`.github/workflows/publish.yml`, manual dispatch) stays staged for future version updates. The listing has no screenshots yet (skipped as optional at upload); real captures in `docs/screenshots/` can be added later from the management page.
 
+### M18 — Marketplace readme refresh via v1.0.1 ✅ (2026-12-14 UTC)
+- **Problem**: the Marketplace listing's Readme tab is baked into the uploaded VSIX (not read from GitHub), so the published v1.0.0 listing still showed the pre-publication extension README ("not published to the Marketplace"). Published versions are immutable — the fix is a new version.
+- **Fix**: `extension/package.json` bumped to `1.0.1` with a CHANGELOG entry (`735527f`, CI green); VSIX rebuilt (30,066 bytes) and verified to embed the updated README byte-identically with the old text gone. Owner uploaded via the management portal ("Update extension"); Microsoft validated the version ~3 minutes after upload.
+- **Post-publish verification**: the listing serves 1.0.1 with the new readme text; the CDN-served VSIXPackage is byte-identical to the local build.
+- **GitHub side synced**: annotated tag `v1.0.1` → `735527f`; stable GitHub release `v1.0.1` with the same VSIX attached (anonymous download verified byte-for-byte, zip integrity OK, manifest correct); README install link updated to v1.0.1. The `v1.0.0-rc.1` prerelease remains as history.
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.

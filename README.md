@@ -95,7 +95,7 @@ code --install-extension ShervinBabaei2007.traceback-debugger
 ```
 
 Prefer the file? A prebuilt `Traceback.vsix` is attached to the
-[v1.0.0-rc.1 release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.0-rc.1):
+[v1.0.1 release](https://github.com/ShervinBabaei2007/Traceback/releases/tag/v1.0.1):
 download it, then Extensions → `...` → **Install from VSIX…** → pick the file.
 
 After installing, set `traceback.backendUrl` (default `http://127.0.0.1:8000`)

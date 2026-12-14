@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   v1.0.0 listing still showed the pre-publication text; this release embeds
   the current README. No functional changes to the extension.
 
-## [1.0.0-rc.1] — release candidate (unreleased)
+## [1.0.0-rc.1] — release candidate
 
 First public release candidate. Traceback is a local-first debugging assistant
 and learning platform for beginner CS students: error logs are parsed,
