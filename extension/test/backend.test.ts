@@ -97,3 +97,40 @@ test('pollJob times out gracefully and reports failure', async () => {
     mock.restore();
   }
 });
+
+test('recordProgress posts kind and detail to the learn progress endpoint', async () => {
+  const mock = mockFetch(async () =>
+    jsonResponse({ id: 7, kind: 'guided_attempt_submitted', detail: null, created_at: null }, 201)
+  );
+  try {
+    await client.recordProgress('guided_attempt_submitted', {
+      fingerprint: 'abc123',
+      attempt: 'check the divisor first',
+      chars: 25,
+    });
+    assert.ok(mock.calls[0].url.endsWith('/api/learn/progress'));
+    const body = JSON.parse(String(mock.calls[0].init?.body));
+    assert.equal(body.kind, 'guided_attempt_submitted');
+    assert.deepEqual(body.detail, {
+      fingerprint: 'abc123',
+      attempt: 'check the divisor first',
+      chars: 25,
+    });
+  } finally {
+    mock.restore();
+  }
+});
+
+test('recordProgress sends null detail when omitted', async () => {
+  const mock = mockFetch(async () =>
+    jsonResponse({ id: 8, kind: 'guided_started', detail: null, created_at: null }, 201)
+  );
+  try {
+    await client.recordProgress('guided_started');
+    const body = JSON.parse(String(mock.calls[0].init?.body));
+    assert.equal(body.kind, 'guided_started');
+    assert.equal(body.detail, null);
+  } finally {
+    mock.restore();
+  }
+});

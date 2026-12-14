@@ -26,7 +26,25 @@ type WebviewMessage =
   | { type: 'openDemo' }
   | { type: 'openWalkthrough' }
   | { type: 'clearDiagnostics' }
-  | { type: 'recordHint' };
+  | { type: 'recordProgress'; kind: string; detail?: Record<string, unknown> };
+
+/**
+ * Learning-event kinds the webview may report, mirroring the backend's
+ * ProgressRequest pattern. Anything else is ignored so the extension host
+ * never writes arbitrary rows into the learning database.
+ */
+const PROGRESS_KINDS = new Set([
+  'analyzed',
+  'hint_revealed',
+  'glossary_viewed',
+  'example_completed',
+  'exercise_completed',
+  'mode_changed',
+  'guided_started',
+  'guided_attempt_submitted',
+  'guided_solution_revealed',
+  'guided_skipped',
+]);
 
 export class SidebarProvider implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | null = null;
@@ -186,8 +204,18 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         this.diagnostics.clear();
         break;
       }
-      case 'recordHint': {
-        // Reserved: hint reveal is intentionally not persisted yet (YAGNI).
+      case 'recordProgress': {
+        // Persist one learning interaction. Best-effort: a failing backend
+        // must never surface as an analysis error.
+        if (PROGRESS_KINDS.has(message.kind)) {
+          const detail =
+            message.detail && typeof message.detail === 'object' ? message.detail : undefined;
+          try {
+            await this.backend.recordProgress(message.kind, detail);
+          } catch {
+            // Learning statistics are optional; ignore failures silently.
+          }
+        }
         break;
       }
     }

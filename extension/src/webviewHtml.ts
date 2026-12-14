@@ -10,6 +10,8 @@
  * - All content rendered from the backend/AI is inserted via textContent,
  *   never innerHTML, so a malicious log cannot inject markup.
  * - Progressive hints are revealed one at a time with an explicit button.
+ * - Guided mode is optional and off by default: the suggested fix stays
+ *   hidden until the student submits an attempt or explicitly skips.
  */
 
 export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => string): string {
@@ -95,6 +97,7 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
     background: var(--vscode-editor-background, transparent);
   }
   .card.setup { border-color: var(--vscode-menuWarningForeground, #d29922); }
+  .card.guided { border-color: var(--vscode-focusBorder, #007fd4); }
   ol, ul { margin: 6px 0; padding-left: 20px; }
   li { margin: 4px 0; }
   code, pre {
@@ -181,6 +184,10 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
       <input type="checkbox" id="attach-source" />
       Attach current file's source code (sent to your local AI only)
     </label>
+    <label class="small">
+      <input type="checkbox" id="guided-toggle" />
+      Guided mode — try a fix yourself before seeing the suggested one (optional)
+    </label>
     <p class="privacy-note" id="privacy-note">
       🔒 Local-first: only the text you analyze is sent, and only to the backend
       you configure. No telemetry, no automatic uploads, and AI suggestions are
@@ -212,12 +219,35 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
   const els = {
     input: $('error-input'), mode: $('mode-select'), analyze: $('analyze-btn'),
     attach: $('attach-source'), busy: $('busy-indicator'), results: $('results'),
+    guided: $('guided-toggle'),
     onboarding: $('onboarding'), historyList: $('history-list'), historyCount: $('history-count'),
     backendDot: $('backend-dot'), backendLabel: $('backend-label'),
     aiDot: $('ai-dot'), aiLabel: $('ai-label'),
   };
 
   let state = { backendOk: null, ai: null, busy: false };
+
+  // The most recent analysis outcome, kept so guided-mode progress events
+  // can carry the fingerprint even before a result is rendered.
+  let lastOutcome = null;
+
+  // Guided-mode session state. The on/off flag lives in the checkbox; this
+  // tracks the per-result flow (attempt text, submitted, revealed, skipped).
+  // Attempts are stored here for progress only — never executed, never sent
+  // to the AI provider.
+  const guided = { attempt: '', submitted: false, revealed: false, skipped: false };
+
+  // Re-render hook installed by renderAnalysis so the guided checkbox
+  // (outside the results area) can refresh the guided/solution cards.
+  let renderGuidedAreas = null;
+
+  function currentFingerprint() {
+    return lastOutcome ? lastOutcome.event.fingerprint : null;
+  }
+
+  function postProgress(kind, detail) {
+    post({ type: 'recordProgress', kind: kind, detail: detail || { fingerprint: currentFingerprint() } });
+  }
 
   function post(message) { vscode.postMessage(message); }
 
@@ -252,6 +282,14 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
     const ev = outcome.event;
     const analysis = outcome.analysis;
 
+    // A fresh result starts a fresh guided session (mirrors the web app:
+    // attempt/reveal state is dropped, but the on/off choice is kept).
+    lastOutcome = outcome;
+    guided.attempt = '';
+    guided.submitted = false;
+    guided.revealed = false;
+    guided.skipped = false;
+
     const card = el('div', 'card');
     const title = (ev.exception_type || 'Error') + (ev.message ? ': ' + ev.message : '');
     card.appendChild(el('h2', null, title.slice(0, 300)));
@@ -285,22 +323,145 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
       section('What happened', analysis.what_happened || analysis.summary);
       section('Where it happens', analysis.where_it_happens);
       section('Why (hypotheses — verify against your code)', analysis.why);
-      section('How to fix it', analysis.how_to_fix);
+      // Guided mode: the practice card and the (optionally gated) suggested
+      // fix live in separate hosts so either can re-render on its own.
+      const guidedHost = el('div');
+      const solutionHost = el('div');
+      root.appendChild(guidedHost);
+      root.appendChild(solutionHost);
 
-      // Illustrative fix snippet — generic teaching code, never the user's
-      // actual file. Rendered via textContent inside a <pre> (no HTML).
-      if (typeof analysis.code_example === 'string' && analysis.code_example.trim()) {
-        const box = el('div', 'card');
-        box.appendChild(el('h3', null, 'Possible fix (illustrative)'));
-        box.appendChild(el('p', 'small', 'Generic example — adapt it to your own code.'));
-        const pre = el('pre');
-        pre.textContent = analysis.code_example;
-        box.appendChild(pre);
-        root.appendChild(box);
-      }
+      // In guided mode the suggested fix (and the concept/prevention content
+      // that goes with it) stays hidden until an attempt is submitted or the
+      // student explicitly skips.
+      const solutionVisible = () => !els.guided.checked || guided.revealed;
 
-      section('Concept to learn', analysis.concept_to_learn);
-      section('How to prevent it', analysis.how_to_prevent);
+      const renderSolution = () => {
+        solutionHost.replaceChildren();
+        if (!solutionVisible()) return;
+        const section = (heading, body) => {
+          if (!body) return;
+          const box = el('div', 'card');
+          box.appendChild(el('h3', null, heading));
+          if (Array.isArray(body)) {
+            const list = el('ul');
+            body.forEach((item) => list.appendChild(el('li', null, String(item))));
+            box.appendChild(list);
+          } else {
+            box.appendChild(el('p', 'small', String(body)));
+          }
+          solutionHost.appendChild(box);
+        };
+
+        section('How to fix it', analysis.how_to_fix);
+
+        // Illustrative fix snippet — generic teaching code, never the user's
+        // actual file. Rendered via textContent inside a <pre> (no HTML).
+        if (typeof analysis.code_example === 'string' && analysis.code_example.trim()) {
+          const box = el('div', 'card');
+          box.appendChild(el('h3', null, 'Possible fix (illustrative)'));
+          box.appendChild(el('p', 'small', 'Generic example — adapt it to your own code. Traceback never runs this code for you.'));
+          const pre = el('pre');
+          pre.textContent = analysis.code_example;
+          box.appendChild(pre);
+          solutionHost.appendChild(box);
+        }
+
+        section('Concept to learn', analysis.concept_to_learn);
+        section('How to prevent it', analysis.how_to_prevent);
+      };
+
+      const renderGuided = () => {
+        guidedHost.replaceChildren();
+        if (!els.guided.checked) return;
+        const box = el('div', 'card guided');
+        box.appendChild(el('h3', null, 'Guided debugging'));
+
+        if (!guided.submitted && !guided.revealed) {
+          box.appendChild(el('p', 'small', 'Read the log and the questions above, then try forming your own fix before looking at the suggested correction. Describe what you would change and why — a rough guess is enough.'));
+          box.appendChild(el('p', 'small muted', 'Your attempt is kept for progress only: Traceback never runs or grades it, and it is never sent to the AI.'));
+
+          const label = el('label', 'small');
+          label.setAttribute('for', 'guided-attempt');
+          label.appendChild(document.createTextNode('Your attempted solution'));
+          box.appendChild(label);
+
+          const area = el('textarea');
+          area.id = 'guided-attempt';
+          area.rows = 4;
+          area.placeholder = 'e.g. I think the divisor can be zero here, so I would check it before dividing…';
+          area.value = guided.attempt;
+          area.setAttribute('aria-describedby', 'guided-attempt-help');
+
+          const submitBtn = el('button', 'small', 'I’ve tried a fix');
+          submitBtn.disabled = !guided.attempt.trim();
+          area.addEventListener('input', () => {
+            guided.attempt = area.value;
+            submitBtn.disabled = !area.value.trim();
+          });
+          box.appendChild(area);
+
+          const help = el('p', 'small muted', 'Optional — you can also reveal the progressive hints below one at a time, or skip straight to the fix whenever you like.');
+          help.id = 'guided-attempt-help';
+          box.appendChild(help);
+
+          const row = el('div', 'row');
+          submitBtn.addEventListener('click', () => {
+            const text = guided.attempt.trim();
+            if (!text) return;
+            postProgress('guided_attempt_submitted', {
+              fingerprint: ev.fingerprint,
+              attempt: text,
+              chars: text.length,
+            });
+            guided.submitted = true;
+            renderGuided();
+            renderSolution();
+          });
+          const skipBtn = el('button', 'secondary small', 'Stuck? Just show me the fix');
+          skipBtn.addEventListener('click', () => {
+            guided.revealed = true;
+            guided.skipped = true;
+            postProgress('guided_skipped');
+            renderGuided();
+            renderSolution();
+          });
+          row.appendChild(submitBtn);
+          row.appendChild(skipBtn);
+          box.appendChild(row);
+        } else if (guided.submitted) {
+          box.appendChild(el('p', 'small', guided.revealed
+            ? 'Good habit: you formed a hypothesis before reading the answer. Compare it with the suggested fix below.'
+            : 'Nice — you tried before looking. Ready to compare your idea with the suggested fix?'));
+          const attemptBox = el('div', 'card');
+          attemptBox.appendChild(el('p', 'small muted', 'Your attempt'));
+          const pre = el('pre');
+          pre.style.whiteSpace = 'pre-wrap';
+          pre.textContent = guided.attempt;
+          attemptBox.appendChild(pre);
+          box.appendChild(attemptBox);
+          if (!guided.revealed) {
+            const compareBtn = el('button', 'small', 'Compare with the suggested fix');
+            compareBtn.addEventListener('click', () => {
+              guided.revealed = true;
+              postProgress('guided_solution_revealed');
+              renderGuided();
+              renderSolution();
+            });
+            box.appendChild(compareBtn);
+          }
+        } else {
+          // Revealed via skip, without an attempt.
+          box.appendChild(el('p', 'small muted', 'No problem — the suggested fix is below. The progressive hints can help you reconnect the reasoning next time.'));
+        }
+        guidedHost.appendChild(box);
+      };
+
+      renderGuided();
+      renderSolution();
+      renderGuidedAreas = () => {
+        renderGuided();
+        renderSolution();
+      };
 
       // Progressive hints: one at a time, revealed by explicit button clicks.
       const hints = Array.isArray(analysis.hints) ? analysis.hints.filter(Boolean) : [];
@@ -321,7 +482,7 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
           } else {
             hintBtn.textContent = 'Show hint ' + (shown + 1) + ' of ' + hints.length;
           }
-          post({ type: 'recordHint' });
+          postProgress('hint_revealed');
         });
         box.appendChild(hintArea);
         box.appendChild(hintBtn);
@@ -424,6 +585,17 @@ export function buildSidebarHtml(nonce: string, webviewAsUri: (path: string) => 
   $('open-webapp').addEventListener('click', () => post({ type: 'openWebApp' }));
   $('clear-diagnostics').addEventListener('click', () => post({ type: 'clearDiagnostics' }));
   $('refresh-history').addEventListener('click', () => post({ type: 'loadHistory' }));
+  els.guided.addEventListener('change', () => {
+    // Fresh guided session: drop any previous attempt/reveal state.
+    guided.attempt = '';
+    guided.submitted = false;
+    guided.revealed = false;
+    guided.skipped = false;
+    if (els.guided.checked) {
+      postProgress('guided_started');
+    }
+    if (renderGuidedAreas) renderGuidedAreas();
+  });
 
   window.addEventListener('message', (event) => {
     const msg = event.data || {};

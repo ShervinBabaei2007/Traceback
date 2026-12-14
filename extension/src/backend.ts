@@ -212,6 +212,19 @@ export class BackendClient {
     assertEventShape(event);
     return event;
   }
+
+  /**
+   * Record one learning interaction (hint revealed, guided step, ...).
+   * Best-effort: callers ignore failures so learning statistics can never
+   * disturb an analysis. Guided-mode attempts included here are stored by
+   * the backend for progress only — never executed, never sent to an AI.
+   */
+  async recordProgress(kind: string, detail?: Record<string, unknown>): Promise<void> {
+    await this.request('/api/learn/progress', {
+      method: 'POST',
+      body: JSON.stringify({ kind, detail: detail ?? null }),
+    });
+  }
 }
 
 /**

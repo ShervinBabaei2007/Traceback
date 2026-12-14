@@ -48,3 +48,37 @@ test('onboarding card offers demo, walkthrough, and retry actions', () => {
   assert.ok(html.includes("post({ type: 'openDemo' })"));
   assert.ok(html.includes("post({ type: 'openWalkthrough' })"));
 });
+
+test('offers an optional guided-mode toggle that is off by default', () => {
+  const html = buildSidebarHtml('n', (p) => p);
+  assert.ok(html.includes('id="guided-toggle"'), 'guided checkbox exists');
+  assert.ok(
+    !/id="guided-toggle"[^>]*\bchecked\b/.test(html),
+    'guided mode must not be pre-enabled'
+  );
+});
+
+test('guided flow reports its events through recordProgress messages', () => {
+  const html = buildSidebarHtml('n', (p) => p);
+  for (const kind of [
+    'guided_started',
+    'guided_attempt_submitted',
+    'guided_solution_revealed',
+    'guided_skipped',
+    'hint_revealed',
+  ]) {
+    assert.ok(html.includes(`'${kind}'`), `${kind} is posted`);
+  }
+  assert.ok(html.includes("type: 'recordProgress'"), 'uses the recordProgress message');
+  // The old reserved no-op message must be gone.
+  assert.ok(!html.includes('recordHint'));
+});
+
+test('guided mode gates the suggested fix behind an attempt or an explicit skip', () => {
+  const html = buildSidebarHtml('n', (p) => p);
+  assert.ok(html.includes("area.id = 'guided-attempt'"), 'attempt textarea exists');
+  assert.ok(html.includes('Stuck? Just show me the fix'), 'skip button exists');
+  assert.ok(html.includes('Compare with the suggested fix'), 'compare button exists');
+  assert.ok(html.includes('solutionVisible'), 'solution gating logic is present');
+  assert.ok(html.includes('never runs or grades it'), 'attempt privacy note is present');
+});
