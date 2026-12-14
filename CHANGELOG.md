@@ -53,6 +53,13 @@ framed as six educational questions with a beginner-friendly default mode.
   CHANGELOG, LICENSE (MIT), architecture docs with Mermaid diagrams,
   troubleshooting guide, issue/PR templates, and an interview guide.
 
+### Changed
+
+- Extension ID renamed from `traceback` to `traceback-debugger`: the bare
+  name is taken by another publisher on the VS Code Marketplace, where
+  extension names are globally unique. The user-facing display name remains
+  "Traceback"; command and settings IDs are unchanged.
+
 ### Fixed
 
 - Extension: analyses started from commands (selection, clipboard, log file,
