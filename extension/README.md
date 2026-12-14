@@ -13,15 +13,16 @@ local AI model.
 
 ## See it in action
 
-[![Watch the 45-second demo](media/demo-thumb.jpg)](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)
+[![Watch the 45-second demo](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
 
-**[▶ Watch the 45-second demo video](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)** —
-a walkthrough of the hosted web demo (no install needed):
+**[▶ Watch the 45-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
+it plays directly in your browser. The video walks through the hosted web
+demo (no install needed):
 **<https://shervinbabaei2007.github.io/Traceback/>**
 
 | Sidebar analysis | Problems panel integration |
 | --- | --- |
-| ![Traceback sidebar showing an AI analysis of a ZeroDivisionError](media/vscode-sidebar-analysis.png) | ![Traceback diagnostic in the VS Code Problems panel](media/vscode-problems-panel.png) |
+| ![Traceback sidebar showing an AI analysis of a ZeroDivisionError](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/extension/media/vscode-sidebar-analysis.png) | ![Traceback diagnostic in the VS Code Problems panel](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/extension/media/vscode-problems-panel.png) |
 
 *Real captures from actual runs — the extension analyzing a live
 ZeroDivisionError against a local backend.*
@@ -149,9 +150,12 @@ page). The release flow:
 vsce refuses to publish a version that already exists, which guards against
 accidental duplicates.
 
-Listing images (`media/*.png|jpg` referenced above) ship inside the VSIX and
-render on the Marketplace listing. The Marketplace does not embed video, so
-the demo video is linked above (hosted on GitHub, plays inline).
+Listing images are referenced with absolute `raw.githubusercontent.com`
+URLs: the Marketplace rewrites *relative* image paths against the repository
+**root**, which would miss the `extension/media/` folder where the captures
+live. Absolute URLs render identically inside VS Code and on the listing.
+The Marketplace does not embed video players, so the demo video is linked
+above and streamed from the demo site.
 
 Note: the Marketplace does not support semver pre-release tags — version
 `1.0.0` published as stable. `"galleryBanner"` in `package.json` is an

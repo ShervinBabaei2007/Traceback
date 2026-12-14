@@ -2,7 +2,7 @@
 
 **Local-first debugging assistant and learning platform.** Traceback ingests application error logs, parses and groups them deterministically, and uses a **local** Qwen4 model served by PolyStrata (OpenAI-compatible API) to explain what happened — without your logs or source code ever leaving your machine. Analyses are framed as six educational questions (What happened? Where? Why? How to fix? What concept to learn? How to prevent?), with a beginner-friendly mode by default, so first-year CS students can learn debugging while triaging real errors.
 
-**[▶ Watch the 45-second demo](https://github.com/ShervinBabaei2007/Traceback/blob/main/docs/traceback-demo.mp4)** ·
+**[▶ Watch the 45-second demo](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** ·
 **[Try the live demo](https://shervinbabaei2007.github.io/Traceback/)** (no install) ·
 **[Install the VS Code extension](https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger)**
 
@@ -72,14 +72,16 @@ guided exercises with progressive hints, before/after code, and a live
 fingerprint/duplicate-detection demo. It is hosted at
 **<https://shervinbabaei2007.github.io/Traceback/>** — no install needed.
 
-<video src="docs/traceback-demo.mp4" controls width="100%" preload="metadata">
-  45-second demo video (MP4): <a href="docs/traceback-demo.mp4">watch or download</a>.
-</video>
+[![Watch the 45-second demo](extension/media/demo-thumb.jpg)](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)
 
-*The 45-second video above is a screen-capture walkthrough of the hosted demo
+**[▶ Watch the 45-second demo video](https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4)** —
+plays directly in your browser.
+
+*The video is a screen-capture walkthrough of the hosted demo
 (landing page → raw log → parsed structure → plain-English analysis →
 progressive-hint exercise → dark theme). It is generated from real captures
-of the demo build, not mockups.*
+of the demo build, not mockups. A copy lives in the repo for download:
+[`docs/traceback-demo.mp4`](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/docs/traceback-demo.mp4).*
 
 ## VS Code extension
 
@@ -321,7 +323,7 @@ The API binds to `127.0.0.1` by default and has no authentication — it is desi
 - Single local user by design: no accounts, no history export, no diffing between re-analyses of the same group.
 - Ollama / LM Studio / llama.cpp support is *expected* compatibility (same `/v1` API), not verified — only PolyStrata + Qwen4 has been live-tested.
 - `scripts/setup.ps1` and `run-dev.ps1` have not been runtime-tested on Windows during development (Linux setup script is verified end-to-end).
-- The Marketplace listing shows the extension screenshots and a link to the demo video (the Marketplace does not embed video players); the full walkthrough video lives in [`docs/traceback-demo.mp4`](docs/traceback-demo.mp4).
+- The Marketplace listing shows the extension screenshots and a link to the demo video (the Marketplace does not embed video players). The video is streamed from the demo site (<https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4>) because GitHub's file preview refuses to render the MP4 inline (files above a few MB show "we can't show files that are this big"); a downloadable copy lives in [`docs/`](https://raw.githubusercontent.com/ShervinBabaei2007/Traceback/main/docs/traceback-demo.mp4).
 
 ## Privacy and security
 

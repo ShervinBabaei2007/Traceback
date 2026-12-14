@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] — listing media rendering fixes
+
+### Fixed
+
+- Marketplace listing images now use absolute `raw.githubusercontent.com`
+  URLs. The Marketplace rewrites relative image paths against the repository
+  root, so `media/...` references 404'd on the listing (captures live under
+  `extension/media/`).
+- Demo video links point to the streamed copy on the demo site
+  (<https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4>)
+  instead of the GitHub blob page, which refuses to preview the MP4
+  ("we can't show files that are this big").
+
+### Changed
+
+- Repository README: download link for the demo video points at the raw
+  file instead of the GitHub blob page.
+
 ## [1.1.1] — listing refresh: screenshots and demo video
 
 ### Added
