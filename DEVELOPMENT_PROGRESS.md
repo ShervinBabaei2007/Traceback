@@ -260,8 +260,8 @@ nothing was pushed / published / deployed.
 
 **Scope**: measure the actual local Qwen4 model on a representative, frozen
 subset of the 186-case dataset, keep those results separate from the
-deterministic pipeline, and document the method and failures. No push,
-deploy, release, or issue update.
+deterministic pipeline, and document the method and failures. Published as
+v1.2.0 after explicit authorization; no issue update.
 
 #### Completed
 
@@ -320,9 +320,17 @@ Node v26.13.0, Linux x86_64.
 - Backend: **76 passed** (`pytest`); ruff check/format clean on `app`, `tests`,
   and the benchmark runner; `test_benchmarks.py` now has 12 tests including
   selection-contract and check-helper coverage.
-- Frontend/extension: unchanged by this milestone; their M21 results stand.
+- Frontend/extension: **55 extension tests pass**; `npm run package` builds the
+  1.2.0 VSIX. The README and Marketplace listing now surface the measured
+  benchmark results with the model-based-review caveat.
 - Re-scoring path exercised on the raw report; output files written and
   inspected.
+- Release: `main` and tag `v1.2.0` pushed; the OIDC publish workflow reported
+  `Published ShervinBabaei2007.traceback-debugger v1.2.0` and created the
+  GitHub release with a VSIX attached. The downloaded release VSIX was
+  re-read: manifest version **1.2.0** and the benchmark section present.
+- Marketplace API confirms **1.2.0** is the current version (checked
+  2026-12-15 02:53 UTC), replacing 1.1.3.
 
 #### Known limitations
 
