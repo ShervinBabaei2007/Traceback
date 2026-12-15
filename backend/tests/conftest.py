@@ -18,12 +18,48 @@ _TEST_DB = Path(__file__).resolve().parent.parent / "test_traceback.db"
 _TEST_DB.unlink(missing_ok=True)
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB}"
 
+_TEST_AI_CONFIG = Path(__file__).resolve().parent.parent / "test_ai_config.json"
+_TEST_AI_CONFIG.unlink(missing_ok=True)
+os.environ["AI_CONFIG_PATH"] = str(_TEST_AI_CONFIG)
+# Keep tests hermetic: no provider keys or consent from the developer shell.
+for _name in (
+    "AI_PROVIDER",
+    "AI_BASE_URL",
+    "AI_MODEL",
+    "AI_API_KEY",
+    "AI_CONSENT_EXTERNAL",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GROQ_API_KEY",
+    "TRACEBACK_AUTH_TOKEN",
+):
+    os.environ.pop(_name, None)
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _remove_test_db():
     """Delete the test database after the session so reruns start clean."""
     yield
     _TEST_DB.unlink(missing_ok=True)
+    _TEST_AI_CONFIG.unlink(missing_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def _reset_runtime_state():
+    """Reset in-memory AI config and rate-limit buckets between tests."""
+    from app import ai_config, security
+
+    ai_config.reset_to_env()
+    security.reset_rate_limits()
+    _TEST_AI_CONFIG.unlink(missing_ok=True)
+    yield
+    ai_config.reset_to_env()
+    security.reset_rate_limits()
+    _TEST_AI_CONFIG.unlink(missing_ok=True)
 
 
 def free_port() -> int:

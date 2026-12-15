@@ -17,8 +17,18 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import ai, categorizer, config, fingerprint, knowledge, parsers
-from .database import get_db, init_db
+from . import (
+    ai,
+    ai_config,
+    categorizer,
+    config,
+    fingerprint,
+    knowledge,
+    parsers,
+    providers,
+    security,
+)
+from .database import get_db, init_db, tenant_context
 from .models import AnalysisJob, ErrorEvent, LearningEvent
 
 logging.basicConfig(level=logging.INFO)
@@ -45,23 +55,22 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Traceback",
-    version="1.2.0",
+    version="1.3.0",
     description="Local-first error log analysis and debugging assistant.",
     lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-    ],
+    allow_origins=config.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Authentication, HTTPS enforcement, rate limiting, tenant isolation, and
+# security headers. A no-op for local use (no token configured).
+app.middleware("http")(security.security_middleware)
 
 
 # ---------------------------------------------------------------------------
@@ -100,6 +109,30 @@ class AnalyzeRequest(BaseModel):
 
     mode: str = Field(default="beginner", pattern="^(beginner|advanced)$")
     source_code: str | None = Field(default=None, max_length=config.MAX_SOURCE_CODE_CHARS)
+
+
+class AiConfigUpdate(BaseModel):
+    """Non-secret settings plus an optional, in-memory-only API key."""
+
+    provider: str = Field(min_length=1, max_length=40)
+    base_url: str | None = Field(default=None, max_length=500)
+    model: str | None = Field(default=None, max_length=200)
+    # Never persisted, never logged. An empty string clears the session key.
+    api_key: str | None = Field(default=None, max_length=4096)
+    clear_api_key: bool = False
+    consent_external: bool | None = None
+    timeout_seconds: float | None = Field(default=None, ge=1, le=600)
+
+
+class AiTestRequest(BaseModel):
+    """Optional ad-hoc provider settings for a connection test."""
+
+    provider: str | None = Field(default=None, max_length=40)
+    base_url: str | None = Field(default=None, max_length=500)
+    model: str | None = Field(default=None, max_length=200)
+    api_key: str | None = Field(default=None, max_length=4096)
+    consent_external: bool | None = None
+    timeout_seconds: float | None = Field(default=None, ge=1, le=600)
 
 
 class ProgressRequest(BaseModel):
@@ -366,9 +399,9 @@ def get_group(fp: str, db: Session = Depends(get_db)):
 
 def _run_analysis_job(job_id: int, payload: dict) -> None:
     """Background task: run AI analysis and store the result on the job."""
-    from .database import SessionLocal
+    from .database import session_for_tenant
 
-    db = SessionLocal()
+    db = session_for_tenant(payload.get("tenant"))
     try:
         job = db.get(AnalysisJob, job_id)
         if not job:
@@ -458,6 +491,9 @@ def analyze_group(
         "log_excerpt": sample.raw_log,
         "mode": mode,
         "source_code": source_code,
+        # Capture the tenant explicitly so the background task writes to the
+        # same isolated database as the request that created it.
+        "tenant": tenant_context.get(),
     }
     background.add_task(_run_analysis_job, job.id, payload)
     return {"job_id": job.id, "status": "pending", "mode": mode}
@@ -480,7 +516,95 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
 
 @app.get("/api/ai/health")
 def ai_health():
+    """Backward-compatible connection/status endpoint for the active provider."""
     return ai.check_ai_server()
+
+
+@app.get("/api/ai/providers")
+def ai_providers():
+    """Catalogue of supported providers. Contains no credentials."""
+    return {"providers": providers.catalog(), "offline_available": True}
+
+
+@app.get("/api/ai/config")
+def get_ai_config():
+    """Current provider settings, without the API key."""
+    return ai_config.public_config()
+
+
+@app.put("/api/ai/config")
+def set_ai_config(body: AiConfigUpdate):
+    """Update provider settings.
+
+    The API key, when supplied, is kept in memory for this backend process
+    only. It is never stored in the database or the AI config file.
+    """
+    if providers.spec_for(body.provider) is None:
+        raise HTTPException(status_code=422, detail=f"Unknown AI provider '{body.provider}'.")
+    try:
+        ai_config.update_config(
+            body.provider,
+            base_url=body.base_url,
+            model=body.model,
+            api_key=body.api_key,
+            clear_api_key=body.clear_api_key,
+            consent_external=body.consent_external,
+            timeout_seconds=body.timeout_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return ai_config.public_config()
+
+
+def _config_from_test_request(body: AiTestRequest) -> providers.ProviderConfig:
+    current = ai_config.get_config()
+    provider = body.provider or current.provider
+    spec = providers.spec_for(provider)
+    if spec is None:
+        raise HTTPException(status_code=422, detail=f"Unknown AI provider '{provider}'.")
+    same_provider = provider == current.provider
+    return providers.make_config(
+        provider,
+        base_url=(
+            body.base_url
+            if body.base_url is not None
+            else (current.base_url if same_provider else spec.default_base_url)
+        ),
+        model=(
+            body.model
+            if body.model is not None
+            else (current.model if same_provider else spec.default_model)
+        ),
+        api_key=(
+            body.api_key
+            if body.api_key is not None
+            else (current.api_key if same_provider else None)
+        ),
+        consent_external=(
+            body.consent_external
+            if body.consent_external is not None
+            else (current.consent_external if same_provider else False)
+        ),
+        timeout_seconds=(
+            body.timeout_seconds
+            if body.timeout_seconds is not None
+            else (current.timeout_seconds if same_provider else config.AI_TIMEOUT_SECONDS)
+        ),
+    )
+
+
+@app.post("/api/ai/test")
+def test_ai_provider(body: AiTestRequest | None = None):
+    """Test connectivity, credentials, and model availability on demand."""
+    cfg = _config_from_test_request(body or AiTestRequest())
+    return providers.test_connection(cfg)
+
+
+@app.post("/api/ai/models")
+def discover_ai_models(body: AiTestRequest | None = None):
+    """Discover models offered by the configured or supplied provider."""
+    cfg = _config_from_test_request(body or AiTestRequest())
+    return providers.discover_models(cfg)
 
 
 # ---------------------------------------------------------------------------

@@ -22,9 +22,9 @@ import logging
 import re
 from typing import Any
 
-import httpx
 from pydantic import BaseModel, Field, ValidationError
 
+from . import ai_config, providers
 from .config import AI_TIMEOUT_SECONDS, MAX_SOURCE_CODE_CHARS, POLYSTRATA_MODEL, POLYSTRATA_URL
 from .knowledge import build_lesson_context
 from .parsers import Frame, ParsedTrace
@@ -319,6 +319,47 @@ def _extract_json(text: str) -> Any:
     return _repair_truncated_json(text)
 
 
+def _active_config() -> providers.ProviderConfig:
+    """Resolve the provider config, honouring the legacy module globals.
+
+    Existing deployments and tests patch ``ai.POLYSTRATA_URL`` directly. When
+    no explicit provider configuration exists, those globals stay authoritative
+    for the default PolyStrata provider.
+    """
+    cfg = ai_config.get_config()
+    if not ai_config.has_explicit_config() and cfg.provider == "polystrata":
+        cfg = cfg.model_copy(
+            update={
+                "base_url": POLYSTRATA_URL,
+                "model": POLYSTRATA_MODEL,
+                "timeout_seconds": AI_TIMEOUT_SECONDS,
+            }
+        )
+    return cfg
+
+
+def _baseline_with_reason(
+    reason: str,
+    exception_type: str | None,
+    category: str,
+    message: str | None,
+    frames: list[dict],
+    mode: str,
+    cfg: providers.ProviderConfig,
+    *,
+    detail: str | None = None,
+) -> dict:
+    result = basic_analysis(exception_type, category, message, frames)
+    evidence = [reason]
+    evidence.append(f"Provider: {cfg.provider} ({providers.locality_for(cfg)})")
+    if detail:
+        evidence.append(f"Detail: {providers.redact(detail)}")
+    result["evidence"] = evidence
+    result["mode"] = mode
+    result["provider"] = cfg.provider
+    return result
+
+
 def analyze_with_ai(
     exception_type: str | None,
     message: str | None,
@@ -328,61 +369,87 @@ def analyze_with_ai(
     mode: str = "beginner",
     source_code: str | None = None,
 ) -> dict:
-    """Call the local PolyStrata endpoint and validate the response.
+    """Call the configured provider and validate the response.
 
-    Raises nothing for expected failures: on timeout, connection error, or
-    invalid JSON it falls back to `basic_analysis` with source="baseline".
+    Raises nothing for expected failures: offline mode, missing consent, a
+    missing key, timeout, connection error, or invalid JSON all fall back to
+    ``basic_analysis`` with source="baseline" and an explanatory reason.
     """
+    cfg = _active_config()
+
+    if cfg.provider == "offline":
+        return _baseline_with_reason(
+            "Offline mode is selected; deterministic baseline analysis shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )
+
+    if providers.requires_consent(cfg) and not cfg.consent_external:
+        return _baseline_with_reason(
+            "Cloud provider requires explicit consent before logs are sent; "
+            "deterministic baseline analysis shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )
+
     prompt = build_prompt(
         exception_type, message, category, frames, log_excerpt, source_code=source_code
     )
-    payload = {
-        "model": POLYSTRATA_MODEL,
-        "messages": [
-            {"role": "system", "content": _system_prompt(mode)},
-            {"role": "user", "content": prompt},
-        ],
-        "temperature": 0.2,
-        "max_tokens": 1600,
-        "stream": False,
-    }
 
     try:
-        with httpx.Client(timeout=AI_TIMEOUT_SECONDS) as client:
-            resp = client.post(f"{POLYSTRATA_URL}/chat/completions", json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-    except (httpx.HTTPError, ValueError) as exc:
-        logger.warning("PolyStrata request failed: %s", exc)
-        result = basic_analysis(exception_type, category, message, frames)
-        result["evidence"] = [
-            "AI server unavailable or timed out; deterministic baseline analysis shown.",
-            f"Endpoint: {POLYSTRATA_URL}",
-        ]
-        result["mode"] = mode
-        return result
+        content = providers.chat_completion(cfg, _system_prompt(mode), prompt)
+    except providers.ProviderError as exc:
+        logger.warning(
+            "AI provider %s failed (%s): %s",
+            cfg.provider,
+            exc.kind,
+            providers.redact(exc.message),
+        )
+        return _baseline_with_reason(
+            f"AI provider unavailable ({exc.kind}); deterministic baseline analysis shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+            detail=exc.message,
+        )
 
-    content = (
-        data.get("choices", [{}])[0].get("message", {}).get("content", "")
-        if isinstance(data, dict)
-        else ""
-    )
     parsed = _extract_json(content) if content else None
     if not isinstance(parsed, dict):
         logger.warning("AI returned unparseable content; using baseline.")
-        result = basic_analysis(exception_type, category, message, frames)
-        result["evidence"] = ["AI response was not valid JSON; deterministic baseline shown."]
-        result["mode"] = mode
-        return result
+        return _baseline_with_reason(
+            "AI response was not valid JSON; deterministic baseline shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )
 
     try:
         analysis = AIAnalysis.model_validate(parsed)
     except ValidationError as exc:
         logger.warning("AI response failed schema validation: %s", exc.errors()[0]["msg"])
-        result = basic_analysis(exception_type, category, message, frames)
-        result["evidence"] = ["AI response failed schema validation; deterministic baseline shown."]
-        result["mode"] = mode
-        return result
+        return _baseline_with_reason(
+            "AI response failed schema validation; deterministic baseline shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )
 
     result = {
         "summary": analysis.summary,
@@ -397,97 +464,39 @@ def analyze_with_ai(
         "evidence": analysis.evidence,
         "recommendations": analysis.recommendations or analysis.how_to_fix,
         "source": "ai",
-        "model": POLYSTRATA_MODEL,
+        "model": cfg.model,
+        "provider": cfg.provider,
+        "locality": providers.locality_for(cfg),
         "mode": mode,
     }
     return _fill_gaps(result, exception_type, category, message, frames)
 
 
 def check_ai_server() -> dict:
-    """Connection test for the configured OpenAI-compatible inference server.
+    """Connection test for the active AI provider. Never raises."""
+    cfg = _active_config()
+    result = providers.test_connection(cfg)
+    result.setdefault("endpoint", cfg.base_url)
+    result["model_in_use"] = cfg.model
 
-    Reports *why* a server is unreachable (not running, wrong URL, timeout,
-    or a non-OpenAI-compatible response) with a fix-it hint, and checks
-    whether the configured model is actually served. Never raises.
-    """
-    base = {
-        "endpoint": POLYSTRATA_URL,
-        "models": [],
-        "model_in_use": POLYSTRATA_MODEL,
-    }
-    try:
-        with httpx.Client(timeout=5) as client:
-            resp = client.get(f"{POLYSTRATA_URL}/models")
-    except httpx.TimeoutException:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "timeout",
-            "error": f"Timed out contacting {POLYSTRATA_URL}",
-            "hint": "The server accepted the connection but did not reply in "
-            "time. It may still be loading a model — try again shortly.",
-        }
-    except httpx.ConnectError:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "connection",
-            "error": f"Could not connect to {POLYSTRATA_URL}",
-            "hint": "Is the inference server running? Check POLYSTRATA_URL in "
-            "your .env. In Docker use "
-            "http://host.docker.internal:<port>/v1 to reach the host.",
-        }
-    except httpx.HTTPError as exc:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "error",
-            "error": str(exc),
-            "hint": "Check POLYSTRATA_URL in your .env.",
-        }
-
-    if resp.status_code == 404:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "protocol",
-            "error": f"GET {POLYSTRATA_URL}/models returned 404",
-            "hint": "The server responded, but this does not look like an "
-            "OpenAI-compatible /v1 root. POLYSTRATA_URL should point "
-            "at the API base, e.g. http://localhost:8080/v1.",
-        }
-    if resp.status_code >= 400:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "http",
-            "error": f"GET /models returned HTTP {resp.status_code}",
-            "hint": "The server is reachable but rejected the request — "
-            "check the server's own logs.",
-        }
-
-    try:
-        data = resp.json()
-    except ValueError:
-        return {
-            **base,
-            "available": False,
-            "error_kind": "protocol",
-            "error": "GET /models did not return JSON",
-            "hint": "The server responded with something other than JSON — "
-            "it is probably not an OpenAI-compatible server at this URL.",
-        }
-
-    models = [m.get("id") for m in data.get("data", []) if isinstance(m, dict)]
-    result = {
-        **base,
-        "models": models,
-        "available": True,
-        "model_available": POLYSTRATA_MODEL in models if models else None,
-    }
-    if result["model_available"] is False:
-        result["hint"] = (
-            f"Connected, but the configured model '{POLYSTRATA_MODEL}' is not "
-            "in the server's list of models. Check POLYSTRATA_MODEL in your .env."
-        )
+    # Keep the legacy fix-it wording for the default PolyStrata setup so
+    # existing documentation and tests remain accurate.
+    if not ai_config.has_explicit_config() and cfg.provider == "polystrata":
+        if result.get("error_kind") == "connection":
+            result["hint"] = (
+                "Is the inference server running? Check POLYSTRATA_URL in your "
+                ".env. In Docker use http://host.docker.internal:<port>/v1 to "
+                "reach the host."
+            )
+        elif result.get("error_kind") == "protocol":
+            result["hint"] = (
+                "The server responded, but this does not look like an "
+                "OpenAI-compatible /v1 root. POLYSTRATA_URL should point at the "
+                "API base, e.g. http://localhost:8080/v1."
+            )
+        if result.get("model_available") is False:
+            result["hint"] = (
+                f"Connected, but the configured model '{cfg.model}' is not in the "
+                "server's list of models. Check POLYSTRATA_MODEL in your .env."
+            )
     return result
