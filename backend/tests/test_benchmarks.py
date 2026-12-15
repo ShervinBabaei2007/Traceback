@@ -129,6 +129,73 @@ def test_duplicate_groups_are_intact_within_one_split():
     )
 
 
+def load_ai_runner():
+    path = BENCH / "run_ai_benchmarks.py"
+    spec = importlib.util.spec_from_file_location("traceback_ai_bench_runner", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_ai_selection_is_frozen_balanced_and_present_in_manifest():
+    runner = load_ai_runner()
+    selection = runner.load_selection()
+    cases = selection["cases"]
+
+    assert 30 <= len(cases) <= 50
+    assert len({case["id"] for case in cases}) == len(cases)
+    assert {case["difficulty"] for case in cases} == {"beginner", "intermediate", "advanced"}
+
+    languages = {case["entry"].get("language") for case in cases}
+    assert {"python", "javascript"} <= languages
+    assert any(case["entry"].get("expected_category") for case in cases)
+
+    # Selection is fixed before any AI output exists; a reviewer-assigned
+    # difficulty label is not a model output.
+    assert all(case["focus"] for case in cases)
+
+
+def test_ai_selection_covers_declared_known_limitations():
+    runner = load_ai_runner()
+    cases = runner.load_selection()["cases"]
+    focuses = " ".join(case["focus"].lower() for case in cases)
+
+    for limitation in (
+        "exceptiongroup",
+        "uncaughtexception",
+        "truncated",
+        "unsupported legacy",
+        "fingerprint collision",
+        "categorization gap",
+    ):
+        assert limitation in focuses, f"AI selection does not cover {limitation}"
+
+
+def test_ai_check_helpers_treat_uncertainty_as_hedged():
+    runner = load_ai_runner()
+
+    for text in (
+        "Likely: the divisor was zero",
+        "Possible: helper holds a string",
+        "Hypothesis: the module was not exported",
+        "Unknown: whether main catches this error",
+        "Cannot be confirmed without the source",
+        "Note: the source file was not provided",
+    ):
+        assert runner.cause_is_hedged(text), text
+
+    assert not runner.cause_is_hedged("The program crashed because x is null.")
+
+
+def test_ai_expected_file_handles_uncertain_manifest_markers():
+    runner = load_ai_runner()
+
+    assert runner.expected_file_basename("test.jsx?") == "test.jsx"
+    assert runner.expected_file_basename("?") is None
+    assert runner.expected_file_basename(None) is None
+    assert runner.expected_file_basename("src/app/main.py") == "main.py"
+
+
 def test_runner_writes_csv_json_and_markdown(tmp_path):
     result = subprocess.run(
         [

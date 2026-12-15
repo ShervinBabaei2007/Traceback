@@ -1,0 +1,214 @@
+{
+  "_comment": "Deterministic 40-case subset for the v1.2.0 live AI evaluation. Selection is fixed before any AI output is seen. Cases are drawn from the committed 186-case deterministic dataset; difficulty is a reviewer-assigned complexity label, not a model output. Known-limitation cases are included deliberately.",
+  "model": "qwen4-35b-a3b-ud-q4_k_xl",
+  "mode": "beginner",
+  "criteria": [
+    "Cover Python and JavaScript from executable fixtures, reproduced scenarios, CPython tests, MIT parser captures, and synthetic logs.",
+    "Cover runtime, type, validation, syntax, dependency, network, database, configuration, resource, and other categories where the dataset has them.",
+    "Balance beginner, intermediate, and advanced cases by stack depth, chaining, framework noise, and multi-error structure.",
+    "Include all four known limitation families: ExceptionGroup, Node uncaughtException ENOENT, truncated traceback, and unsupported legacy formats.",
+    "Include the four CPython fingerprint-collision clusters and the three known categorization gaps."
+  ],
+  "cases": [
+    {
+      "id": "py-zero-division",
+      "difficulty": "beginner",
+      "focus": "common Python runtime error, single frame"
+    },
+    {
+      "id": "py-file-not-found",
+      "difficulty": "beginner",
+      "focus": "configuration category, filesystem error"
+    },
+    {
+      "id": "py-module-not-found",
+      "difficulty": "beginner",
+      "focus": "dependency category"
+    },
+    {
+      "id": "py-syntax",
+      "difficulty": "beginner",
+      "focus": "syntax category, parser diagnostics"
+    },
+    {
+      "id": "js-type-call",
+      "difficulty": "beginner",
+      "focus": "JavaScript TypeError, non-function call"
+    },
+    {
+      "id": "js-range",
+      "difficulty": "beginner",
+      "focus": "JavaScript runtime RangeError"
+    },
+    {
+      "id": "scenario-chained_from",
+      "difficulty": "intermediate",
+      "focus": "explicit exception chaining (from)"
+    },
+    {
+      "id": "scenario-chained_during",
+      "difficulty": "intermediate",
+      "focus": "implicit exception context (during)"
+    },
+    {
+      "id": "scenario-deep_recursion",
+      "difficulty": "advanced",
+      "focus": "deep recursive stack"
+    },
+    {
+      "id": "scenario-httpx_connect",
+      "difficulty": "advanced",
+      "focus": "network category, framework frames"
+    },
+    {
+      "id": "scenario-pydantic_validation",
+      "difficulty": "intermediate",
+      "focus": "validation category, library error"
+    },
+    {
+      "id": "scenario-sqlalchemy_operational",
+      "difficulty": "advanced",
+      "focus": "database category, deep framework stack"
+    },
+    {
+      "id": "scenario-sqlite_integrity",
+      "difficulty": "beginner",
+      "focus": "database category, integrity constraint"
+    },
+    {
+      "id": "scenario-socket_timeout",
+      "difficulty": "beginner",
+      "focus": "network category, timeout"
+    },
+    {
+      "id": "scenario-unicode_decode",
+      "difficulty": "intermediate",
+      "focus": "validation category gap for UnicodeDecodeError"
+    },
+    {
+      "id": "scenario-econnrefused",
+      "difficulty": "beginner",
+      "focus": "JavaScript network error"
+    },
+    {
+      "id": "scenario-type_in_promise",
+      "difficulty": "intermediate",
+      "focus": "JavaScript async TypeError"
+    },
+    {
+      "id": "scenario-syntax_error",
+      "difficulty": "beginner",
+      "focus": "JavaScript syntax error"
+    },
+    {
+      "id": "scenario-unhandled_rejection",
+      "difficulty": "intermediate",
+      "focus": "JavaScript unhandled rejection"
+    },
+    {
+      "id": "cpython-CExcReportingTests.test_cause",
+      "difficulty": "advanced",
+      "focus": "fingerprint collision cluster: cause/context"
+    },
+    {
+      "id": "cpython-CPythonTracebackErrorCaretTests.test_caret_for_call",
+      "difficulty": "advanced",
+      "focus": "fingerprint collision cluster: caret call"
+    },
+    {
+      "id": "cpython-CPythonTracebackErrorCaretTests.test_caret_for_subscript",
+      "difficulty": "advanced",
+      "focus": "fingerprint collision cluster: caret subscript"
+    },
+    {
+      "id": "cpython-CPythonSuggestionFormattingTests.test_unbound_local_error_with_instance",
+      "difficulty": "intermediate",
+      "focus": "known categorization gap: UnboundLocalError"
+    },
+    {
+      "id": "cpython-CPythonTracebackErrorCaretTests.test_memory_error",
+      "difficulty": "intermediate",
+      "focus": "resource category"
+    },
+    {
+      "id": "cpython-TracebackCases.test_bad_indentation",
+      "difficulty": "beginner",
+      "focus": "Python indentation syntax error"
+    },
+    {
+      "id": "cpython-CPythonSuggestionFormattingTests.test_import_from_suggestions",
+      "difficulty": "intermediate",
+      "focus": "dependency category, import suggestions"
+    },
+    {
+      "id": "mit-stp-CHROME_XX_WEBPACK",
+      "difficulty": "intermediate",
+      "focus": "JavaScript TypeError from webpack bundle"
+    },
+    {
+      "id": "cpython-CPythonTracebackErrorCaretTests.test_byte_offset_with_emojis_term_highlight",
+      "difficulty": "advanced",
+      "focus": "Unicode/emoji byte offsets"
+    },
+    {
+      "id": "mit-stp-NODE_12",
+      "difficulty": "beginner",
+      "focus": "Node.js async stack, other category"
+    },
+    {
+      "id": "syn-import-error",
+      "difficulty": "beginner",
+      "focus": "dependency category, synthetic import failure"
+    },
+    {
+      "id": "mit-esp-OPERA_25",
+      "difficulty": "beginner",
+      "focus": "legacy Opera JavaScript TypeError"
+    },
+    {
+      "id": "syn-unicode-chars",
+      "difficulty": "intermediate",
+      "focus": "Unicode message content"
+    },
+    {
+      "id": "syn-very-long-stack",
+      "difficulty": "advanced",
+      "focus": "long stack, truncation risk"
+    },
+    {
+      "id": "syn-chained-cause",
+      "difficulty": "intermediate",
+      "focus": "synthetic chained cause"
+    },
+    {
+      "id": "syn-multiple-errors",
+      "difficulty": "advanced",
+      "focus": "multi-error log, ambiguity risk"
+    },
+    {
+      "id": "scenario-group",
+      "difficulty": "advanced",
+      "focus": "known limitation: Python ExceptionGroup parser miss"
+    },
+    {
+      "id": "scenario-uncaught_async",
+      "difficulty": "advanced",
+      "focus": "known limitation: Node uncaughtException ENOENT parser miss"
+    },
+    {
+      "id": "cpython-CExcReportingTests.test_exception_group_basic",
+      "difficulty": "advanced",
+      "focus": "known limitation: CPython ExceptionGroup parser miss"
+    },
+    {
+      "id": "syn-malformed-truncated",
+      "difficulty": "advanced",
+      "focus": "known limitation: intentionally truncated traceback"
+    },
+    {
+      "id": "mit-esp-OPERA_854",
+      "difficulty": "advanced",
+      "focus": "known limitation: unsupported legacy pure-stack format"
+    }
+  ]
+}
