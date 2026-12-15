@@ -171,7 +171,7 @@ exercised end-to-end.
 ## 9. Actual benchmark results
 
 From the committed v1.2.0 report
-(`benchmarks/results/benchmarks-20261215-011716.*`), run on the development
+(`benchmarks/results/benchmarks-20261215-012120.*`), run on the development
 machine (Python 3.14.4, Node v26.13.0, Linux x86_64), deterministic phases
 only (live AI was deliberately not run and no live-AI numbers are claimed):
 
@@ -185,11 +185,11 @@ only (live AI was deliberately not run and no live-AI numbers are claimed):
 - **Duplicates:** 6/6 declared groups fully detected; **4** cross-group
   fingerprint collisions reported as known limitations.
 - **Unsupported formats:** 33/33 rejected gracefully (no invented errors).
-- **Pipeline latency:** median **0.06 ms**, P95 **0.41 ms**, P99 **0.74 ms**
+- **Pipeline latency:** median **0.06 ms**, P95 **0.39 ms**, P99 **0.94 ms**
   (parse + categorize + fingerprint).
 - **Holdout:** 35 frozen cases, detection 35/35, overall pass 34/35.
 - **Offline:** clean baseline fallback when the server is unreachable
-  (17.9 ms in-process, no error surfaced to the user).
+  (17.8 ms in-process, no error surfaced to the user).
 
 The 12 false negatives are disclosed: 10 Python `ExceptionGroup` captures,
 1 Node `uncaughtException` ENOENT capture, and 1 intentionally truncated log.

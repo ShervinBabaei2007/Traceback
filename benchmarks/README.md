@@ -147,7 +147,7 @@ parser before the reported run.
 
 ## v1.2.0 verified results
 
-Committed report: `results/benchmarks-20261215-011716.{csv,json,md}`.
+Committed report: `results/benchmarks-20261215-012120.{csv,json,md}`.
 Environment: Python 3.14.4, Node v26.13.0, Linux x86_64.
 Live AI phase: **not run** (no live AI numbers are claimed).
 
@@ -164,8 +164,8 @@ Live AI phase: **not run** (no live AI numbers are claimed).
 | Unsupported formats handled gracefully | 33/33 |
 | Duplicate groups fully detected | **6/6** |
 | Cross-group fingerprint collisions | **4** (documented below) |
-| Latency (all cases) | median **0.06 ms**, P95 **0.41 ms**, P99 **0.74 ms**, min 0.02 ms, max 3.96 ms |
-| Offline fallback | CLEAN baseline (`source=baseline`, 17.9 ms in-process) |
+| Latency (all cases) | median **0.06 ms**, P95 **0.39 ms**, P99 **0.94 ms**, min 0.02 ms, max 3.93 ms |
+| Offline fallback | CLEAN baseline (`source=baseline`, 17.8 ms in-process) |
 | Dev split | overall pass 136/151; detection 139/151; median 0.07 ms |
 | Holdout split | overall pass 34/35; detection 35/35; median 0.04 ms |
 

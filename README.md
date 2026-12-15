@@ -145,7 +145,7 @@ development machine (Python 3.14, Node 26, Linux x86_64):
 | Duplicate groups fully detected | **6/6** |
 | Cross-group fingerprint collisions | **4** (documented CPython collisions) |
 | Unsupported legacy formats | 33/33 rejected gracefully |
-| Pipeline latency (parse + categorize + fingerprint) | median **0.06 ms**, P95 **0.41 ms** |
+| Pipeline latency (parse + categorize + fingerprint) | median **0.06 ms**, P95 **0.39 ms** |
 | Offline fallback (AI server unreachable) | clean deterministic baseline |
 
 The 12 false negatives are reported, not hidden: 10 Python `ExceptionGroup`

@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-15 01:17:16 UTC",
-  "git_commit": "8547ed91b24abe8a08eabff6f82564f9e3832a5d",
+  "started_utc": "2026-12-15 01:21:20 UTC",
+  "git_commit": "4983198bb8a340a3dc9964812b9a0c4c04a11ba6",
   "environment": {
     "python": "3.14.4",
     "node": "v26.13.0",
@@ -342,10 +342,10 @@
       "count": 186,
       "min": 0.02,
       "median": 0.06,
-      "p95": 0.41,
-      "p99": 0.74,
-      "mean": 0.13,
-      "max": 3.96
+      "p95": 0.39,
+      "p99": 0.94,
+      "mean": 0.14,
+      "max": 3.93
     }
   },
   "splits": {
@@ -643,9 +643,9 @@
         "min": 0.02,
         "median": 0.07,
         "p95": 0.33,
-        "p99": 0.64,
-        "mean": 0.1,
-        "max": 0.74
+        "p99": 0.7,
+        "mean": 0.11,
+        "max": 0.94
       }
     },
     "holdout": {
@@ -731,10 +731,10 @@
         "count": 35,
         "min": 0.02,
         "median": 0.04,
-        "p95": 0.54,
-        "p99": 3.96,
-        "mean": 0.23,
-        "max": 3.96
+        "p95": 0.79,
+        "p99": 3.93,
+        "mean": 0.24,
+        "max": 3.93
       }
     }
   },
@@ -875,8 +875,8 @@
     "endpoint_tried": "http://127.0.0.1:9/v1",
     "source": "baseline",
     "fell_back_cleanly": true,
-    "in_process_latency_ms": 17.9,
-    "wall_time_ms": 167.4
+    "in_process_latency_ms": 17.8,
+    "wall_time_ms": 162.7
   },
   "results": [
     {
@@ -926,7 +926,7 @@
         "top_file": "zero_division.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.19
+        "latency_ms": 0.21
       },
       "checks": [
         {
@@ -1014,7 +1014,7 @@
         "top_file": "name_error.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.09
+        "latency_ms": 0.1
       },
       "checks": [
         {
@@ -1195,7 +1195,7 @@
         "top_file": "value_error_int.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.08
+        "latency_ms": 0.12
       },
       "checks": [
         {
@@ -1285,7 +1285,7 @@
         "top_file": "index_error.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.08
+        "latency_ms": 0.11
       },
       "checks": [
         {
@@ -1374,7 +1374,7 @@
         "top_file": "key_error.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.09
+        "latency_ms": 0.08
       },
       "checks": [
         {
@@ -1463,7 +1463,7 @@
         "top_file": "attribute_error.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.09
+        "latency_ms": 0.11
       },
       "checks": [
         {
@@ -1553,7 +1553,7 @@
         "top_file": "file_not_found.py",
         "top_line": 5,
         "detected": true,
-        "latency_ms": 0.09
+        "latency_ms": 0.25
       },
       "checks": [
         {
@@ -1636,7 +1636,7 @@
         "top_file": "module_not_found.py",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.07
+        "latency_ms": 0.09
       },
       "checks": [
         {
@@ -1913,7 +1913,7 @@
         "top_file": "assertion_error.py",
         "top_line": 6,
         "detected": true,
-        "latency_ms": 0.11
+        "latency_ms": 0.09
       },
       "checks": [
         {
@@ -2001,7 +2001,7 @@
         "top_file": "zero_division.py",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.1
+        "latency_ms": 0.08
       },
       "checks": [
         {
@@ -2380,7 +2380,7 @@
         "top_file": "type_error_null.js",
         "top_line": 2,
         "detected": true,
-        "latency_ms": 0.17
+        "latency_ms": 0.21
       },
       "checks": [
         {
@@ -2817,7 +2817,7 @@
         "top_file": "range_error.js",
         "top_line": 2,
         "detected": true,
-        "latency_ms": 0.15
+        "latency_ms": 0.2
       },
       "checks": [
         {
@@ -2963,7 +2963,7 @@
         "top_file": "app.js",
         "top_line": 2,
         "detected": true,
-        "latency_ms": 0.15
+        "latency_ms": 0.16
       },
       "checks": [
         {
@@ -3109,7 +3109,7 @@
         "top_file": "app.js",
         "top_line": 2,
         "detected": true,
-        "latency_ms": 0.21
+        "latency_ms": 0.15
       },
       "checks": [
         {
@@ -3195,7 +3195,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.43
+        "latency_ms": 0.39
       },
       "checks": [
         {
@@ -3381,7 +3381,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.15
+        "latency_ms": 0.16
       },
       "checks": [
         {
@@ -3567,7 +3567,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.12
+        "latency_ms": 0.11
       },
       "checks": [
         {
@@ -3643,7 +3643,7 @@
         "top_file": "file.js",
         "top_line": 47,
         "detected": true,
-        "latency_ms": 0.06
+        "latency_ms": 0.05
       },
       "checks": [
         {
@@ -4074,7 +4074,7 @@
         "top_file": "<anonymous>",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.41
+        "latency_ms": 0.42
       },
       "checks": [
         {
@@ -4920,7 +4920,7 @@
         "top_file": "file.js",
         "top_line": 48,
         "detected": false,
-        "latency_ms": 0.13
+        "latency_ms": 0.12
       },
       "checks": [
         {
@@ -5189,7 +5189,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.08
+        "latency_ms": 0.14
       },
       "checks": [
         {
@@ -5265,7 +5265,7 @@
         "top_file": "file.js",
         "top_line": 48,
         "detected": true,
-        "latency_ms": 0.05
+        "latency_ms": 0.06
       },
       "checks": [
         {
@@ -5371,7 +5371,7 @@
         "top_file": "file.js",
         "top_line": 47,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.05
       },
       "checks": [
         {
@@ -5491,7 +5491,7 @@
         "top_file": "code",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.25
+        "latency_ms": 0.34
       },
       "checks": [
         {
@@ -5632,7 +5632,7 @@
         "top_file": "index.js",
         "top_line": 2,
         "detected": true,
-        "latency_ms": 0.54
+        "latency_ms": 0.79
       },
       "checks": [
         {
@@ -5731,7 +5731,7 @@
         "top_file": "asyncnode.js",
         "top_line": 11,
         "detected": true,
-        "latency_ms": 0.16
+        "latency_ms": 0.24
       },
       "checks": [
         {
@@ -5879,7 +5879,7 @@
         "top_file": "index.js",
         "top_line": 161,
         "detected": true,
-        "latency_ms": 0.64
+        "latency_ms": 0.94
       },
       "checks": [
         {
@@ -6027,7 +6027,7 @@
         "top_file": "index.js",
         "top_line": 161,
         "detected": true,
-        "latency_ms": 0.74
+        "latency_ms": 0.87
       },
       "checks": [
         {
@@ -6133,7 +6133,7 @@
         "top_file": "file.js",
         "top_line": 41,
         "detected": true,
-        "latency_ms": 0.3
+        "latency_ms": 0.31
       },
       "checks": [
         {
@@ -6232,7 +6232,7 @@
         "top_file": "<anonymous>",
         "top_line": 8,
         "detected": true,
-        "latency_ms": 0.11
+        "latency_ms": 0.13
       },
       "checks": [
         {
@@ -6352,7 +6352,7 @@
         "top_file": "test.jsx?",
         "top_line": 295,
         "detected": true,
-        "latency_ms": 0.06
+        "latency_ms": 0.07
       },
       "checks": [
         {
@@ -6458,7 +6458,7 @@
         "top_file": "file.js",
         "top_line": 703,
         "detected": false,
-        "latency_ms": 0.17
+        "latency_ms": 0.2
       },
       "checks": [
         {
@@ -6534,7 +6534,7 @@
         "top_file": "bundle.js",
         "top_line": 5529,
         "detected": false,
-        "latency_ms": 0.2
+        "latency_ms": 0.22
       },
       "checks": [
         {
@@ -6610,7 +6610,7 @@
         "top_file": "code",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.04
       },
       "checks": [
         {
@@ -6737,7 +6737,7 @@
         "top_file": "abfc40e9-4742-44ed-9dcd-af8f99a29379",
         "top_line": 31,
         "detected": true,
-        "latency_ms": 0.57
+        "latency_ms": 0.61
       },
       "checks": [
         {
@@ -6940,7 +6940,7 @@
         "top_file": "GpsMonitorScene.js",
         "top_line": 78,
         "detected": true,
-        "latency_ms": 1.35
+        "latency_ms": 1.44
       },
       "checks": [
         {
@@ -7032,7 +7032,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.11
+        "latency_ms": 0.13
       },
       "checks": [
         {
@@ -7240,7 +7240,7 @@
         "top_file": "s@33.js",
         "top_line": 1,
         "detected": false,
-        "latency_ms": 0.22
+        "latency_ms": 0.24
       },
       "checks": [
         {
@@ -7302,7 +7302,7 @@
         "top_file": "test_traceback.py",
         "top_line": 3111,
         "detected": true,
-        "latency_ms": 0.1
+        "latency_ms": 0.11
       },
       "checks": [
         {
@@ -8065,7 +8065,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.11
+        "latency_ms": 0.09
       },
       "checks": [
         {
@@ -8644,7 +8644,7 @@
         "top_file": "test_traceback.py",
         "top_line": 2362,
         "detected": true,
-        "latency_ms": 0.02
+        "latency_ms": 0.03
       },
       "checks": [
         {
@@ -9132,7 +9132,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.02
       },
       "checks": [
         {
@@ -9641,7 +9641,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.02
       },
       "checks": [
         {
@@ -12252,7 +12252,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.03
       },
       "checks": [
         {
@@ -12351,7 +12351,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.02
       },
       "checks": [
         {
@@ -12959,7 +12959,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.02
       },
       "checks": [
         {
@@ -13058,7 +13058,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.02
       },
       "checks": [
         {
@@ -13256,7 +13256,7 @@
         "top_file": "test_traceback.py",
         "top_line": 654,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.06
       },
       "checks": [
         {
@@ -13383,7 +13383,7 @@
         "top_file": "test_traceback.py",
         "top_line": 3259,
         "detected": true,
-        "latency_ms": 0.49
+        "latency_ms": 0.48
       },
       "checks": [
         {
@@ -13708,7 +13708,7 @@
         "top_file": "test_traceback.py",
         "top_line": 3923,
         "detected": true,
-        "latency_ms": 0.26
+        "latency_ms": 0.25
       },
       "checks": [
         {
@@ -20765,7 +20765,7 @@
         "top_file": "test_traceback.py",
         "top_line": 3672,
         "detected": true,
-        "latency_ms": 3.96
+        "latency_ms": 3.93
       },
       "checks": [
         {
@@ -20857,7 +20857,7 @@
         "top_file": "test_traceback.py",
         "top_line": 3897,
         "detected": true,
-        "latency_ms": 0.02
+        "latency_ms": 0.03
       },
       "checks": [
         {
@@ -20949,7 +20949,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.09
+        "latency_ms": 0.1
       },
       "checks": [
         {
@@ -21029,7 +21029,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.13
+        "latency_ms": 0.12
       },
       "checks": [
         {
@@ -21165,7 +21165,7 @@
         "top_file": "test_traceback.py",
         "top_line": 2115,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.06
       },
       "checks": [
         {
@@ -22423,7 +22423,7 @@
         "top_file": "default.py",
         "top_line": 101,
         "detected": true,
-        "latency_ms": 0.71
+        "latency_ms": 0.7
       },
       "checks": [
         {
@@ -22515,7 +22515,7 @@
         "top_file": "note.py",
         "top_line": 3,
         "detected": true,
-        "latency_ms": 0.02
+        "latency_ms": 0.03
       },
       "checks": [
         {
@@ -23405,7 +23405,7 @@
         "top_file": "throw_in_setTimeout.js",
         "top_line": 3,
         "detected": true,
-        "latency_ms": 0.04
+        "latency_ms": 0.05
       },
       "checks": [
         {
@@ -23504,7 +23504,7 @@
         "top_file": "type_in_promise.js",
         "top_line": 4,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.04
       },
       "checks": [
         {
@@ -23596,7 +23596,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.07
+        "latency_ms": 0.08
       },
       "checks": [
         {
@@ -23818,7 +23818,7 @@
         "top_file": "unicode_decode.py",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.2
+        "latency_ms": 0.21
       },
       "checks": [
         {
@@ -23932,7 +23932,7 @@
         "top_file": "report.py",
         "top_line": 40,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.04
       },
       "checks": [
         {
@@ -24132,7 +24132,7 @@
         "top_file": "api.py",
         "top_line": 18,
         "detected": false,
-        "latency_ms": 0.06
+        "latency_ms": 0.07
       },
       "checks": [
         {
@@ -24456,7 +24456,7 @@
         "top_file": "loader.py",
         "top_line": 7,
         "detected": true,
-        "latency_ms": 0.14
+        "latency_ms": 0.16
       },
       "checks": [
         {
@@ -24543,7 +24543,7 @@
         "top_file": "\u0444\u0430\u0439\u043b.py",
         "top_line": 3,
         "detected": true,
-        "latency_ms": 0.03
+        "latency_ms": 0.04
       },
       "checks": [
         {
@@ -24811,7 +24811,7 @@
         "top_file": "frame_1.py",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.07
+        "latency_ms": 0.08
       },
       "checks": [
         {
@@ -25283,7 +25283,7 @@
         "top_file": null,
         "top_line": null,
         "detected": false,
-        "latency_ms": 0.09
+        "latency_ms": 0.1
       },
       "checks": [
         {
@@ -26006,7 +26006,7 @@
         "top_file": "main.py",
         "top_line": 1,
         "detected": true,
-        "latency_ms": 0.02
+        "latency_ms": 0.03
       },
       "checks": [
         {
