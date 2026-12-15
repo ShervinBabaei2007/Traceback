@@ -316,7 +316,7 @@ mode, 0.2 temperature, 1600 max tokens.
 | Cases with grounding-proxy flags | 2 (narrative file references only) |
 | Automated pass (all proxies) | **38/40** |
 | Live latency (one request per case) | median **15.80 s**, P95 **20.81 s**, P99 **21.18 s** (min 12.81 s, max 21.18 s) |
-| Offline fallback (dead endpoint) | clean `source=baseline` with summary + fix, 17.3 ms in-process |
+| Offline fallback (dead endpoint) | clean `source=baseline` with summary + fix, 17.7 ms in-process |
 
 Model-based rubric (same model as generator; **not human review**): 39/40
 reviewed, 1 judge parse failure after one retry. Mean correctness **4.49**,

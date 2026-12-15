@@ -306,7 +306,7 @@ Node v26.13.0, Linux x86_64.
 - Latency median **15.80 s**, P95 **20.81 s**, P99 **21.18 s** (min 12.81 s,
   max 21.18 s), one request per case.
 - Offline fallback: dead endpoint returned `source=baseline` with summary and
-  fix advice, 17.3 ms in-process.
+  fix advice, 17.7 ms in-process.
 - Model-based rubric: 39/40 reviewed (1 judge parse failure after retry);
   means correctness 4.49, relevance 4.97, education 4.28, hallucination risk
   1.69; one case at risk 4.
