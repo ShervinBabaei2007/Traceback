@@ -35,7 +35,15 @@ framed as six questions — *What happened? Where? Why? How do I fix it? What
 concept should I learn? How do I prevent it?* — with a beginner-friendly mode
 by default. The app also ships a glossary (24 terms), category lessons, and
 8 practice errors with progressive hints, so a first-year student can practice
-debugging before touching real code.
+debugging before touching real code. v1.2.0 added an optional **guided mode** (off by default)
+that turns an analysis into hints and questions while always allowing the user to skip straight to the solution.
+
+**Community-driven in v1.2.0:** after the public release, a product designer
+on Reddit asked how the product stops people from skipping explanations, and
+another commenter asked for more than 21 benchmark cases plus raw CSV data.
+Those two pieces of feedback became GitHub issues #1 and #2 and drove this
+release: an optional guided mode that never blocks the answer, and a 186-case
+benchmark suite with per-case CSV output.
 
 **Intended impact (stated as intent, not outcome):** help beginner CS students
 build a mental model of stack traces instead of memorizing fixes, and give
@@ -149,10 +157,10 @@ published on the VS Code Marketplace as **Traceback Debugger**
 
 | Layer | Tooling | Count |
 | --- | --- | --- |
-| Backend (pipeline, API, AI validation, injection, offline) | pytest + real tiny HTTP servers | 58 |
-| Frontend (components, pages, demo) | vitest + React Testing Library + jsdom | 35 |
-| Extension (pure modules + vscode-stubbed modules) | node:test | 39 |
-| Pipeline quality | benchmark suite, 21 real broken programs | 21 fixtures |
+| Backend (pipeline, API, AI validation, injection, offline, benchmark contract) | pytest + real tiny HTTP servers | 72 |
+| Frontend (components, pages, demo, guided flow) | vitest + React Testing Library + jsdom | 49 |
+| Extension (pure modules + vscode-stubbed modules) | node:test | 55 |
+| Pipeline quality | benchmark suite: 21 executable programs + 165 committed logs | 186 fixtures |
 
 CI (GitHub Actions) runs all three suites plus ruff lint, frontend
 typechecks, production builds (app + demo), and VSIX packaging. AI-server
@@ -162,23 +170,32 @@ exercised end-to-end.
 
 ## 9. Actual benchmark results
 
-From the committed report (`benchmarks/results/benchmarks-20261213-192010.*`),
-run on the development machine (Python 3.14.4, Node v26.13.0, Linux x86_64)
-against live PolyStrata + `qwen4-35b-a3b-ud-q4_k_xl`:
+From the committed v1.2.0 report
+(`benchmarks/results/benchmarks-20261215-011716.*`), run on the development
+machine (Python 3.14.4, Node v26.13.0, Linux x86_64), deterministic phases
+only (live AI was deliberately not run and no live-AI numbers are claimed):
 
-- **Parsing: 21/21** fixtures (language, exception type, frames, top file).
-- **Categorization: 21/21.**
-- **Duplicates: 2/2** declared groups fully detected, **0** cross-group
-  fingerprint collisions.
-- **Pipeline latency:** median **0.2 ms** (parse + categorize + fingerprint).
-- **Live AI:** **18/21** responses relevant; the other 3 hit the 60-second
-  timeout and fell back to the deterministic baseline — reported as-is, not
-  hidden. AI median latency ≈ 28.9 s on this host.
+- **Dataset:** 186 cases — 21 original executable programs, 74 CPython
+  traceback tests, 45 MIT-licensed browser/Node captures, 20 reproduced
+  scenarios, 26 synthetic edge cases.
+- **Detection:** **174/186** (0 false positives, 12 false negatives).
+- **Parsing (exception type): 135/137.**
+- **Categorization: 131/134.**
+- **Top-frame file: 135/145; language: 142/153.**
+- **Duplicates:** 6/6 declared groups fully detected; **4** cross-group
+  fingerprint collisions reported as known limitations.
+- **Unsupported formats:** 33/33 rejected gracefully (no invented errors).
+- **Pipeline latency:** median **0.06 ms**, P95 **0.41 ms**, P99 **0.74 ms**
+  (parse + categorize + fingerprint).
+- **Holdout:** 35 frozen cases, detection 35/35, overall pass 34/35.
 - **Offline:** clean baseline fallback when the server is unreachable
-  (31 ms, no error surfaced to the user).
+  (17.9 ms in-process, no error surfaced to the user).
 
-Tracebacks are captured by *executing* the broken fixtures — no hand-written
-logs. Results are machine-specific snapshots; the README says so.
+The 12 false negatives are disclosed: 10 Python `ExceptionGroup` captures,
+1 Node `uncaughtException` ENOENT capture, and 1 intentionally truncated log.
+The four collisions come from CPython pairs that differ only in chain
+structure or caret position. Results are machine-specific snapshots; the
+README says so.
 
 ## 10. Design decisions and trade-offs
 
@@ -234,13 +251,14 @@ output is a labeled hypothesis, never trusted truth.
    leaves the machine.
 2. Designed a SHA-256 fingerprinting pipeline that groups duplicate errors
    across machines with zero false merges in testing, validated by a
-   reproducible benchmark suite of 21 deliberately broken programs
-   (21/21 parsing, 21/21 categorization, median 0.2 ms) and backed by 132
-   automated tests across backend, frontend, and extension with CI.
+   reproducible 186-case benchmark suite (174/186 detection, 135/137
+   exception parsing, 131/134 categorization, median 0.06 ms) and backed by
+   176 automated tests across backend, frontend, and extension with CI.
 3. Integrated a local OpenAI-compatible inference server with Pydantic schema
    validation, async job processing, and a deterministic fallback: malformed
    model output or a dead server degrades to a labeled baseline analysis
-   instead of failing (live benchmark: 18/21 AI explanations relevant).
+   instead of failing; live-AI relevance is reported separately and was not
+   re-measured in v1.2.0.
 
 ## LinkedIn launch post
 
@@ -259,9 +277,9 @@ output is a labeled hypothesis, never trusted truth.
 > 🎓 Six-question educational analyses with a beginner mode, a 24-term
 > glossary, and 8 practice errors with progressive hints
 > 🧩 An official VS Code extension with Problems-panel integration
-> 🧪 132 automated tests + a benchmark suite that runs 21 deliberately broken
-> programs and measures real accuracy (21/21 parsing & categorization on the
-> dev machine)
+> 🧪 176 automated tests + a 186-case benchmark suite with committed CSV,
+> JSON, and Markdown results (174/186 detection, 135/137 parsing,
+> 131/134 categorization on the dev machine)
 > 🌐 A backend-free public demo build you can run locally
 >
 > Built with an AI coding assistant under human direction — and held to the
@@ -310,8 +328,8 @@ in the Problems panel, and jump safely to the failing line."
 
 **1:15–1:30 — Close**
 *(Screen: repo page, benchmark table from the README.)*
-VO: "Traceback is open source, tested with 132 automated tests and a
-benchmark suite that runs 21 real broken programs. The repo is in the
+VO: "Traceback is open source, tested with 176 automated tests and a
+186-case benchmark suite with raw CSV results. The repo is in the
 description — feedback welcome."
 
 *(Total ≈ 85 seconds at a normal speaking pace.)*

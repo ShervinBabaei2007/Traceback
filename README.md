@@ -130,24 +130,33 @@ See the [extension README](extension/README.md) for the full command list.
 ## Verified benchmark results
 
 Traceback ships a reproducible benchmark suite ([`benchmarks/`](benchmarks/))
-that runs 21 deliberately broken Python and JavaScript programs, captures
-their **real** tracebacks, and measures the production pipeline against a
-declared manifest. Latest verified run on the development machine
-(Python 3.14, Node 26, Linux x86_64 — deterministic phases):
+with **186 cases**: the original 21 executable Python/JS programs plus 165
+logs adapted from CPython's traceback tests, two MIT-licensed stack-parser
+suites, reproduced scenarios, and synthetic edge cases. Each case's
+expectations are declared independently of the parser, and every result is
+written as CSV, JSON, and Markdown. Latest verified deterministic run on the
+development machine (Python 3.14, Node 26, Linux x86_64):
 
 | Metric | Result |
 | --- | --- |
-| Parsing (language + exception + frames) | **21/21** |
-| Categorization | **21/21** |
-| Duplicate groups fully detected | **2/2** (zero cross-group collisions) |
-| Pipeline latency (parse + categorize + fingerprint) | median **0.2 ms** |
+| Error detection | **174/186** (0 false positives, 12 false negatives) |
+| Parsing (exception type) | **135/137** |
+| Categorization | **131/134** |
+| Duplicate groups fully detected | **6/6** |
+| Cross-group fingerprint collisions | **4** (documented CPython collisions) |
+| Unsupported legacy formats | 33/33 rejected gracefully |
+| Pipeline latency (parse + categorize + fingerprint) | median **0.06 ms**, P95 **0.41 ms** |
 | Offline fallback (AI server unreachable) | clean deterministic baseline |
 
-Live AI accuracy is measured separately with `--ai` against a running
-inference server; reports record the model and endpoint, and skipped phases
-are labeled honestly — numbers are never copied between machines or
-fabricated. Full methodology and per-run reports:
-[benchmarks/README.md](benchmarks/README.md) and `benchmarks/results/`.
+The 12 false negatives are reported, not hidden: 10 Python `ExceptionGroup`
+captures (a real format Traceback does not parse yet), 1 Node `uncaughtException`
+ENOENT capture, and 1 intentionally truncated log. The four collisions come
+from traceback pairs that differ only in chain structure or caret position,
+which the fingerprint intentionally ignores. Live AI accuracy is measured
+separately with `--ai`; the committed v1.2.0 run did not run that phase and
+claims no live-AI numbers. Full methodology, per-case CSV, and failure
+analysis: [benchmarks/README.md](benchmarks/README.md) and
+`benchmarks/results/`.
 
 ## Architecture
 

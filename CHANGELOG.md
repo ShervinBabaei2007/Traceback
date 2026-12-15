@@ -5,6 +5,53 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — guided learning + expanded reproducible benchmarks
+
+### Added
+
+- **Optional guided learning mode** across the web app, public demo, and
+  VS Code extension. A "Guide me" toggle breaks the analysis into hints and
+  questions, with a "Show solution" action that is never blocked. Off by
+  default.
+- **Learning progress events**: outcomes and hint reveals are recorded through
+  a small allowlisted backend endpoint, with failures ignored so progress
+  tracking never interrupts analysis.
+- **165 new benchmark fixtures** alongside the preserved 21 executable cases,
+  for 186 total: 45 MIT-licensed browser/Node captures, 74 CPython traceback
+  cases, 20 reproduced scenarios, and 26 synthetic edge cases. Sources,
+  commits, licenses, and per-case attribution are recorded in the manifest.
+- **Reproducible benchmark outputs**: every run now writes a per-case CSV in
+  addition to JSON and Markdown, and reports actual fingerprints for duplicate
+  analysis.
+- **Dev/holdout split** (151/35, deterministic) so benchmark results include
+  an untuned holdout measurement.
+
+### Changed
+
+- Benchmark reports now separate detection, parsing, categorization, frame
+  extraction, duplicate recall, cross-group collisions, unsupported-format
+  handling, latency, and offline behavior instead of a single pass number.
+- Backend, frontend, and extension versions bumped to `1.2.0`.
+
+### Fixed
+
+- Frame-file basenames in benchmark reports now handle Windows-style paths on
+  any host OS.
+- JavaScript stack parsing recognizes bare `Error` / `Exception` header lines.
+
+### Known limitations
+
+- Python `ExceptionGroup` traces are not parsed yet (10 honest false
+  negatives in the committed run).
+- Node `uncaughtException` ENOENT logs are not parsed (1 false negative).
+- Four CPython traceback pairs collide by fingerprint because chain structure
+  and caret position are not fingerprint inputs. They are reported as
+  cross-group collisions rather than declared duplicates.
+- 27 legacy browser stack formats are declared unsupported and handled as
+  graceful misses.
+- Live AI accuracy was not re-measured in this release; no live-AI numbers are
+  claimed.
+
 ## [1.1.3] — demo video refresh
 
 ### Changed

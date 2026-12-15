@@ -58,8 +58,10 @@ ZeroDivisionError against a local backend.*
 - **Safe file navigation** — stack frames are resolved against your workspace
   folders with strict containment checks (`..` escapes, control characters,
   and absolute paths outside the workspace are refused).
-- **Progressive hints** — hints are revealed one at a time so you can think
-  before seeing the answer.
+- **Optional guided mode** — a "Guide me" toggle turns the analysis into
+  progressive hints and questions (off by default). Hints are revealed one at
+  a time, and "Show solution" is always available, so guided learning never
+  blocks the answer.
 - **Connection indicators** — status bar item plus backend/AI badges in the
   sidebar; onboarding card with setup steps when the backend is offline.
 - **Beginner / advanced modes** — plain language for first-year students, or

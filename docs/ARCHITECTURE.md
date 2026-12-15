@@ -57,7 +57,7 @@ flowchart TD
         ext["src/<br/>sidebar, commands, diagnostics, webview"]
     end
     subgraph benchmarks/
-        fixtures["fixtures/<br/>21 deliberately broken programs"]
+        fixtures["fixtures/<br/>21 programs + 165 logs"]
         runner["run_benchmarks.py"]
     end
 
@@ -202,15 +202,16 @@ offline fallback in a subprocess (it cannot re-point a live process's config).
 | Backend (pipeline, API, AI validation, injection, offline) | pytest + real tiny HTTP servers | 58 |
 | Frontend (components, pages, demo) | vitest + Testing Library + jsdom | 35 |
 | Extension (pure modules + vscode-stubbed modules) | node:test with a `vscode` stub | 39 |
-| Pipeline quality | `benchmarks/run_benchmarks.py` (real broken programs) | 21 fixtures |
+| Pipeline quality | `benchmarks/run_benchmarks.py` (executable + committed logs) | 186 fixtures |
 | CI | GitHub Actions: ruff+pytest, tsc+vitest+builds, vsce package | 3 jobs |
 
-The benchmark suite deserves emphasis: it does **not** use hand-written log
-samples. It executes deliberately broken Python/JS programs, captures their
-real tracebacks from stderr, and measures the production pipeline against a
-manifest. AI accuracy is only measured against a live server and reported
-honestly (skipped, never fabricated, when none is running). See
-[benchmarks/README.md](../benchmarks/README.md).
+The benchmark suite deserves emphasis: the original 21 cases execute
+deliberately broken Python/JS programs and capture real tracebacks from
+stderr; the v1.2.0 cases are committed logs with recorded upstream sources,
+commits, licenses, and expectations declared independently of the parser.
+Both are measured against the same manifest. AI accuracy is only measured
+against a live server and reported honestly (skipped, never fabricated, when
+none is running). See [benchmarks/README.md](../benchmarks/README.md).
 
 ## 10. Known architectural trade-offs
 
