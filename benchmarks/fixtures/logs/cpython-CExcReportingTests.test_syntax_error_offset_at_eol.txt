@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+    exception_or_callable()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2469, in e
+    exec("x = 5 | 4 |")
+    ~~~~^^^^^^^^^^^^^^^
+  File "<string>", line 1
+    x = 5 | 4 |
+               ^
+SyntaxError: invalid syntax

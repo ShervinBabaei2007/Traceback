@@ -1,0 +1,3 @@
+http://path/to/file.js:47:22
+foo@http://path/to/file.js:52:15
+bar@http://path/to/file.js:108:23

@@ -1,0 +1,5 @@
+PHP Fatal error:  Uncaught TypeError: Argument 1 passed to load() must be of the type string, integer given in /app/src/load.php:12
+Stack trace:
+#0 /app/src/load.php(12): load(42)
+#1 {main}
+  thrown in /app/src/load.php on line 12

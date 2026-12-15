@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/app/scenarios/chained_during.py", line 3, in <module>
+    int("abc")
+    ~~~^^^^^^^
+ValueError: invalid literal for int() with base 10: 'abc'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/app/scenarios/chained_during.py", line 5, in <module>
+    raise RuntimeError("cleanup failed")
+RuntimeError: cleanup failed

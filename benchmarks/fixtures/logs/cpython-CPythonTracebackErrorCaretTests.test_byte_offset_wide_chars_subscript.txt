@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1595, in f
+    return my_dct["✨🚛✨"]["说明"]["🐍"]["说明"]["🐍🐍"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: '🐍'

@@ -1,0 +1,10 @@
+/app/scenarios/throw_in_setTimeout.js:3
+  throw new RangeError("out of range in timer");
+  ^
+
+RangeError: out of range in timer
+    at Timeout._onTimeout (/app/scenarios/throw_in_setTimeout.js:3:9)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v26.13.0

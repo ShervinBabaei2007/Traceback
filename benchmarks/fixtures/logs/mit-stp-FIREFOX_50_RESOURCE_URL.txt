@@ -1,0 +1,3 @@
+render@resource://path/data/content/bundle.js:5529:16
+dispatchEvent@resource://path/data/content/vendor.bundle.js:18:23028
+wrapped@resource://path/data/content/bundle.js:7270:25

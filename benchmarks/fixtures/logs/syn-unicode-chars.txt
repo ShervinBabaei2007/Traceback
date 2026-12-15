@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/app/файл.py", line 3, in <module>
+    load("日本語")
+ValueError: invalid literal: 日本語

@@ -1,0 +1,9 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 4145, in test_dont_swallow_subexceptions_of_falsey_exceptiongroup
+  |     raise FalseyExceptionGroup("Gah", (KeyError(), FalseyException(msg)))
+  | test_traceback_probe.FalseyExceptionGroup: Gah (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | KeyError
+    +---------------- 2 ----------------
+    | test_traceback_probe.FalseyException: bool
+    +------------------------------------

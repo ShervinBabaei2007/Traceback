@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 2424, in inner_raise
+    self.zero_div()
+    ~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2348, in zero_div
+    1/0 # In zero_div
+    ~^~
+ZeroDivisionError: division by zero
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+    exception_or_callable()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2432, in outer_raise
+    inner_raise() # Marker
+    ~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2430, in inner_raise
+    raise KeyError from e
+KeyError

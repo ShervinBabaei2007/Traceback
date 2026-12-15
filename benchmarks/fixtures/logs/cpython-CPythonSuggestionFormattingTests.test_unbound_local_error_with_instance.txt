@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 5067, in foo
+    x = blech
+        ^^^^^
+UnboundLocalError: cannot access local variable 'blech' where it is not associated with a value

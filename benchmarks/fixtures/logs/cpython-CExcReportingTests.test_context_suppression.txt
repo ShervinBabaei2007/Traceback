@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 2409, in test_context_suppression
+    raise ZeroDivisionError from None
+ZeroDivisionError

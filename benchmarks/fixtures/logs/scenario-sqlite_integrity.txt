@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/app/scenarios/sqlite_integrity.py", line 6, in <module>
+    con.execute("INSERT INTO u (name) VALUES ('a')")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: UNIQUE constraint failed: u.name

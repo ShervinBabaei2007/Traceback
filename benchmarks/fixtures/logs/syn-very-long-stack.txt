@@ -1,0 +1,54 @@
+Traceback (most recent call last):
+  File "/app/deep/frame_1.py", line 1, in step_1
+    step_1()
+  File "/app/deep/frame_2.py", line 2, in step_2
+    step_2()
+  File "/app/deep/frame_3.py", line 3, in step_3
+    step_3()
+  File "/app/deep/frame_4.py", line 4, in step_4
+    step_4()
+  File "/app/deep/frame_5.py", line 5, in step_5
+    step_5()
+  File "/app/deep/frame_6.py", line 6, in step_6
+    step_6()
+  File "/app/deep/frame_7.py", line 7, in step_7
+    step_7()
+  File "/app/deep/frame_8.py", line 8, in step_8
+    step_8()
+  File "/app/deep/frame_9.py", line 9, in step_9
+    step_9()
+  File "/app/deep/frame_10.py", line 10, in step_10
+    step_10()
+  File "/app/deep/frame_11.py", line 11, in step_11
+    step_11()
+  File "/app/deep/frame_12.py", line 12, in step_12
+    step_12()
+  File "/app/deep/frame_13.py", line 13, in step_13
+    step_13()
+  File "/app/deep/frame_14.py", line 14, in step_14
+    step_14()
+  File "/app/deep/frame_15.py", line 15, in step_15
+    step_15()
+  File "/app/deep/frame_16.py", line 16, in step_16
+    step_16()
+  File "/app/deep/frame_17.py", line 17, in step_17
+    step_17()
+  File "/app/deep/frame_18.py", line 18, in step_18
+    step_18()
+  File "/app/deep/frame_19.py", line 19, in step_19
+    step_19()
+  File "/app/deep/frame_20.py", line 20, in step_20
+    step_20()
+  File "/app/deep/frame_21.py", line 21, in step_21
+    step_21()
+  File "/app/deep/frame_22.py", line 22, in step_22
+    step_22()
+  File "/app/deep/frame_23.py", line 23, in step_23
+    step_23()
+  File "/app/deep/frame_24.py", line 24, in step_24
+    step_24()
+  File "/app/deep/frame_25.py", line 25, in step_25
+    step_25()
+  File "/app/deep/frame_26.py", line 26, in step_26
+    raise RuntimeError('deep failure')
+RuntimeError: deep failure

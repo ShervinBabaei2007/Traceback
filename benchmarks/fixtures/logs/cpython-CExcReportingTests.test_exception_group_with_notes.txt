@@ -1,0 +1,26 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+  |     exception_or_callable()
+  |     ~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/cpython/Lib/test/test_traceback.py", line 2987, in exc
+  |     raise ExceptionGroup("nested", excs)
+  | ExceptionGroup: nested (2 sub-exceptions)
+  | >> Multi line note
+  | >> Because I am such
+  | >> an important exception.
+  | >> empty lines work too
+  | 
+  | (that was an empty line)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 2983, in exc
+    |     raise ValueError(msg)
+    | ValueError: bad value
+    | the bad value
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 2983, in exc
+    |     raise ValueError(msg)
+    | ValueError: terrible value
+    | the terrible value
+    +------------------------------------

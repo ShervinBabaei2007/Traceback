@@ -1,0 +1,32 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2811, in exc
+  |     raise EG("eg", [VE(1), exc, VE(4)])
+  | ExceptionGroup: eg (3 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | ValueError: 1
+    +---------------- 2 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 2808, in exc
+    |     raise EG("nested", [TE(2), TE(3)])
+    | ExceptionGroup: nested (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | TypeError: 2
+      +---------------- 2 ----------------
+      | TypeError: 3
+      +------------------------------------
+    +---------------- 3 ----------------
+    | ValueError: 4
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+  |     exception_or_callable()
+  |     ~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/cpython/Lib/test/test_traceback.py", line 2813, in exc
+  |     raise EG("top", [VE(5)])
+  | ExceptionGroup: top (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | ValueError: 5
+    +------------------------------------

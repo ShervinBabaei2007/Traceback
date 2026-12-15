@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 4699, in callable
+    raise e from None
+  File "/cpython/Lib/test/test_traceback.py", line 4697, in callable
+    exec(f"from {modname} import {name}")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'py' from 'zzFdGEbpISUvvBMS' (/tmp/tmpyo2_31ik/zzFdGEbpISUvvBMS.py)

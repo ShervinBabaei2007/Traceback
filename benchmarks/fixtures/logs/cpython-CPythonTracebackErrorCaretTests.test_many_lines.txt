@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1195, in f
+    if True: x += (
+             ^^^^^^
+    ...<2 lines>...
+    )  # test
+    ^
+TypeError: unsupported operand type(s) for +=: 'int' and 'str'

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1571, in f
+    return "✨🐍" + func_说明说明("📗🚛",
+                    ^^^^^^^^^^^^^
+NameError: name 'func_说明说明' is not defined

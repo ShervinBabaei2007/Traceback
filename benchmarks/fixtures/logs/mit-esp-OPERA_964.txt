@@ -1,0 +1,16 @@
+Statement on line 42: Type mismatch (usually non-object value supplied where object required)
+Backtrace:
+  Line 42 of linked script http://path/to/file.js
+                this.undef();
+  Line 27 of linked script http://path/to/file.js
+            ex = ex || this.createException();
+  Line 18 of linked script http://path/to/file.js: In function printStackTrace
+        var p = new printStackTrace.implementation(), result = p.run(ex);
+  Line 4 of inline#1 script in http://path/to/file.js: In function bar
+             printTrace(printStackTrace());
+  Line 7 of inline#1 script in http://path/to/file.js: In function bar
+           bar(n - 1);
+  Line 11 of inline#1 script in http://path/to/file.js: In function foo
+           bar(2);
+  Line 15 of inline#1 script in http://path/to/file.js
+         foo();

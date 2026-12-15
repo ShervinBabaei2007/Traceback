@@ -1,0 +1,7 @@
+()@http://127.0.0.1:8000/js/stacktrace.js:44
+(null)@http://127.0.0.1:8000/js/stacktrace.js:31
+printStackTrace()@http://127.0.0.1:8000/js/stacktrace.js:18
+bar(1)@http://127.0.0.1:8000/js/file.js:13
+bar(2)@http://127.0.0.1:8000/js/file.js:16
+foo()@http://127.0.0.1:8000/js/file.js:20
+@http://127.0.0.1:8000/js/file.js:24

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/app/worker.py", line 12, in process
+    connect()
+ConnectionRefusedError: connection refused by peer
+Traceback (most recent call last):
+  File "/app/worker.py", line 20, in process
+    parse()
+  File "/app/worker.py", line 8, in parse
+    return data["missing"]
+KeyError: 'missing'

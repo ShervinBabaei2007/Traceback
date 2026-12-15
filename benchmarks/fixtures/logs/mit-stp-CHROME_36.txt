@@ -1,0 +1,4 @@
+Error: Default error
+    at dumpExceptionError (http://localhost:8080/file.js:41:27)
+    at HTMLButtonElement.onclick (http://localhost:8080/file.js:107:146)
+    at I.e.fn.(anonymous function) [as index] (http://localhost:8080/file.js:10:3651)

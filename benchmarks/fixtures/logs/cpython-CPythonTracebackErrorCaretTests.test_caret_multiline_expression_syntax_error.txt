@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 800, in f_with_multiline
+    return compile(code, "?", "exec")
+  File "?", line 3
+    "dummy value"
+    ^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?

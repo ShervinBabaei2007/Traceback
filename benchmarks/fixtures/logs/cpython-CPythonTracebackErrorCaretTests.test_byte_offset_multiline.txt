@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1534, in f
+    print(1, ｗｗｗ(
+             ~~~~~~^
+            ｔｈ))
+            ^^^^^
+TypeError: 'int' object is not callable

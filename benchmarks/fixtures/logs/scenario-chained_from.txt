@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/app/scenarios/chained_from.py", line 7, in outer
+    inner()
+    ~~~~~^^
+  File "/app/scenarios/chained_from.py", line 3, in inner
+    raise ValueError("first failure")
+ValueError: first failure
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/scenarios/chained_from.py", line 11, in <module>
+    outer()
+    ~~~~~^^
+  File "/app/scenarios/chained_from.py", line 9, in outer
+    raise TypeError("second failure") from exc
+TypeError: second failure

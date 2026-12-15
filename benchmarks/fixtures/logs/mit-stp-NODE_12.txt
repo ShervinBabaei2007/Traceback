@@ -1,0 +1,3 @@
+Error: Just an Exception
+    at promiseMe (/home/xyz/hack/asyncnode.js:11:9)
+    at async main (/home/xyz/hack/asyncnode.js:15:13)

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 846, in f_with_binary_operator
+    return 10 + divisor / 0 + 30
+                ~~~~~~~~^~~
+ZeroDivisionError: division by zero

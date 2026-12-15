@@ -1,0 +1,14 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+  |     exception_or_callable()
+  |     ~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/cpython/Lib/test/test_traceback.py", line 3088, in exc
+  |     except* Exception as e:
+  |         raise
+  | ExceptionGroup:  (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 3087, in exc
+    |     raise Exception(42)
+    | Exception: 42
+    +------------------------------------

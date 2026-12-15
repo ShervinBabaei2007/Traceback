@@ -1,0 +1,6 @@
+TypeError: Cannot read property 'error' of undefined
+   at TESTTESTTEST.eval(webpack:///./src/components/test/test.jsx?:295:108)
+   at TESTTESTTEST.render(webpack:///./src/components/test/test.jsx?:272:32)
+   at TESTTESTTEST.tryRender(webpack:///./~/react-transform-catch-errors/lib/index.js?:34:31)
+   at TESTTESTTEST.proxiedMethod(webpack:///./~/react-proxy/modules/createPrototypeProxy.js?:44:30)
+   at Module../pages/index.js (C:\root\server\development\pages\index.js:182:7)

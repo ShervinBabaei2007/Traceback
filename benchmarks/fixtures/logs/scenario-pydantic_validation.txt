@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/app/scenarios/pydantic_validation.py", line 7, in <module>
+    User(age="not-a-number")
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/pydantic/main.py", line 280, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for User
+age
+  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='not-a-number', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing

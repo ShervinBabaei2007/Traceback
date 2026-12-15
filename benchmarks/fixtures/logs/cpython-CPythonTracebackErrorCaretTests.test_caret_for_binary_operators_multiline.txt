@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 920, in f_with_binary_operator
+       a = b    \
+           ~~~~~~
+    +\
+    ^~
+          c  # test
+          ~
+TypeError: unsupported operand type(s) for +: 'int' and 'str'

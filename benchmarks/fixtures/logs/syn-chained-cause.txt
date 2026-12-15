@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/app/report.py", line 40, in <module>
+    generate_report()
+  File "/app/report.py", line 31, in generate_report
+    load_rows()
+ValueError: bad row 12
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/app/report.py", line 44, in <module>
+    main()
+  File "/app/report.py", line 35, in main
+    raise RuntimeError("report generation failed") from exc
+RuntimeError: report generation failed

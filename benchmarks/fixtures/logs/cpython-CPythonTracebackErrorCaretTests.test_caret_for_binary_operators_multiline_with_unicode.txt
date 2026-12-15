@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 982, in f_with_binary_operator
+    a = ("ááá" +
+        ~~~~~~~~
+        "áá") + b
+        ~~~~~~^~~
+TypeError: can only concatenate str (not "int") to str

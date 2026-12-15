@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/app/scenarios/socket_timeout.py", line 24, in <module>
+    c2.recv(10)  # raises TimeoutError unhandled
+    ~~~~~~~^^^^
+TimeoutError: timed out

@@ -1,0 +1,4 @@
+  File "?", line 1
+    f(x, y for y in range(30), z)
+         ^^^^^^^^^^^^^^^^^^^^
+SyntaxError: Generator expression must be parenthesized

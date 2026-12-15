@@ -53,7 +53,7 @@
     "expected_detected": true,
     "expected_support": true,
     "expected_exception": "ValueError",
-    "expected_top_file": "C:\\Users\\dev\\app\\config_loader.py",
+    "expected_top_file": "config_loader.py",
     "expected_frames_min": 1,
     "expected_category": "validation",
     "group": null,
@@ -84,12 +84,12 @@
     "coverage": "long venv path (top frame outside app code)"
   },
   "syn-unicode-chars": {
-    "text": "Traceback (most recent call last):\n  File \"/app/файл.py\", line 3, in <module>\n    load(\"日本語\")\nValueError: invalid literal: 日本語\n",
+    "text": "Traceback (most recent call last):\n  File \"/app/\u0444\u0430\u0439\u043b.py\", line 3, in <module>\n    load(\"\u65e5\u672c\u8a9e\")\nValueError: invalid literal: \u65e5\u672c\u8a9e\n",
     "language": "python",
     "expected_detected": true,
     "expected_support": true,
     "expected_exception": "ValueError",
-    "expected_top_file": "файл.py",
+    "expected_top_file": "\u0444\u0430\u0439\u043b.py",
     "expected_frames_min": 1,
     "expected_category": "validation",
     "group": null,

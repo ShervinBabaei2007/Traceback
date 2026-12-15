@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1386, in <lambda>
+    self.assertSpecialized(lambda: 1    /  0   / 5,
+                                   ~~~~~^~~~
+ZeroDivisionError: division by zero

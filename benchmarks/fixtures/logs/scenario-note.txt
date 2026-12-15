@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/app/scenarios/note.py", line 3, in <module>
+    int("abc")
+    ~~~^^^^^^^
+ValueError: invalid literal for int() with base 10: 'abc'
+while parsing user config

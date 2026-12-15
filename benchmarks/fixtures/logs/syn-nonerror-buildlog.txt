@@ -1,0 +1,5 @@
+> build@1.0.0 build
+> tsc -p tsconfig.json
+
+src/app.ts(4,7): error TS2345: Argument of type 'string' is not assignable.
+npm ERR! code ELIFECYCLE

@@ -1,0 +1,4 @@
+[2]</Bar.prototype._baz/</<@http://path/to/file.js:703:28
+App.prototype.foo@file:///path/to/file.js:15:2
+bar@file:///path/to/file.js:20:3
+@file:///path/to/index.html:23:1

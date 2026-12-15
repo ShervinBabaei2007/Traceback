@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 3923, in test_dont_swallow_cause_or_context_of_falsey_exception
+    1/0
+    ~^~
+ZeroDivisionError: division by zero
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 3925, in test_dont_swallow_cause_or_context_of_falsey_exception
+    raise FalseyException
+test_traceback_probe.FalseyException

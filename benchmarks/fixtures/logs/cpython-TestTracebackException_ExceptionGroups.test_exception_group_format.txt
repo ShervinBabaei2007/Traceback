@@ -1,0 +1,36 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 3962, in _get_exception_group
+  |     raise ExceptionGroup("eg2", [exc3, exc4])
+  | ExceptionGroup: eg2 (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 3955, in _get_exception_group
+    |     raise ExceptionGroup("eg1", [exc1, exc2])
+    | ExceptionGroup: eg1 (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/cpython/Lib/test/test_traceback.py", line 3948, in _get_exception_group
+      |     f()
+      |     ~^^
+      |   File "/cpython/Lib/test/test_traceback.py", line 3937, in f
+      |     1/0
+      |     ~^~
+      | ZeroDivisionError: division by zero
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/cpython/Lib/test/test_traceback.py", line 3952, in _get_exception_group
+      |     g(42)
+      |     ~^^^^
+      |   File "/cpython/Lib/test/test_traceback.py", line 3940, in g
+      |     raise ValueError(v)
+      | ValueError: 42
+      +------------------------------------
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/cpython/Lib/test/test_traceback.py", line 3959, in _get_exception_group
+    |     g(24)
+    |     ~^^^^
+    |   File "/cpython/Lib/test/test_traceback.py", line 3940, in g
+    |     raise ValueError(v)
+    | ValueError: 24
+    +------------------------------------

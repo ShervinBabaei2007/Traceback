@@ -1,0 +1,8 @@
+/app/scenarios/type_in_promise.js:4
+  return obj.missing;
+             ^
+
+TypeError: Cannot read properties of null (reading 'missing')
+    at /app/scenarios/type_in_promise.js:4:14
+
+Node.js v26.13.0

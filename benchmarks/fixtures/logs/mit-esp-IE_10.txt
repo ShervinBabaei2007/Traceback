@@ -1,0 +1,4 @@
+TypeError: Unable to get property 'undef' of undefined or null reference
+   at Anonymous function (http://path/to/file.js:48:13)
+   at foo (http://path/to/file.js:46:9)
+   at bar (http://path/to/file.js:82:1)

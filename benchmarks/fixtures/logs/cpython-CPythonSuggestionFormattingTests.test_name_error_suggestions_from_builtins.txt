@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 4861, in func
+    print(ZeroDivisionErrrrr)
+          ^^^^^^^^^^^^^^^^^^
+NameError: name 'ZeroDivisionErrrrr' is not defined. Did you mean: 'ZeroDivisionError'?

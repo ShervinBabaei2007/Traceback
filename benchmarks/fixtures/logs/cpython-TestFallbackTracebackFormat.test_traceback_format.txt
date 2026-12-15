@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 1930, in check_traceback_format
+    self.some_exception()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 1916, in some_exception
+    raise KeyError('blah')
+KeyError: 'blah'

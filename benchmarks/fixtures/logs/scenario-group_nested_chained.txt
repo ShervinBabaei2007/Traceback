@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/app/scenarios/group_nested_chained.py", line 7, in mid
+    leaf()
+    ~~~~^^
+  File "/app/scenarios/group_nested_chained.py", line 3, in leaf
+    raise KeyError("missing")
+KeyError: 'missing'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/scenarios/group_nested_chained.py", line 12, in <module>
+    mid()
+    ~~~^^
+  File "/app/scenarios/group_nested_chained.py", line 9, in mid
+    raise ValueError("converted") from exc
+ValueError: converted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/scenarios/group_nested_chained.py", line 14, in <module>
+    raise RuntimeError("outer") from exc
+RuntimeError: outer

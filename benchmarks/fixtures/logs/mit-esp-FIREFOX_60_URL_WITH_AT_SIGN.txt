@@ -1,0 +1,5 @@
+who@http://localhost:5000/misc/@stuff/foo.js:3:9
+what@http://localhost:5000/misc/@stuff/foo.js:6:3
+where@http://localhost:5000/misc/@stuff/foo.js:9:3
+why@http://localhost:5000/misc/@stuff/foo.js:12:3
+@http://localhost:5000/misc/@stuff/foo.js:15:1

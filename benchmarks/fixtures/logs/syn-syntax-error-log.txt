@@ -1,0 +1,4 @@
+  File "/app/broken.py", line 3
+    def f(:
+          ^
+SyntaxError: invalid syntax

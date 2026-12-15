@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 5431, in test_colorized_traceback
+    bar()
+    ~~~^^
+    bar = <function TestColorizedTraceback.test_colorized_traceback.<locals>.bar at 0x769da34a6820>
+    baz1 = <function TestColorizedTraceback.test_colorized_traceback.<locals>.baz1 at 0x769da34a5900>
+    baz2 = <function TestColorizedTraceback.test_colorized_traceback.<locals>.baz2 at 0x769da34a6ae0>
+    e = TypeError("'NoneType' object is not subscriptable")
+    foo = <function TestColorizedTraceback.test_colorized_traceback.<locals>.foo at 0x769da3c6acf0>
+    self = <test_traceback_probe.TestColorizedTraceback testMethod=test_colorized_traceback>
+  File "/cpython/Lib/test/test_traceback.py", line 5427, in bar
+    return baz1(1,
+            2,3
+            ,4)
+    baz1 = <function TestColorizedTraceback.test_colorized_traceback.<locals>.baz1 at 0x769da34a5900>
+  File "/cpython/Lib/test/test_traceback.py", line 5424, in baz1
+    return baz2(1,2,3,4)
+    args = (1, 2, 3, 4)
+    baz2 = <function TestColorizedTraceback.test_colorized_traceback.<locals>.baz2 at 0x769da34a6ae0>
+  File "/cpython/Lib/test/test_traceback.py", line 5421, in baz2
+    return (lambda *args: foo(*args))(1,2,3,4)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+    args = (1, 2, 3, 4)
+    foo = <function TestColorizedTraceback.test_colorized_traceback.<locals>.foo at 0x769da3c6acf0>
+  File "/cpython/Lib/test/test_traceback.py", line 5421, in <lambda>
+    return (lambda *args: foo(*args))(1,2,3,4)
+                          ~~~^^^^^^^
+    args = (1, 2, 3, 4)
+    foo = <function TestColorizedTraceback.test_colorized_traceback.<locals>.foo at 0x769da3c6acf0>
+  File "/cpython/Lib/test/test_traceback.py", line 5418, in foo
+    y = x['a']['b']['c']
+        ~~~~~~~~~~~^^^^^
+    args = (1, 2, 3, 4)
+    x = {'a': {'b': None}}
+TypeError: 'NoneType' object is not subscriptable

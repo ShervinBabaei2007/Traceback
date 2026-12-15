@@ -1,0 +1,13 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+  |     callable()
+  |     ~~~~~~~~^^
+  |   File "/cpython/Lib/test/test_traceback.py", line 1347, in exc
+  |     if True: raise ExceptionGroup("eg", [ValueError(1), TypeError(2)])
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | ExceptionGroup: eg (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | ValueError: 1
+    +---------------- 2 ----------------
+    | TypeError: 2
+    +------------------------------------

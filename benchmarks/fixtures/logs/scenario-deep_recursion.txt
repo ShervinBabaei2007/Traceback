@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/app/scenarios/deep_recursion.py", line 8, in <module>
+    deep(0)
+    ~~~~^^^
+  File "/app/scenarios/deep_recursion.py", line 6, in deep
+    return deep(n + 1)
+  File "/app/scenarios/deep_recursion.py", line 6, in deep
+    return deep(n + 1)
+  File "/app/scenarios/deep_recursion.py", line 6, in deep
+    return deep(n + 1)
+  [Previous line repeated 56 more times]
+RecursionError: maximum recursion depth exceeded

@@ -1,0 +1,3 @@
+error: failed to fetch dependency metadata
+warning: 3 packages are outdated
+info: nothing else to report

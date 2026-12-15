@@ -1,0 +1,4 @@
+ReferenceError: 'getExceptionProps' is undefined
+   at eval code (eval code:1:1)
+   at foo (http://path/to/file.js:58:17)
+   at bar (http://path/to/file.js:109:1)

@@ -1,0 +1,4 @@
+  File "/app/scenarios/syntax.py", line 1
+    def f(:
+          ^
+SyntaxError: invalid syntax

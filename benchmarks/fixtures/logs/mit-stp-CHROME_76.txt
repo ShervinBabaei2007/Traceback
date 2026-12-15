@@ -1,0 +1,3 @@
+Error: BEEP BEEP
+    at bar (<anonymous>:8:9)
+    at async foo (<anonymous>:2:3)

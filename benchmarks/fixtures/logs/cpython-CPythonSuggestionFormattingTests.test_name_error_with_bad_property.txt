@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 4160, in callable
+    self.attr_function(obj, attr_name)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/cpython/Lib/test/test_traceback.py", line 5140, in eggs
+    eggs
+NameError: name 'eggs' is not defined

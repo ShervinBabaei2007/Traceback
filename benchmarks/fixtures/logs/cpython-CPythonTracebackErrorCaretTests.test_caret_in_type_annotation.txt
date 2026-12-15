@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 713, in f_with_type
+    foo.__annotations__
+  File "/cpython/Lib/test/test_traceback.py", line 711, in __annotate__
+    def foo(a: THIS_DOES_NOT_EXIST ) -> int:
+               ^^^^^^^^^^^^^^^^^^^
+NameError: name 'THIS_DOES_NOT_EXIST' is not defined

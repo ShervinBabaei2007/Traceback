@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/app/fetch.py", line 15, in fetch_user_v2
+    return cache.get(uid)
+ValueError: invalid user id

@@ -1,0 +1,4 @@
+Error: foo
+    at file:///path/to/file.js:878
+    at foo (http://path/to/file.js:4283)
+    at http://path/to/file.js:4287

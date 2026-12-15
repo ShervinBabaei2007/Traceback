@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 4387, in raise_attribute_error_with_bad_name
+    raise AttributeError(name=12, obj=23)
+AttributeError

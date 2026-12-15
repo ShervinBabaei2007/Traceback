@@ -1,0 +1,8 @@
+panic: runtime error: index out of range [5] with length 3
+
+goroutine 18 [running]:
+main.process(0xc00007e000, 0x3)
+	/app/main.go:31 +0x9d
+main.main()
+	/app/main.go:14 +0x38
+exit status 2

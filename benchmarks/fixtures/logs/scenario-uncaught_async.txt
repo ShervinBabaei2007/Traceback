@@ -1,0 +1,12 @@
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+[Error: ENOENT: no such file or directory, open '/definitely/missing/file.txt'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/definitely/missing/file.txt'
+}
+
+Node.js v26.13.0

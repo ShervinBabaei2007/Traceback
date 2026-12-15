@@ -1,0 +1,6 @@
+Error: message string
+  at baz (eval code:1:18)
+  at foo (eval code:2:90)
+  at eval code (eval code:4:18)
+  at speak (http://localhost:8080/file.js:25:17)
+  at Global code (http://localhost:8080/file.js:32:9)

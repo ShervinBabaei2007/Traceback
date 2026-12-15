@@ -1,0 +1,9 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/app/scenarios/group.py", line 2, in <module>
+  |     raise ExceptionGroup("batch failed", [ValueError("bad value"), TypeError("bad type")])
+  | ExceptionGroup: batch failed (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | ValueError: bad value
+    +---------------- 2 ----------------
+    | TypeError: bad type
+    +------------------------------------

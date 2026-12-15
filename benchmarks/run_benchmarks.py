@@ -146,7 +146,7 @@ def analyze_trace(log: str) -> dict:
     fp = fingerprint.compute_fingerprint(parsed)
     elapsed_ms = (time.perf_counter() - start) * 1000
     top = parsed.frames[0] if parsed.frames else None
-    top_file = Path(top.file).name if top and top.file else None
+    top_file = frame_basename(top.file) if top and top.file else None
     return {
         "language": parsed.language,
         "exception_type": parsed.exception_type,
@@ -160,6 +160,16 @@ def analyze_trace(log: str) -> dict:
         "detected": is_detected(parsed),
         "latency_ms": round(elapsed_ms, 2),
     }
+
+
+def frame_basename(path: str) -> str:
+    """Basename for POSIX, Windows, and URL-style frame paths.
+
+    ``pathlib.Path(...).name`` only splits the host OS separator, so a Windows
+    path captured on Linux would be returned whole. Tracebacks are portable
+    data, so split on both separators explicitly.
+    """
+    return path.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
 
 
 def is_detected(parsed) -> bool:
@@ -411,6 +421,16 @@ def duplicate_analysis(results: list[dict]) -> dict:
     collisions = sorted(
         fp for fp, keys in fp_to_groups.items() if len(keys) > 1
     )
+    collision_details = []
+    for fp in collisions:
+        members = sorted(
+            m["id"] for m in ran if m["analysis"]["fingerprint"] == fp
+        )
+        collision_details.append({
+            "fingerprint": fp,
+            "groups": sorted(fp_to_groups[fp]),
+            "members": members,
+        })
 
     declared = sum(1 for g in group_results if g["all_match"])
     return {
@@ -418,6 +438,7 @@ def duplicate_analysis(results: list[dict]) -> dict:
         "groups_fully_detected": declared,
         "groups_total": len(group_results),
         "cross_group_collisions": collisions,
+        "cross_group_collision_details": collision_details,
         "pass": declared == len(group_results) and not collisions,
     }
 
@@ -622,7 +643,9 @@ def write_csv(results: list[dict], path: Path) -> None:
                 "expected_top_file": entry.get("expected_top_file") or "",
                 "actual_top_file": analysis["top_file"] or "" if ran else "",
                 "expected_duplicate_group": entry.get("group") or "",
-                "actual_duplicate_group": "",
+                "actual_duplicate_group": (
+                    analysis["fingerprint"] if ran else ""
+                ),
                 "latency_ms": analysis["latency_ms"] if ran else "",
                 "passed": case_passed(res["checks"]) if ran else "",
                 "failure_reason": failure_reason(res["checks"]) if ran else run["reason"],
@@ -674,9 +697,9 @@ def render_markdown(report: dict) -> str:
         "",
         "## Dataset composition",
         "",
-        f"- By origin: " + ", ".join(f"{k}={v}" for k, v in comp["by_origin"].items()),
-        f"- By language: " + ", ".join(f"{k}={v}" for k, v in comp["by_language"].items()),
-        f"- By split: " + ", ".join(f"{k}={v}" for k, v in comp["by_split"].items()),
+        "- By origin: " + ", ".join(f"{k}={v}" for k, v in comp["by_origin"].items()),
+        "- By language: " + ", ".join(f"{k}={v}" for k, v in comp["by_language"].items()),
+        "- By split: " + ", ".join(f"{k}={v}" for k, v in comp["by_split"].items()),
         f"- Unsupported formats: {overall['unsupported_formats']['count']} "
         f"({overall['unsupported_formats']['handled_gracefully']} handled gracefully)",
         "",
@@ -693,8 +716,9 @@ def render_markdown(report: dict) -> str:
         f"| Language detection | {overall['language_detection']['accuracy']} |",
         f"| Categorization | **{overall['categorization']['accuracy']}** |",
         f"| Top-frame file detection | {overall['frame_extraction']['top_file']['accuracy']} |",
-        f"| Duplicate groups fully detected "
-        f"| {report['duplicates']['groups_fully_detected']}/{report['duplicates']['groups_total']} |",
+        "| Duplicate groups fully detected "
+        f"| {report['duplicates']['groups_fully_detected']}/"
+        f"{report['duplicates']['groups_total']} |",
         f"| Cross-group fingerprint collisions "
         f"| {len(report['duplicates']['cross_group_collisions'])} |",
         f"| Deterministic pipeline latency "
@@ -710,7 +734,8 @@ def render_markdown(report: dict) -> str:
         )
         lines.append(f"| AI latency | {fmt_ms(ai_phase['latency_ms'])} |")
     else:
-        lines.append(f"| AI diagnostic accuracy | not measured — {ai_phase.get('reason', 'not run')} |")
+        reason = ai_phase.get("reason", "not run")
+        lines.append(f"| AI diagnostic accuracy | not measured — {reason} |")
 
     offline = report["offline"]
     if offline.get("ran"):
@@ -759,8 +784,14 @@ def render_markdown(report: dict) -> str:
         lines.append(f"- **{g['group']}** ({len(g['members'])} members): {status}")
     if dups["cross_group_collisions"]:
         lines.append(
-            f"- ❌ Collisions between different groups: {dups['cross_group_collisions']}"
+            f"- ❌ Cross-group fingerprint collisions: "
+            f"{len(dups['cross_group_collisions'])}"
         )
+        for detail in dups.get("cross_group_collision_details", []):
+            lines.append(
+                f"  - `{detail['fingerprint']}`: "
+                + ", ".join(f"`{m}`" for m in detail["members"])
+            )
     else:
         lines.append("- ✅ No fingerprint shared between different error groups.")
 
@@ -827,7 +858,6 @@ def main() -> None:
             "id": entry["id"], "entry": entry, "run": run,
             "analysis": analysis, "checks": checks,
         })
-        status = "ok" if run["status"] == "ok" else f"{run['status']}: {run['reason']}"
         if i % 50 == 0 or i == len(fixtures):
             print(f"  … {i}/{len(fixtures)} fixtures processed", file=sys.stderr)
 
@@ -850,7 +880,10 @@ def main() -> None:
 
     overall = report["overall"]
     det = overall["detection"]
-    print(f"\nDetection:      {det['accuracy']} (FP {det['false_positive']}, FN {det['false_negative']})")
+    print(
+        f"\nDetection:      {det['accuracy']} "
+        f"(FP {det['false_positive']}, FN {det['false_negative']})"
+    )
     print(f"Parsing:        {overall['parsing']['accuracy']}")
     print(f"Categorization: {overall['categorization']['accuracy']}")
     print(f"Duplicates:     {dups['groups_fully_detected']}/{dups['groups_total']} groups, "

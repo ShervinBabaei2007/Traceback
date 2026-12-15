@@ -1,0 +1,37 @@
+value@index.android.bundle:12:1917
+onPress@index.android.bundle:12:2336
+touchableHandlePress@index.android.bundle:258:1497
+[native code]
+_performSideEffectsForTransition@index.android.bundle:252:8508
+[native code]
+_receiveSignal@index.android.bundle:252:7291
+[native code]
+touchableHandleResponderRelease@index.android.bundle:252:4735
+[native code]
+u@index.android.bundle:79:142
+invokeGuardedCallback@index.android.bundle:79:459
+invokeGuardedCallbackAndCatchFirstError@index.android.bundle:79:580
+c@index.android.bundle:95:365
+a@index.android.bundle:95:567
+v@index.android.bundle:146:501
+g@index.android.bundle:146:604
+forEach@[native code]
+i@index.android.bundle:149:80
+processEventQueue@index.android.bundle:146:1432
+s@index.android.bundle:157:88
+handleTopLevel@index.android.bundle:157:174
+index.android.bundle:156:572
+a@index.android.bundle:93:276
+c@index.android.bundle:93:60
+perform@index.android.bundle:177:596
+batchedUpdates@index.android.bundle:188:464
+i@index.android.bundle:176:358
+i@index.android.bundle:93:90
+u@index.android.bundle:93:150
+_receiveRootNodeIDEvent@index.android.bundle:156:544
+receiveTouches@index.android.bundle:156:918
+value@index.android.bundle:29:3016
+index.android.bundle:29:955
+value@index.android.bundle:29:2417
+value@index.android.bundle:29:927
+[native code]

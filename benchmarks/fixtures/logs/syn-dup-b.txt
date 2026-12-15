@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/app/svc.py", line 10, in run
+    load()
+  File "/app/svc.py", line 4, in load
+    cfg = CACHE['settings']
+KeyError: 'settings'

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/dev/Library/Application Support/app/loader.py", line 22, in load
+    value = int(raw)
+TypeError: int() argument must be a string, not bytes

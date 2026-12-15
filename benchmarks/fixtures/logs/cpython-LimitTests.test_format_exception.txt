@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 3259, in test_format_exception
+    self.last_raises5()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 3185, in last_raises5
+    self.last_raises4()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 3182, in last_raises4
+    self.last_raises3()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 3179, in last_raises3
+    self.last_raises2()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 3176, in last_raises2
+    self.last_raises1()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 3173, in last_raises1
+    raise Exception('Last raised')
+Exception: Last raised

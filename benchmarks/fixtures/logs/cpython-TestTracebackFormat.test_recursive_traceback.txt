@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 2115, in _check_recursive_traceback_display
+    h()
+    ~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2110, in h
+    return h(count-1)
+  File "/cpython/Lib/test/test_traceback.py", line 2110, in h
+    return h(count-1)
+  File "/cpython/Lib/test/test_traceback.py", line 2110, in h
+    return h(count-1)
+  [Previous line repeated 7 more times]
+  File "/cpython/Lib/test/test_traceback.py", line 2111, in h
+    g()
+    ~^^
+  File "/cpython/Lib/test/test_traceback.py", line 2070, in g
+    return g(count-1) + 1
+           ~^^^^^^^^^
+  File "/cpython/Lib/test/test_traceback.py", line 2070, in g
+    return g(count-1) + 1
+           ~^^^^^^^^^
+  File "/cpython/Lib/test/test_traceback.py", line 2070, in g
+    return g(count-1) + 1
+           ~^^^^^^^^^
+  [Previous line repeated 7 more times]
+  File "/cpython/Lib/test/test_traceback.py", line 2071, in g
+    raise ValueError
+ValueError

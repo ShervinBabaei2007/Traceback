@@ -41,3 +41,5 @@ out-test/
 
 # Dev script logs
 logs/
+# ...but benchmark log fixtures are committed dataset inputs.
+!benchmarks/fixtures/logs/

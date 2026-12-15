@@ -1,0 +1,4 @@
+  File "file.py", line 1
+    text6
+         ^
+SyntaxError: msg

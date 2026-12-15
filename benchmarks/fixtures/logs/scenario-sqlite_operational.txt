@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/app/scenarios/sqlite_operational.py", line 4, in <module>
+    con.execute("SELECT * FROM missing_table")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: missing_table

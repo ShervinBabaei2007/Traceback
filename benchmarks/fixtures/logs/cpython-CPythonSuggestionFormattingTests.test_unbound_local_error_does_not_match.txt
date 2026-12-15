@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 5099, in func
+    print(somethong)
+          ^^^^^^^^^
+UnboundLocalError: cannot access local variable 'somethong' where it is not associated with a value

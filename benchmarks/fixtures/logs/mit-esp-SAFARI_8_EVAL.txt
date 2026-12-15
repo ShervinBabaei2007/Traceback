@@ -1,0 +1,4 @@
+eval code
+eval@[native code]
+foo@http://path/to/file.js:58:21
+bar@http://path/to/file.js:109:91

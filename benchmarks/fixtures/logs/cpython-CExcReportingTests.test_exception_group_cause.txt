@@ -1,0 +1,24 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2722, in exc
+  |     raise EG("eg1", [ValueError(1), TypeError(2)])
+  | ExceptionGroup: eg1 (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | ValueError: 1
+    +---------------- 2 ----------------
+    | TypeError: 2
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/cpython/Lib/test/test_traceback.py", line 2341, in get_exception
+  |     exception_or_callable()
+  |     ~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/cpython/Lib/test/test_traceback.py", line 2724, in exc
+  |     raise EG("eg2", [ValueError(3), TypeError(4)]) from e
+  | ExceptionGroup: eg2 (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | ValueError: 3
+    +---------------- 2 ----------------
+    | TypeError: 4
+    +------------------------------------

@@ -1,0 +1,2 @@
+2026-12-01 09:00:00 INFO Starting service
+2026-12-01 09:00:01 INFO Listening on port 8080

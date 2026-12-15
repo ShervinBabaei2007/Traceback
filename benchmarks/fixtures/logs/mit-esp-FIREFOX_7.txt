@@ -1,0 +1,7 @@
+()@file:///G:/js/stacktrace.js:44
+(null)@file:///G:/js/stacktrace.js:31
+printStackTrace()@file:///G:/js/stacktrace.js:18
+bar(1)@file:///G:/js/file.js:13
+bar(2)@file:///G:/js/file.js:16
+foo()@file:///G:/js/file.js:20
+@file:///G:/js/file.js:24

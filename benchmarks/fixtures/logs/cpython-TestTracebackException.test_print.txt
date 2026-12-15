@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 3897, in f
+    x/0
+    ~^~
+    x = 12
+ZeroDivisionError: division by zero

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/cpython/Lib/test/test_traceback.py", line 654, in get_exception
+    callable()
+    ~~~~~~~~^^
+  File "/cpython/Lib/test/test_traceback.py", line 734, in f_with_multiline
+    if True: raise ValueError(
+             ^^^^^^^^^^^^^^^^^
+        "error over multiple lines"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+ValueError: error over multiple lines

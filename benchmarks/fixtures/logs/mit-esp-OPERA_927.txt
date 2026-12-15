@@ -1,0 +1,8 @@
+Statement on line 43: Type mismatch (usually a non-object value used where an object is required)
+Backtrace:
+  Line 43 of linked script http://path/to/file.js
+    bar(n - 1);
+  Line 31 of linked script http://path/to/file.js
+    bar(2);
+  Line 18 of linked script http://path/to/file.js
+    foo();
