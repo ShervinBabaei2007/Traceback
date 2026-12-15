@@ -35,6 +35,7 @@ Usage:
     python3 benchmarks/run_benchmarks.py --only js  # filter fixture ids
     python3 benchmarks/run_benchmarks.py --split holdout   # one split only
 """
+
 from __future__ import annotations
 
 import argparse
@@ -123,8 +124,11 @@ def run_fixture(entry: dict) -> dict:
         cmd = [node, str(path)]
     try:
         proc = subprocess.run(
-            cmd, capture_output=True, text=True,
-            timeout=FIXTURE_TIMEOUT_SECONDS, cwd=path.parent,
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=FIXTURE_TIMEOUT_SECONDS,
+            cwd=path.parent,
         )
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "reason": "fixture timed out", "stderr": ""}
@@ -190,6 +194,7 @@ def is_detected(parsed) -> bool:
 # Per-case evaluation
 # ---------------------------------------------------------------------------
 
+
 def evaluate_case(entry: dict, analysis: dict) -> list[dict]:
     """Check one analyzed case against its independently declared expectations.
 
@@ -201,12 +206,14 @@ def evaluate_case(entry: dict, analysis: dict) -> list[dict]:
 
     def add(name: str, applicable: bool, expected, actual) -> None:
         if applicable:
-            checks.append({
-                "check": name,
-                "passed": expected == actual,
-                "expected": expected,
-                "actual": actual,
-            })
+            checks.append(
+                {
+                    "check": name,
+                    "passed": expected == actual,
+                    "expected": expected,
+                    "actual": actual,
+                }
+            )
 
     expected_detected = entry.get("expected_detected", True)
     add("detection", True, expected_detected, analysis["detected"])
@@ -224,8 +231,12 @@ def evaluate_case(entry: dict, analysis: dict) -> list[dict]:
             add("exception_type", True, entry["expected_exception"], analysis["exception_type"])
         add("has_frames", True, True, analysis["frame_count"] > 0)
         if entry.get("expected_frames_min") is not None:
-            add("frame_count_min", True, True,
-                analysis["frame_count"] >= entry["expected_frames_min"])
+            add(
+                "frame_count_min",
+                True,
+                True,
+                analysis["frame_count"] >= entry["expected_frames_min"],
+            )
         if entry.get("expected_top_file"):
             add("top_file", True, entry["expected_top_file"], analysis["top_file"])
         if entry.get("expected_category"):
@@ -252,8 +263,7 @@ def relevance_ok(entry: dict, result: dict) -> bool:
     at least one fixture keyword must appear in the explanation text.
     """
     text = " ".join(
-        str(result.get(key) or "")
-        for key in ("summary", "what_happened", "why")
+        str(result.get(key) or "") for key in ("summary", "what_happened", "why")
     ).lower()
     if entry["expected_exception"].lower() in text:
         return True
@@ -267,7 +277,7 @@ def run_ai_phase(results: list[dict]) -> dict:
         return {
             "ran": False,
             "reason": f"AI server not reachable ({check.get('error_kind', 'unknown')}); "
-                      "AI accuracy phase skipped. No AI results are claimed.",
+            "AI accuracy phase skipped. No AI results are claimed.",
         }
 
     per_fixture = []
@@ -285,12 +295,14 @@ def run_ai_phase(results: list[dict]) -> dict:
             mode="beginner",
         )
         latency_ms = (time.perf_counter() - start) * 1000
-        per_fixture.append({
-            "id": res["id"],
-            "source": result.get("source"),
-            "relevant": result.get("source") == "ai" and relevance_ok(res["entry"], result),
-            "latency_ms": round(latency_ms, 1),
-        })
+        per_fixture.append(
+            {
+                "id": res["id"],
+                "source": result.get("source"),
+                "relevant": result.get("source") == "ai" and relevance_ok(res["entry"], result),
+                "latency_ms": round(latency_ms, 1),
+            }
+        )
 
     ai_results = [r for r in per_fixture if r["source"] == "ai"]
     relevant = [r for r in ai_results if r["relevant"]]
@@ -320,12 +332,16 @@ def run_offline_phase(results: list[dict]) -> dict:
         return {"ran": False, "reason": "no successfully-run fixture to probe with"}
 
     import os
+
     env = {**os.environ, "POLYSTRATA_URL": DEAD_AI_URL}
     start = time.perf_counter()
     proc = subprocess.run(
         [sys.executable, "-c", OFFLINE_PROBE, str(REPO_ROOT / "backend")],
         input=sample["run"]["stderr"][:LOG_EXCERPT_CHARS],
-        capture_output=True, text=True, timeout=120, env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
     )
     wall_ms = (time.perf_counter() - start) * 1000
     if proc.returncode != 0:
@@ -339,7 +355,8 @@ def run_offline_phase(results: list[dict]) -> dict:
         "endpoint_tried": DEAD_AI_URL,
         "source": data["source"],
         "fell_back_cleanly": data["source"] == "baseline"
-        and data["has_summary"] and data["has_how_to_fix"],
+        and data["has_summary"]
+        and data["has_how_to_fix"],
         "in_process_latency_ms": data["latency_ms"],
         "wall_time_ms": round(wall_ms, 1),
     }
@@ -348,6 +365,7 @@ def run_offline_phase(results: list[dict]) -> dict:
 # ---------------------------------------------------------------------------
 # Aggregate metrics
 # ---------------------------------------------------------------------------
+
 
 def percentile(values: list[float], pct: float) -> float | None:
     """Nearest-rank percentile (documented method; no numpy dependency)."""
@@ -390,7 +408,8 @@ def duplicate_analysis(results: list[dict]) -> dict:
     documented in benchmarks/README.md (duplicate-metric denominators).
     """
     ran = [
-        r for r in results
+        r
+        for r in results
         if r["run"]["status"] == "ok"
         and r["entry"].get("expected_support", True)
         and r["analysis"]["exception_type"] is not None
@@ -406,31 +425,31 @@ def duplicate_analysis(results: list[dict]) -> dict:
         if len(members) < 2:
             continue
         fps = {m["analysis"]["fingerprint"] for m in members}
-        group_results.append({
-            "group": key,
-            "members": [m["id"] for m in members],
-            "fingerprints": sorted(fps),
-            "all_match": len(fps) == 1,
-        })
+        group_results.append(
+            {
+                "group": key,
+                "members": [m["id"] for m in members],
+                "fingerprints": sorted(fps),
+                "all_match": len(fps) == 1,
+            }
+        )
 
     # Cross-group collisions: different groups sharing a fingerprint.
     fp_to_groups: dict[str, set[str]] = {}
     for key, members in groups.items():
         for m in members:
             fp_to_groups.setdefault(m["analysis"]["fingerprint"], set()).add(key)
-    collisions = sorted(
-        fp for fp, keys in fp_to_groups.items() if len(keys) > 1
-    )
+    collisions = sorted(fp for fp, keys in fp_to_groups.items() if len(keys) > 1)
     collision_details = []
     for fp in collisions:
-        members = sorted(
-            m["id"] for m in ran if m["analysis"]["fingerprint"] == fp
+        members = sorted(m["id"] for m in ran if m["analysis"]["fingerprint"] == fp)
+        collision_details.append(
+            {
+                "fingerprint": fp,
+                "groups": sorted(fp_to_groups[fp]),
+                "members": members,
+            }
         )
-        collision_details.append({
-            "fingerprint": fp,
-            "groups": sorted(fp_to_groups[fp]),
-            "members": members,
-        })
 
     declared = sum(1 for g in group_results if g["all_match"])
     return {
@@ -491,8 +510,9 @@ def check_stats(results: list[dict], name: str) -> dict:
             if check["passed"]:
                 passed += 1
             else:
-                failed.append({"id": res["id"], "expected": check["expected"],
-                               "actual": check["actual"]})
+                failed.append(
+                    {"id": res["id"], "expected": check["expected"], "actual": check["actual"]}
+                )
     return {
         "passed": passed,
         "total": applicable,
@@ -505,9 +525,9 @@ def unsupported_stats(results: list[dict]) -> dict:
     ran = [r for r in results if r["run"]["status"] == "ok"]
     unsupported = [r["id"] for r in ran if not r["entry"].get("expected_support", True)]
     graceful = [
-        r["id"] for r in ran
-        if not r["entry"].get("expected_support", True)
-        and r["analysis"]["exception_type"] is None
+        r["id"]
+        for r in ran
+        if not r["entry"].get("expected_support", True) and r["analysis"]["exception_type"] is None
     ]
     return {
         "count": len(unsupported),
@@ -518,6 +538,7 @@ def unsupported_stats(results: list[dict]) -> dict:
 
 def composition_stats(results: list[dict]) -> dict:
     """Dataset composition by origin, source, language, and split."""
+
     def tally(key_fn) -> dict:
         counts: dict[str, int] = {}
         for res in results:
@@ -543,7 +564,8 @@ def build_split_report(results: list[dict]) -> dict:
         "ran": len(ran),
         "not_run": [
             {"id": r["id"], "status": r["run"]["status"], "reason": r["run"]["reason"]}
-            for r in results if r["run"]["status"] != "ok"
+            for r in results
+            if r["run"]["status"] != "ok"
         ],
         "overall_passed": sum(1 for r in ran if case_passed(r["checks"])),
         "detection": detection_stats(results),
@@ -565,13 +587,12 @@ def node_version() -> str:
     node = shutil.which("node")
     if not node:
         return "not installed"
-    return subprocess.run(
-        ["node", "--version"], capture_output=True, text=True
-    ).stdout.strip()
+    return subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
 
 
-def build_report(results: list[dict], ai_phase: dict, offline: dict,
-                 dups: dict, started: str, git_commit: str) -> dict:
+def build_report(
+    results: list[dict], ai_phase: dict, offline: dict, dups: dict, started: str, git_commit: str
+) -> dict:
     splits = {}
     for split in ("dev", "holdout"):
         slice_results = [r for r in results if r["entry"].get("split", "dev") == split]
@@ -602,15 +623,30 @@ def build_report(results: list[dict], ai_phase: dict, offline: dict,
 # ---------------------------------------------------------------------------
 
 CSV_FIELDS = [
-    "case_id", "source_name", "source_url", "source_commit", "original_case_id",
-    "language", "origin", "dataset_split", "runner",
-    "expected_detected", "detected",
-    "expected_error_type", "actual_error_type",
-    "expected_category", "actual_category",
-    "expected_stack_frames", "actual_stack_frames",
-    "expected_top_file", "actual_top_file",
-    "expected_duplicate_group", "actual_duplicate_group",
-    "latency_ms", "passed", "failure_reason",
+    "case_id",
+    "source_name",
+    "source_url",
+    "source_commit",
+    "original_case_id",
+    "language",
+    "origin",
+    "dataset_split",
+    "runner",
+    "expected_detected",
+    "detected",
+    "expected_error_type",
+    "actual_error_type",
+    "expected_category",
+    "actual_category",
+    "expected_stack_frames",
+    "actual_stack_frames",
+    "expected_top_file",
+    "actual_top_file",
+    "expected_duplicate_group",
+    "actual_duplicate_group",
+    "latency_ms",
+    "passed",
+    "failure_reason",
 ]
 
 
@@ -622,45 +658,48 @@ def write_csv(results: list[dict], path: Path) -> None:
             entry, run = res["entry"], res["run"]
             analysis = res["analysis"]
             ran = run["status"] == "ok" and analysis is not None
-            writer.writerow({
-                "case_id": res["id"],
-                "source_name": entry.get("source_name", "traceback-benchmark"),
-                "source_url": entry.get("source_url", ""),
-                "source_commit": entry.get("source_commit", ""),
-                "original_case_id": entry.get("original_case_id", ""),
-                "language": entry.get("language", ""),
-                "origin": entry.get("origin", "existing"),
-                "dataset_split": entry.get("split", "dev"),
-                "runner": entry["runner"],
-                "expected_detected": entry.get("expected_detected", True),
-                "detected": analysis["detected"] if ran else "",
-                "expected_error_type": entry.get("expected_exception") or "",
-                "actual_error_type": analysis["exception_type"] or "" if ran else "",
-                "expected_category": entry.get("expected_category") or "",
-                "actual_category": analysis["category"] if ran else "",
-                "expected_stack_frames": entry.get("expected_frames_min", ""),
-                "actual_stack_frames": analysis["frame_count"] if ran else "",
-                "expected_top_file": entry.get("expected_top_file") or "",
-                "actual_top_file": analysis["top_file"] or "" if ran else "",
-                "expected_duplicate_group": entry.get("group") or "",
-                "actual_duplicate_group": (
-                    analysis["fingerprint"] if ran else ""
-                ),
-                "latency_ms": analysis["latency_ms"] if ran else "",
-                "passed": case_passed(res["checks"]) if ran else "",
-                "failure_reason": failure_reason(res["checks"]) if ran else run["reason"],
-            })
+            writer.writerow(
+                {
+                    "case_id": res["id"],
+                    "source_name": entry.get("source_name", "traceback-benchmark"),
+                    "source_url": entry.get("source_url", ""),
+                    "source_commit": entry.get("source_commit", ""),
+                    "original_case_id": entry.get("original_case_id", ""),
+                    "language": entry.get("language", ""),
+                    "origin": entry.get("origin", "existing"),
+                    "dataset_split": entry.get("split", "dev"),
+                    "runner": entry["runner"],
+                    "expected_detected": entry.get("expected_detected", True),
+                    "detected": analysis["detected"] if ran else "",
+                    "expected_error_type": entry.get("expected_exception") or "",
+                    "actual_error_type": analysis["exception_type"] or "" if ran else "",
+                    "expected_category": entry.get("expected_category") or "",
+                    "actual_category": analysis["category"] if ran else "",
+                    "expected_stack_frames": entry.get("expected_frames_min", ""),
+                    "actual_stack_frames": analysis["frame_count"] if ran else "",
+                    "expected_top_file": entry.get("expected_top_file") or "",
+                    "actual_top_file": analysis["top_file"] or "" if ran else "",
+                    "expected_duplicate_group": entry.get("group") or "",
+                    "actual_duplicate_group": (analysis["fingerprint"] if ran else ""),
+                    "latency_ms": analysis["latency_ms"] if ran else "",
+                    "passed": case_passed(res["checks"]) if ran else "",
+                    "failure_reason": failure_reason(res["checks"]) if ran else run["reason"],
+                }
+            )
 
 
 # ---------------------------------------------------------------------------
 # Markdown report
 # ---------------------------------------------------------------------------
 
+
 def fmt_ms(stats: dict) -> str:
     if stats.get("count", 0) == 0:
         return "n/a"
-    return (f"median {stats['median']} / p95 {stats['p95']} / p99 {stats['p99']} / "
-            f"min {stats['min']} / max {stats['max']} ms")
+    return (
+        f"median {stats['median']} / p95 {stats['p95']} / p99 {stats['p99']} / "
+        f"min {stats['min']} / max {stats['max']} ms"
+    )
 
 
 def fmt_split_table(split: str, report: dict) -> list[str]:
@@ -721,8 +760,7 @@ def render_markdown(report: dict) -> str:
         f"{report['duplicates']['groups_total']} |",
         f"| Cross-group fingerprint collisions "
         f"| {len(report['duplicates']['cross_group_collisions'])} |",
-        f"| Deterministic pipeline latency "
-        f"| {fmt_ms(overall['pipeline_latency_ms'])} |",
+        f"| Deterministic pipeline latency | {fmt_ms(overall['pipeline_latency_ms'])} |",
     ]
 
     ai_phase = report["ai"]
@@ -739,8 +777,7 @@ def render_markdown(report: dict) -> str:
 
     offline = report["offline"]
     if offline.get("ran"):
-        status = ("CLEAN baseline fallback" if offline["fell_back_cleanly"]
-                  else "PROBLEM — see JSON")
+        status = "CLEAN baseline fallback" if offline["fell_back_cleanly"] else "PROBLEM — see JSON"
         lines.append(
             f"| Offline fallback | {status} "
             f"(source={offline['source']}, {offline['in_process_latency_ms']} ms) |"
@@ -754,9 +791,13 @@ def render_markdown(report: dict) -> str:
 
     # The full per-case table lives in the CSV; Markdown lists only failures
     # and unsupported cases so the report stays readable at ~500 cases.
-    lines += ["", "## Failed cases", "",
-              "| Case | Split | Origin | Failure |",
-              "| --- | --- | --- | --- |"]
+    lines += [
+        "",
+        "## Failed cases",
+        "",
+        "| Case | Split | Origin | Failure |",
+        "| --- | --- | --- | --- |",
+    ]
     failures = 0
     for res in report["results"]:
         if res["run"]["status"] != "ok":
@@ -779,26 +820,29 @@ def render_markdown(report: dict) -> str:
     lines += ["", "## Duplicate detection", ""]
     dups = report["duplicates"]
     for g in dups["declared_groups"]:
-        status = ("✅ all members share one fingerprint" if g["all_match"]
-                  else "❌ fingerprints differ")
+        status = (
+            "✅ all members share one fingerprint" if g["all_match"] else "❌ fingerprints differ"
+        )
         lines.append(f"- **{g['group']}** ({len(g['members'])} members): {status}")
     if dups["cross_group_collisions"]:
         lines.append(
-            f"- ❌ Cross-group fingerprint collisions: "
-            f"{len(dups['cross_group_collisions'])}"
+            f"- ❌ Cross-group fingerprint collisions: {len(dups['cross_group_collisions'])}"
         )
         for detail in dups.get("cross_group_collision_details", []):
             lines.append(
-                f"  - `{detail['fingerprint']}`: "
-                + ", ".join(f"`{m}`" for m in detail["members"])
+                f"  - `{detail['fingerprint']}`: " + ", ".join(f"`{m}`" for m in detail["members"])
             )
     else:
         lines.append("- ✅ No fingerprint shared between different error groups.")
 
     if ai_phase.get("ran"):
-        lines += ["", "## Live AI detail", "",
-                  "| Fixture | Source | Relevant | Latency (ms) |",
-                  "| --- | --- | --- | --- |"]
+        lines += [
+            "",
+            "## Live AI detail",
+            "",
+            "| Fixture | Source | Relevant | Latency (ms) |",
+            "| --- | --- | --- | --- |",
+        ]
         for r in ai_phase["per_fixture"]:
             mark = "✅" if r["relevant"] else "❌"
             lines.append(f"| {r['id']} | {r['source']} | {mark} | {r['latency_ms']} |")
@@ -828,21 +872,33 @@ def render_markdown(report: dict) -> str:
 
 def git_commit() -> str:
     try:
-        return subprocess.run(
-            ["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-            cwd=REPO_ROOT, timeout=10,
-        ).stdout.strip() or "unknown"
+        return (
+            subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                cwd=REPO_ROOT,
+                timeout=10,
+            ).stdout.strip()
+            or "unknown"
+        )
     except OSError:
         return "unknown"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--ai", action="store_true",
-                    help="also measure live AI accuracy (skipped honestly if no server)")
+    ap.add_argument(
+        "--ai",
+        action="store_true",
+        help="also measure live AI accuracy (skipped honestly if no server)",
+    )
     ap.add_argument("--only", metavar="SUBSTR", help="only fixtures whose id contains SUBSTR")
-    ap.add_argument("--split", choices=["dev", "holdout"],
-                    help="only fixtures in this dataset split (default: both)")
+    ap.add_argument(
+        "--split",
+        choices=["dev", "holdout"],
+        help="only fixtures in this dataset split (default: both)",
+    )
     ap.add_argument("--out-dir", default=str(BENCH_DIR / "results"))
     args = ap.parse_args()
 
@@ -854,16 +910,24 @@ def main() -> None:
         run = run_fixture(entry)
         analysis = analyze_trace(run["stderr"]) if run["status"] == "ok" else None
         checks = evaluate_case(entry, analysis) if analysis else []
-        results.append({
-            "id": entry["id"], "entry": entry, "run": run,
-            "analysis": analysis, "checks": checks,
-        })
+        results.append(
+            {
+                "id": entry["id"],
+                "entry": entry,
+                "run": run,
+                "analysis": analysis,
+                "checks": checks,
+            }
+        )
         if i % 50 == 0 or i == len(fixtures):
             print(f"  … {i}/{len(fixtures)} fixtures processed", file=sys.stderr)
 
     dups = duplicate_analysis(results)
-    ai_phase = run_ai_phase(results) if args.ai else {
-        "ran": False, "reason": "--ai not passed; no live AI results are claimed."}
+    ai_phase = (
+        run_ai_phase(results)
+        if args.ai
+        else {"ran": False, "reason": "--ai not passed; no live AI results are claimed."}
+    )
     offline = run_offline_phase(results)
 
     report = build_report(results, ai_phase, offline, dups, started, git_commit())
@@ -886,15 +950,18 @@ def main() -> None:
     )
     print(f"Parsing:        {overall['parsing']['accuracy']}")
     print(f"Categorization: {overall['categorization']['accuracy']}")
-    print(f"Duplicates:     {dups['groups_fully_detected']}/{dups['groups_total']} groups, "
-          f"{len(dups['cross_group_collisions'])} collisions")
+    print(
+        f"Duplicates:     {dups['groups_fully_detected']}/{dups['groups_total']} groups, "
+        f"{len(dups['cross_group_collisions'])} collisions"
+    )
     print(f"Pipeline:       {fmt_ms(overall['pipeline_latency_ms'])}")
     for split, split_report in report["splits"].items():
-        print(f"  {split}: pass {split_report['overall_passed']}/{split_report['ran']}, "
-              f"detection {split_report['detection']['accuracy']}")
+        print(
+            f"  {split}: pass {split_report['overall_passed']}/{split_report['ran']}, "
+            f"detection {split_report['detection']['accuracy']}"
+        )
     print(f"AI:             {ai_phase.get('accuracy', 'not run')}")
-    offline_status = ("clean fallback" if offline.get("fell_back_cleanly")
-                      else "see report")
+    offline_status = "clean fallback" if offline.get("fell_back_cleanly") else "see report"
     print(f"Offline:        {offline_status}")
     print(f"\nWrote {json_path}\nWrote {md_path}\nWrote {csv_path}")
 

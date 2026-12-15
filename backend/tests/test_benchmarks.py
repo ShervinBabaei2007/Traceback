@@ -18,16 +18,41 @@ MANIFEST_PATH = BENCH / "fixtures" / "manifest.json"
 RUNNER_PATH = BENCH / "run_benchmarks.py"
 
 ORIGINAL_21 = [
-    "py-zero-division", "py-name-error", "py-type-concat", "py-value-int",
-    "py-index", "py-key", "py-attribute", "py-file-not-found",
-    "py-module-not-found", "py-syntax", "py-recursion", "py-assertion",
-    "py-dup-a", "py-dup-b", "js-reference", "js-type-null", "js-type-call",
-    "js-syntax", "js-range", "js-dup-a", "js-dup-b",
+    "py-zero-division",
+    "py-name-error",
+    "py-type-concat",
+    "py-value-int",
+    "py-index",
+    "py-key",
+    "py-attribute",
+    "py-file-not-found",
+    "py-module-not-found",
+    "py-syntax",
+    "py-recursion",
+    "py-assertion",
+    "py-dup-a",
+    "py-dup-b",
+    "js-reference",
+    "js-type-null",
+    "js-type-call",
+    "js-syntax",
+    "js-range",
+    "js-dup-a",
+    "js-dup-b",
 ]
 
 VALID_CATEGORIES = {
-    "database", "network", "configuration", "dependency", "authentication",
-    "type", "validation", "runtime", "resource", "syntax", "other",
+    "database",
+    "network",
+    "configuration",
+    "dependency",
+    "authentication",
+    "type",
+    "validation",
+    "runtime",
+    "resource",
+    "syntax",
+    "other",
 }
 
 
@@ -97,17 +122,22 @@ def test_duplicate_groups_are_intact_within_one_split():
         assert len(splits) == 1, f"group {group} spans splits {splits}"
 
     holdout = [entry for entry in entries if entry.get("split") == "holdout"]
-    assert 0.15 <= len(holdout) / len(
-        [entry for entry in entries if entry.get("origin") != "existing"]
-    ) <= 0.25
+    assert (
+        0.15
+        <= len(holdout) / len([entry for entry in entries if entry.get("origin") != "existing"])
+        <= 0.25
+    )
 
 
 def test_runner_writes_csv_json_and_markdown(tmp_path):
     result = subprocess.run(
         [
-            sys.executable, str(RUNNER_PATH),
-            "--only", "syn-nonerror-scan",
-            "--out-dir", str(tmp_path),
+            sys.executable,
+            str(RUNNER_PATH),
+            "--only",
+            "syn-nonerror-scan",
+            "--out-dir",
+            str(tmp_path),
         ],
         cwd=ROOT,
         capture_output=True,
@@ -143,9 +173,7 @@ def test_malformed_log_is_an_honest_false_negative():
     detection = next(c for c in checks if c["check"] == "detection")
     assert detection["passed"] is False
     assert analysis["exception_type"] is None
-    assert runner.is_detected(
-        runner.parsers.parse_log(log)
-    ) is False
+    assert runner.is_detected(runner.parsers.parse_log(log)) is False
 
 
 def test_unsupported_format_misses_gracefully_without_false_positive():
@@ -187,6 +215,9 @@ def test_duplicate_logic_flags_matching_groups_and_cross_group_collisions():
     assert dups["groups_fully_detected"] == 2
     assert len(dups["cross_group_collisions"]) == 1
     assert dups["cross_group_collision_details"][0]["members"] == [
-        "a1", "a2", "b1", "b2",
+        "a1",
+        "a2",
+        "b1",
+        "b2",
     ]
     assert dups["pass"] is False

@@ -32,6 +32,7 @@ they are reported honestly as cross-group collisions.
 Run from the repository root:
     python3 benchmarks/sources/harness/build-log-fixtures.py
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -53,19 +54,32 @@ SCENARIO_COMMIT = "8547ed91b24abe8a08eabff6f82564f9e3832a5d"
 
 MIT_DROP = {
     # Cross-parser duplicates of a kept esp/ entry (same capture text).
-    "stp/IE_10", "stp/IE_11", "stp/OPERA_25", "stp/CHROME_15",
-    "stp/CHROME_48_EVAL", "stp/FIREFOX_3", "stp/FIREFOX_7",
-    "stp/FIREFOX_14", "stp/FIREFOX_31", "stp/FIREFOX_43_EVAL",
-    "stp/SAFARI_6", "stp/SAFARI_7", "stp/SAFARI_8", "stp/SAFARI_8_EVAL",
+    "stp/IE_10",
+    "stp/IE_11",
+    "stp/OPERA_25",
+    "stp/CHROME_15",
+    "stp/CHROME_48_EVAL",
+    "stp/FIREFOX_3",
+    "stp/FIREFOX_7",
+    "stp/FIREFOX_14",
+    "stp/FIREFOX_31",
+    "stp/FIREFOX_43_EVAL",
+    "stp/SAFARI_6",
+    "stp/SAFARI_7",
+    "stp/SAFARI_8",
+    "stp/SAFARI_8_EVAL",
 }
 
 # Three genuine same-error pairs in the MIT captures. The CPython variants
 # that collide by fingerprint are NOT declared groups (known limitation:
 # chain structure / caret position are not fingerprint inputs).
 MIT_GROUPS = {
-    "esp/IE_10": "mit-ie-10", "esp/IE_11": "mit-ie-10",
-    "esp/CHROME_36": "mit-chrome-36", "stp/CHROME_36": "mit-chrome-36",
-    "stp/NODE_ANONYM": "mit-node-spaces", "stp/NODE_SPACE": "mit-node-spaces",
+    "esp/IE_10": "mit-ie-10",
+    "esp/IE_11": "mit-ie-10",
+    "esp/CHROME_36": "mit-chrome-36",
+    "stp/CHROME_36": "mit-chrome-36",
+    "stp/NODE_ANONYM": "mit-node-spaces",
+    "stp/NODE_SPACE": "mit-node-spaces",
 }
 
 # Exceptions detected among the 45 kept MIT captures, read from each fixture's
@@ -86,11 +100,15 @@ MIT_EXPECTED = {
     "stp/CHROME_36": ("Error", "other", "file.js"),
     "stp/CHROME_76": ("Error", "other", "<anonymous>"),
     "stp/CHROME_XX_WEBPACK": (
-        "TypeError", "type", "test.jsx?",
+        "TypeError",
+        "type",
+        "test.jsx?",
     ),
     "stp/IE_11_EVAL": ("ReferenceError", "type", "code"),
     "stp/CHROME_48_BLOB": (
-        "Error", "other", "abfc40e9-4742-44ed-9dcd-af8f99a29379",
+        "Error",
+        "other",
+        "abfc40e9-4742-44ed-9dcd-af8f99a29379",
     ),
     "stp/ANDROID_REACT_NATIVE": ("Error", "other", "GpsMonitorScene.js"),
 }
@@ -132,37 +150,73 @@ SCENARIOS = {
     "econnrefused": ("javascript", "Error", "network", "econnrefused.js", 1),
     "group": ("python", "ExceptionGroup", None, "group.py", 2),
     "group_nested_chained": (
-        "python", "RuntimeError", "runtime", "group_nested_chained.py", 5,
+        "python",
+        "RuntimeError",
+        "runtime",
+        "group_nested_chained.py",
+        5,
     ),
     "httpx_connect": ("python", "ConnectError", "network", "default.py", 21),
     "note": ("python", "ValueError", "validation", "note.py", 1),
     "pydantic_validation": (
-        "python", "ValidationError", "validation", "pydantic_validation.py", 2,
+        "python",
+        "ValidationError",
+        "validation",
+        "pydantic_validation.py",
+        2,
     ),
     "socket_timeout": ("python", "TimeoutError", "network", "socket_timeout.py", 1),
     "sqlalchemy_operational": (
-        "python", "OperationalError", "database", "base.py", 11,
+        "python",
+        "OperationalError",
+        "database",
+        "base.py",
+        11,
     ),
     "sqlite_integrity": (
-        "python", "IntegrityError", "database", "sqlite_integrity.py", 1,
+        "python",
+        "IntegrityError",
+        "database",
+        "sqlite_integrity.py",
+        1,
     ),
     "sqlite_operational": (
-        "python", "OperationalError", "database", "sqlite_operational.py", 1,
+        "python",
+        "OperationalError",
+        "database",
+        "sqlite_operational.py",
+        1,
     ),
     "syntax": ("python", "SyntaxError", "syntax", "syntax.py", 1),
     "syntax_error": ("javascript", "SyntaxError", "syntax", "syntax_error.js", 1),
     "throw_in_setTimeout": (
-        "javascript", "RangeError", "runtime", "throw_in_setTimeout.js", 1,
+        "javascript",
+        "RangeError",
+        "runtime",
+        "throw_in_setTimeout.js",
+        1,
     ),
     "type_in_promise": (
-        "javascript", "TypeError", "type", "type_in_promise.js", 1,
+        "javascript",
+        "TypeError",
+        "type",
+        "type_in_promise.js",
+        1,
     ),
     "uncaught_async": ("javascript", "Error", None, None, None),
     "unhandled_rejection": (
-        "javascript", "SyntaxError", "syntax", "unhandled_rejection.js", 1,
+        "javascript",
+        "SyntaxError",
+        "syntax",
+        "unhandled_rejection.js",
+        1,
     ),
     "unicode_decode": (
-        "python", "UnicodeDecodeError", "validation", "unicode_decode.py", 1,
+        "python",
+        "UnicodeDecodeError",
+        "validation",
+        "unicode_decode.py",
+        1,
     ),
 }
 
@@ -203,32 +257,33 @@ def add_mit_fixtures(entries: list[dict]) -> None:
             exc, category, top_file = MIT_EXPECTED[key]
         else:
             exc, category, top_file = None, None, None
-        entries.append({
-            "id": case_id,
-            "runner": "log",
-            "log_file": log_filename(case_id),
-            "language": "javascript" if supported else "unknown",
-            "expected_detected": supported,
-            "expected_support": supported,
-            "expected_exception": exc,
-            "expected_category": category,
-            "expected_top_file": top_file,
-            "expected_frames_min": 1 if supported else None,
-            "group": MIT_GROUPS.get(key),
-            "origin": "adapted",
-            "source_name": (
-                "error-stack-parser" if key.startswith("esp/")
-                else "stacktrace-parser"
-            ),
-            "source_url": (
-                "https://github.com/stacktracejs/error-stack-parser"
-                if key.startswith("esp/")
-                else "https://github.com/errwischt/stacktrace-parser"
-            ),
-            "source_commit": ESP_COMMIT if key.startswith("esp/") else STP_COMMIT,
-            "original_case_id": key,
-            "text": entry["text"],
-        })
+        entries.append(
+            {
+                "id": case_id,
+                "runner": "log",
+                "log_file": log_filename(case_id),
+                "language": "javascript" if supported else "unknown",
+                "expected_detected": supported,
+                "expected_support": supported,
+                "expected_exception": exc,
+                "expected_category": category,
+                "expected_top_file": top_file,
+                "expected_frames_min": 1 if supported else None,
+                "group": MIT_GROUPS.get(key),
+                "origin": "adapted",
+                "source_name": (
+                    "error-stack-parser" if key.startswith("esp/") else "stacktrace-parser"
+                ),
+                "source_url": (
+                    "https://github.com/stacktracejs/error-stack-parser"
+                    if key.startswith("esp/")
+                    else "https://github.com/errwischt/stacktrace-parser"
+                ),
+                "source_commit": ESP_COMMIT if key.startswith("esp/") else STP_COMMIT,
+                "original_case_id": key,
+                "text": entry["text"],
+            }
+        )
 
 
 def add_cpython_fixtures(entries: list[dict]) -> None:
@@ -239,28 +294,29 @@ def add_cpython_fixtures(entries: list[dict]) -> None:
         case_id = f"cpython-{key}"
         exc = ground["gt_last_exc"]
         frames_min = len(file_re.findall(pool[key]))
-        entries.append({
-            "id": case_id,
-            "runner": "log",
-            "log_file": log_filename(case_id),
-            "language": "python",
-            "expected_detected": True,
-            "expected_support": True,
-            "expected_exception": exc,
-            "expected_category": CPYTHON_CATEGORY.get(exc) if exc else None,
-            "expected_top_file": ground["gt_first_file"],
-            "expected_frames_min": frames_min,
-            "group": None,
-            "origin": "adapted",
-            "source_name": "cpython-test-traceback",
-            "source_url": (
-                "https://github.com/python/cpython/blob/main/"
-                "Lib/test/test_traceback.py"
-            ),
-            "source_commit": CPYTHON_COMMIT,
-            "original_case_id": key,
-            "text": pool[key],
-        })
+        entries.append(
+            {
+                "id": case_id,
+                "runner": "log",
+                "log_file": log_filename(case_id),
+                "language": "python",
+                "expected_detected": True,
+                "expected_support": True,
+                "expected_exception": exc,
+                "expected_category": CPYTHON_CATEGORY.get(exc) if exc else None,
+                "expected_top_file": ground["gt_first_file"],
+                "expected_frames_min": frames_min,
+                "group": None,
+                "origin": "adapted",
+                "source_name": "cpython-test-traceback",
+                "source_url": (
+                    "https://github.com/python/cpython/blob/main/Lib/test/test_traceback.py"
+                ),
+                "source_commit": CPYTHON_COMMIT,
+                "original_case_id": key,
+                "text": pool[key],
+            }
+        )
 
 
 def add_scenario_fixtures(entries: list[dict]) -> None:
@@ -268,56 +324,60 @@ def add_scenario_fixtures(entries: list[dict]) -> None:
     for key, capture in captures.items():
         language, exc, category, top_file, frames_min = SCENARIOS[key]
         case_id = f"scenario-{key}"
-        entries.append({
-            "id": case_id,
-            "runner": "log",
-            "log_file": log_filename(case_id),
-            "language": language,
-            "expected_detected": True,
-            "expected_support": True,
-            "expected_exception": exc,
-            "expected_category": category,
-            "expected_top_file": top_file,
-            "expected_frames_min": frames_min,
-            "group": None,
-            "origin": "reproduced",
-            "source_name": "traceback-scenarios",
-            "source_url": (
-                "https://github.com/ShervinBabaei2007/Traceback/"
-                "tree/main/benchmarks/sources/scenarios"
-            ),
-            "source_commit": SCENARIO_COMMIT,
-            "original_case_id": key,
-            "text": capture["stderr"],
-        })
+        entries.append(
+            {
+                "id": case_id,
+                "runner": "log",
+                "log_file": log_filename(case_id),
+                "language": language,
+                "expected_detected": True,
+                "expected_support": True,
+                "expected_exception": exc,
+                "expected_category": category,
+                "expected_top_file": top_file,
+                "expected_frames_min": frames_min,
+                "group": None,
+                "origin": "reproduced",
+                "source_name": "traceback-scenarios",
+                "source_url": (
+                    "https://github.com/ShervinBabaei2007/Traceback/"
+                    "tree/main/benchmarks/sources/scenarios"
+                ),
+                "source_commit": SCENARIO_COMMIT,
+                "original_case_id": key,
+                "text": capture["stderr"],
+            }
+        )
 
 
 def add_synthetic_fixtures(entries: list[dict]) -> None:
     fixtures = json.loads((SOURCES / "synthetic-fixtures.json").read_text())
     for key, item in fixtures.items():
-        entries.append({
-            "id": key,
-            "runner": "log",
-            "log_file": log_filename(key),
-            "language": item["language"],
-            "expected_detected": item["expected_detected"],
-            "expected_support": item["expected_support"],
-            "expected_exception": item["expected_exception"],
-            "expected_category": item["expected_category"],
-            "expected_top_file": item["expected_top_file"],
-            "expected_frames_min": item["expected_frames_min"],
-            "group": item["group"],
-            "origin": "synthetic",
-            "source_name": "traceback-synthetic",
-            "source_url": (
-                "https://github.com/ShervinBabaei2007/Traceback/"
-                "tree/main/benchmarks/sources/harness/build-synthetic.py"
-            ),
-            "source_commit": SCENARIO_COMMIT,
-            "original_case_id": key,
-            "coverage": item["coverage"],
-            "text": item["text"],
-        })
+        entries.append(
+            {
+                "id": key,
+                "runner": "log",
+                "log_file": log_filename(key),
+                "language": item["language"],
+                "expected_detected": item["expected_detected"],
+                "expected_support": item["expected_support"],
+                "expected_exception": item["expected_exception"],
+                "expected_category": item["expected_category"],
+                "expected_top_file": item["expected_top_file"],
+                "expected_frames_min": item["expected_frames_min"],
+                "group": item["group"],
+                "origin": "synthetic",
+                "source_name": "traceback-synthetic",
+                "source_url": (
+                    "https://github.com/ShervinBabaei2007/Traceback/"
+                    "tree/main/benchmarks/sources/harness/build-synthetic.py"
+                ),
+                "source_commit": SCENARIO_COMMIT,
+                "original_case_id": key,
+                "coverage": item["coverage"],
+                "text": item["text"],
+            }
+        )
 
 
 def leakage_key(entry: dict) -> str:
@@ -346,7 +406,8 @@ def leakage_key(entry: dict) -> str:
             if case_id.startswith(prefix):
                 return prefix.rstrip("-")
     if entry["origin"] == "reproduced" and case_id in (
-        "scenario-group", "scenario-group_nested_chained",
+        "scenario-group",
+        "scenario-group_nested_chained",
     ):
         return "scenario-groups"
     return f"case:{case_id}"
@@ -360,11 +421,11 @@ def assign_splits(entries: list[dict], targets: dict[str, int]) -> None:
 
     for origin, target in targets.items():
         origin_units = {
-            key: members for key, members in units.items()
-            if members[0]["origin"] == origin
+            key: members for key, members in units.items() if members[0]["origin"] == origin
         }
         ordered = sorted(
-            origin_units, key=lambda key: hashlib.sha256(key.encode()).hexdigest(),
+            origin_units,
+            key=lambda key: hashlib.sha256(key.encode()).hexdigest(),
         )
         chosen: set[str] = set()
         count = 0
@@ -398,11 +459,14 @@ def main() -> None:
     add_synthetic_fixtures(new_entries)
     assert len(new_entries) == 165, f"expected 165 new fixtures, found {len(new_entries)}"
 
-    assign_splits(new_entries, {
-        "adapted": 24,  # 9 MIT + 15 CPython target
-        "reproduced": 4,
-        "synthetic": 5,
-    })
+    assign_splits(
+        new_entries,
+        {
+            "adapted": 24,  # 9 MIT + 15 CPython target
+            "reproduced": 4,
+            "synthetic": 5,
+        },
+    )
 
     LOGS.mkdir(parents=True, exist_ok=True)
     for entry in new_entries:
