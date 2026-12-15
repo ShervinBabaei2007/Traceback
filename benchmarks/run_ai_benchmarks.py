@@ -526,6 +526,7 @@ def write_markdown(report: dict, path: Path) -> None:
         f"- **Cases:** {summary['attempted']} selected from the 186-case deterministic dataset",
         *(
             [
+                f"- **Scoring commit:** {report['scoring_commit']}",
                 f"- **Re-scored (UTC):** {report['rescored_utc']}",
                 f"- **Re-scored from:** `{report['rescored_from']}` "
                 "(stored raw responses; no new model calls)",
@@ -823,7 +824,7 @@ def main() -> None:
 
     report = {
         "started_utc": prior["started_utc"] if prior else started,
-        "git_commit": rb.git_commit(),
+        "git_commit": prior["git_commit"] if prior else rb.git_commit(),
         "environment": prior["environment"]
         if prior
         else (
@@ -850,6 +851,7 @@ def main() -> None:
         "cases": rows,
     }
     if prior:
+        report["scoring_commit"] = rb.git_commit()
         report["rescored_utc"] = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
         report["rescored_from"] = args.rescore.name
         report["rescoring_note"] = (
