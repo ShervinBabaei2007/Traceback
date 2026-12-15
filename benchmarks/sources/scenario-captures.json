@@ -1,0 +1,122 @@
+{
+ "chained_during": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/chained_during.py\", line 3, in <module>\n    int(\"abc\")\n    ~~~^^^^^^^\nValueError: invalid literal for int() with base 10: 'abc'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/chained_during.py\", line 5, in <module>\n    raise RuntimeError(\"cleanup failed\")\nRuntimeError: cleanup failed\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "chained_from": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/chained_from.py\", line 7, in outer\n    inner()\n    ~~~~~^^\n  File \"/app/scenarios/chained_from.py\", line 3, in inner\n    raise ValueError(\"first failure\")\nValueError: first failure\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/chained_from.py\", line 11, in <module>\n    outer()\n    ~~~~~^^\n  File \"/app/scenarios/chained_from.py\", line 9, in outer\n    raise TypeError(\"second failure\") from exc\nTypeError: second failure\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "deep_recursion": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/deep_recursion.py\", line 8, in <module>\n    deep(0)\n    ~~~~^^^\n  File \"/app/scenarios/deep_recursion.py\", line 6, in deep\n    return deep(n + 1)\n  File \"/app/scenarios/deep_recursion.py\", line 6, in deep\n    return deep(n + 1)\n  File \"/app/scenarios/deep_recursion.py\", line 6, in deep\n    return deep(n + 1)\n  [Previous line repeated 56 more times]\nRecursionError: maximum recursion depth exceeded\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "econnrefused": {
+  "exit": 1,
+  "stderr": "/app/scenarios/econnrefused.js:4\nsock.on(\"error\", () => { throw new Error(\"should not happen\"); });\n                         ^\n\nError: should not happen\n    at Socket.<anonymous> (/app/scenarios/econnrefused.js:4:32)\n    at Socket.emit (node:events:514:20)\n    at emitErrorNT (node:internal/streams/destroy:170:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "group": {
+  "exit": 1,
+  "stderr": "  + Exception Group Traceback (most recent call last):\n  |   File \"/app/scenarios/group.py\", line 2, in <module>\n  |     raise ExceptionGroup(\"batch failed\", [ValueError(\"bad value\"), TypeError(\"bad type\")])\n  | ExceptionGroup: batch failed (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | ValueError: bad value\n    +---------------- 2 ----------------\n    | TypeError: bad type\n    +------------------------------------\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "group_nested_chained": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/group_nested_chained.py\", line 7, in mid\n    leaf()\n    ~~~~^^\n  File \"/app/scenarios/group_nested_chained.py\", line 3, in leaf\n    raise KeyError(\"missing\")\nKeyError: 'missing'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/group_nested_chained.py\", line 12, in <module>\n    mid()\n    ~~~^^\n  File \"/app/scenarios/group_nested_chained.py\", line 9, in mid\n    raise ValueError(\"converted\") from exc\nValueError: converted\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/group_nested_chained.py\", line 14, in <module>\n    raise RuntimeError(\"outer\") from exc\nRuntimeError: outer\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "httpx_connect": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_transports/default.py\", line 101, in map_httpcore_exceptions\n    yield\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_transports/default.py\", line 250, in handle_request\n    resp = self._pool.handle_request(req)\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py\", line 256, in handle_request\n    raise exc from None\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py\", line 236, in handle_request\n    response = connection.handle_request(\n        pool_request.request\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_sync/connection.py\", line 101, in handle_request\n    raise exc\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_sync/connection.py\", line 78, in handle_request\n    stream = self._connect(request)\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_sync/connection.py\", line 124, in _connect\n    stream = self._network_backend.connect_tcp(**kwargs)\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_backends/sync.py\", line 207, in connect_tcp\n    with map_exceptions(exc_map):\n         ~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/usr/lib/python3.14/contextlib.py\", line 162, in __exit__\n    self.gen.throw(value)\n    ~~~~~~~~~~~~~~^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpcore/_exceptions.py\", line 14, in map_exceptions\n    raise to_exc(exc) from exc\nhttpcore.ConnectError: [Errno 111] Connection refused\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/httpx_connect.py\", line 11, in <module>\n    httpx.get(f\"http://127.0.0.1:{port}/health\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n        \"GET\",\n    ...<9 lines>...\n        trust_env=trust_env,\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_api.py\", line 109, in request\n    return client.request(\n           ~~~~~~~~~~~~~~^\n        method=method,\n        ^^^^^^^^^^^^^^\n    ...<8 lines>...\n        follow_redirects=follow_redirects,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_client.py\", line 825, in request\n    return self.send(request, auth=auth, follow_redirects=follow_redirects)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_client.py\", line 914, in send\n    response = self._send_handling_auth(\n        request,\n    ...<2 lines>...\n        history=[],\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_client.py\", line 942, in _send_handling_auth\n    response = self._send_handling_redirects(\n        request,\n        follow_redirects=follow_redirects,\n        history=history,\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_client.py\", line 979, in _send_handling_redirects\n    response = self._send_single_request(request)\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_client.py\", line 1014, in _send_single_request\n    response = transport.handle_request(request)\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_transports/default.py\", line 249, in handle_request\n    with map_httpcore_exceptions():\n         ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/contextlib.py\", line 162, in __exit__\n    self.gen.throw(value)\n    ~~~~~~~~~~~~~~^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx.ConnectError: [Errno 111] Connection refused\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "note": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/note.py\", line 3, in <module>\n    int(\"abc\")\n    ~~~^^^^^^^\nValueError: invalid literal for int() with base 10: 'abc'\nwhile parsing user config\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "pydantic_validation": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/pydantic_validation.py\", line 7, in <module>\n    User(age=\"not-a-number\")\n    ~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/pydantic/main.py\", line 280, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 1 validation error for User\nage\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='not-a-number', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "socket_timeout": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/socket_timeout.py\", line 24, in <module>\n    c2.recv(10)  # raises TimeoutError unhandled\n    ~~~~~~~^^^^\nTimeoutError: timed out\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "sqlalchemy_operational": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n    ~~~~~~~~~~~~~~~~~~~~~~~^\n        cursor, str_statement, effective_parameters, context\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.OperationalError: no such table: missing_table\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/app/scenarios/sqlalchemy_operational.py\", line 5, in <module>\n    conn.execute(text(\"SELECT * FROM missing_table\"))\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1494, in execute\n    return meth(\n        self,\n        distilled_parameters,\n        execution_options or NO_OPTIONS,\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py\", line 534, in _execute_on_connection\n    return connection._execute_clauseelement(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        self, distilled_params, execution_options\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1714, in _execute_clauseelement\n    ret = self._execute_context(\n        dialect,\n    ...<9 lines>...\n        param_dict=param_dict,\n    )\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1868, in _execute_context\n    return self._exec_single_context(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        dialect, context, statement, parameters\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1996, in _exec_single_context\n    self._handle_dbapi_exception(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        e, str_statement, effective_parameters, cursor, context\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 2351, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n    ~~~~~~~~~~~~~~~~~~~~~~~^\n        cursor, str_statement, effective_parameters, context\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/bench/Projects/Traceback/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nsqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: missing_table\n[SQL: SELECT * FROM missing_table]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "sqlite_integrity": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/sqlite_integrity.py\", line 6, in <module>\n    con.execute(\"INSERT INTO u (name) VALUES ('a')\")\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.IntegrityError: UNIQUE constraint failed: u.name\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "sqlite_operational": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/sqlite_operational.py\", line 4, in <module>\n    con.execute(\"SELECT * FROM missing_table\")\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.OperationalError: no such table: missing_table\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "syntax": {
+  "exit": 1,
+  "stderr": "  File \"/app/scenarios/syntax.py\", line 1\n    def f(:\n          ^\nSyntaxError: invalid syntax\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "syntax_error": {
+  "exit": 1,
+  "stderr": "/app/scenarios/syntax_error.js:1\nconst x = ;\n          ^\n\nSyntaxError: Unexpected token ';'\n    at wrapSafe (node:internal/modules/cjs/loader:1900:18)\n    at Module._compile (node:internal/modules/cjs/loader:1942:20)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "throw_in_setTimeout": {
+  "exit": 1,
+  "stderr": "/app/scenarios/throw_in_setTimeout.js:3\n  throw new RangeError(\"out of range in timer\");\n  ^\n\nRangeError: out of range in timer\n    at Timeout._onTimeout (/app/scenarios/throw_in_setTimeout.js:3:9)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "type_in_promise": {
+  "exit": 1,
+  "stderr": "/app/scenarios/type_in_promise.js:4\n  return obj.missing;\n             ^\n\nTypeError: Cannot read properties of null (reading 'missing')\n    at /app/scenarios/type_in_promise.js:4:14\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "uncaught_async": {
+  "exit": 1,
+  "stderr": "node:internal/process/promises:324\n    triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\n[Error: ENOENT: no such file or directory, open '/definitely/missing/file.txt'] {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/definitely/missing/file.txt'\n}\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "unhandled_rejection": {
+  "exit": 1,
+  "stderr": "<anonymous_script>:1\n{bad json\n ^\n\nSyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n    at JSON.parse (<anonymous>)\n    at load (/app/scenarios/unhandled_rejection.js:3:15)\n    at Object.<anonymous> (/app/scenarios/unhandled_rejection.js:5:1)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0\n",
+  "stdout": "",
+  "timeout": false
+ },
+ "unicode_decode": {
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/app/scenarios/unicode_decode.py\", line 1, in <module>\n    b\"\\xff\\xfe\".decode(\"utf-8\")\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n",
+  "stdout": "",
+  "timeout": false
+ }
+}

@@ -1,0 +1,71 @@
+UNSUPPORTED esp/OPERA_854                                 lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=validation
+UNSUPPORTED esp/OPERA_902                                 lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=validation
+UNSUPPORTED esp/OPERA_927                                 lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=validation
+UNSUPPORTED esp/OPERA_964                                 lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+UNSUPPORTED esp/OPERA_10                                  lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+UNSUPPORTED esp/OPERA_11                                  lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+UNSUPPORTED esp/OPERA_12                                  lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+TYPED       esp/OPERA_25                                  lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+TYPED       esp/CHROME_15                                 lang=javascript type=TypeError       frames= 4 top_file=http://path/to/file.js                   det=True cat=type
+BARE        esp/CHROME_36                                 lang=javascript type=None            frames= 2 top_file=http://localhost:8080/file.js            det=False cat=other
+BARE        esp/CHROME_46                                 lang=javascript type=None            frames= 2 top_file=http://localhost:8080/file.js            det=False cat=other
+BARE        esp/CHROME_48_NESTED_EVAL                     lang=javascript type=None            frames= 5 top_file=<anonymous>                              det=False cat=other
+UNSUPPORTED esp/FIREFOX_3                                 lang=javascript type=None            frames= 7 top_file=)@http://127.0.0.1:8000/js/stacktrace.js det=False cat=other
+UNSUPPORTED esp/FIREFOX_7                                 lang=javascript type=None            frames= 7 top_file=()@file:///G:/js/stacktrace.js           det=False cat=other
+UNSUPPORTED esp/FIREFOX_14                                lang=javascript type=None            frames= 3 top_file=@http://path/to/file.js                  det=False cat=other
+UNSUPPORTED esp/FIREFOX_31                                lang=javascript type=None            frames= 2 top_file=foo@http://path/to/file.js               det=False cat=other
+UNSUPPORTED esp/FIREFOX_43_NESTED_EVAL                    lang=javascript type=None            frames= 2 top_file=speak@http://localhost:8080/file.js      det=False cat=other
+UNSUPPORTED esp/FIREFOX_43_FUNCTION_NAME_WITH_AT_SIGN     lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+UNSUPPORTED esp/FIREFOX_60_URL_WITH_AT_SIGN               lang=javascript type=None            frames= 5 top_file=http://localhost:5000/misc/@stuff/foo.js det=False cat=other
+UNSUPPORTED esp/FIREFOX_60_URL_AND_FUNCTION_NAME_WITH_AT_SIGN lang=javascript type=None            frames= 5 top_file=http://localhost:5000/misc/@stuff/foo.js det=False cat=other
+UNSUPPORTED esp/SAFARI_6                                  lang=javascript type=None            frames= 3 top_file=@http://path/to/file.js                  det=False cat=other
+UNSUPPORTED esp/SAFARI_7                                  lang=javascript type=None            frames= 3 top_file=http://path/to/file.js                   det=False cat=other
+UNSUPPORTED esp/SAFARI_8                                  lang=javascript type=None            frames= 3 top_file=http://path/to/file.js                   det=False cat=other
+UNSUPPORTED esp/SAFARI_8_EVAL                             lang=javascript type=None            frames= 2 top_file=foo@http://path/to/file.js               det=False cat=other
+UNSUPPORTED esp/SAFARI_9_NESTED_EVAL                      lang=javascript type=None            frames= 1 top_file=speak@http://localhost:8080/file.js      det=False cat=other
+UNSUPPORTED esp/IE_9                                      lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+TYPED       esp/IE_10                                     lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+TYPED       esp/IE_11                                     lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+BARE        esp/EDGE_20_NESTED_EVAL                       lang=javascript type=None            frames= 5 top_file=code                                     det=False cat=other
+BARE        esp/NODE_WITH_SPACES                          lang=javascript type=None            frames= 8 top_file=project/index.js                         det=False cat=other
+BARE        stp/NODE_12                                   lang=javascript type=None            frames= 2 top_file=/home/xyz/hack/asyncnode.js              det=False cat=other
+BARE        stp/NODE_ANONYM                               lang=javascript type=None            frames= 9 top_file=C:\projects\spect\src\index.js           det=False cat=other
+BARE        stp/NODE_SPACE                                lang=javascript type=None            frames= 9 top_file=files\spect\src\index.js                 det=False cat=other
+TYPED       stp/OPERA_25                                  lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+TYPED       stp/CHROME_15                                 lang=javascript type=TypeError       frames= 4 top_file=http://path/to/file.js                   det=True cat=type
+BARE        stp/CHROME_36                                 lang=javascript type=None            frames= 3 top_file=http://localhost:8080/file.js            det=False cat=other
+BARE        stp/CHROME_76                                 lang=javascript type=None            frames= 2 top_file=<anonymous>                              det=False cat=other
+TYPED       stp/CHROME_XX_WEBPACK                         lang=javascript type=TypeError       frames= 5 top_file=bpack:///./src/components/test/test.jsx? det=True cat=type
+UNSUPPORTED stp/FIREFOX_3                                 lang=javascript type=None            frames= 7 top_file=)@http://127.0.0.1:8000/js/stacktrace.js det=False cat=other
+UNSUPPORTED stp/FIREFOX_7                                 lang=javascript type=None            frames= 7 top_file=()@file:///G:/js/stacktrace.js           det=False cat=other
+UNSUPPORTED stp/FIREFOX_14                                lang=javascript type=None            frames= 3 top_file=@http://path/to/file.js                  det=False cat=other
+UNSUPPORTED stp/FIREFOX_31                                lang=javascript type=None            frames= 3 top_file=foo@http://path/to/file.js               det=False cat=other
+UNSUPPORTED stp/FIREFOX_43_EVAL                           lang=javascript type=None            frames= 2 top_file=speak@http://localhost:8080/file.js      det=False cat=other
+UNSUPPORTED stp/FIREFOX_44_NS_EXCEPTION                   lang=javascript type=None            frames= 3 top_file=rototype._baz/</<@http://path/to/file.js det=False cat=other
+UNSUPPORTED stp/FIREFOX_50_RESOURCE_URL                   lang=javascript type=None            frames= 3 top_file=r@resource://path/data/content/bundle.js det=False cat=other
+UNSUPPORTED stp/SAFARI_6                                  lang=javascript type=None            frames= 3 top_file=@http://path/to/file.js                  det=False cat=other
+UNSUPPORTED stp/SAFARI_7                                  lang=javascript type=None            frames= 3 top_file=http://path/to/file.js                   det=False cat=other
+UNSUPPORTED stp/SAFARI_8                                  lang=javascript type=None            frames= 3 top_file=http://path/to/file.js                   det=False cat=other
+UNSUPPORTED stp/SAFARI_8_EVAL                             lang=javascript type=None            frames= 2 top_file=foo@http://path/to/file.js               det=False cat=other
+TYPED       stp/IE_10                                     lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+TYPED       stp/IE_11                                     lang=javascript type=TypeError       frames= 3 top_file=http://path/to/file.js                   det=True cat=type
+TYPED       stp/IE_11_EVAL                                lang=javascript type=ReferenceError  frames= 3 top_file=code                                     det=True cat=type
+BARE        stp/CHROME_48_BLOB                            lang=javascript type=None            frames= 6 top_file=080/abfc40e9-4742-44ed-9dcd-af8f99a29379 det=False cat=other
+BARE        stp/CHROME_48_EVAL                            lang=javascript type=None            frames= 5 top_file=<anonymous>                              det=False cat=other
+BARE        stp/PHANTOMJS_1_19                            lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+BARE        stp/ANDROID_REACT_NATIVE                      lang=javascript type=None            frames= 8 top_file=.react/src/components/GpsMonitorScene.js det=False cat=other
+UNSUPPORTED stp/ANDROID_REACT_NATIVE_PROD                 lang=unknown    type=None            frames= 1 top_file=None                                     det=False cat=other
+UNSUPPORTED stp/IOS_REACT_NATIVE_1                        lang=javascript type=None            frames= 4 top_file=xampleFunction@/home/test/project/App.js det=False cat=other
+UNSUPPORTED stp/IOS_REACT_NATIVE_2                        lang=javascript type=None            frames=10 top_file=s@33.js                                  det=False cat=other
+
+--- fingerprint collisions across ALL entries ---
+07fc684a499f6b6c ['esp/FIREFOX_60_URL_WITH_AT_SIGN', 'esp/FIREFOX_60_URL_AND_FUNCTION_NAME_WITH_AT_SIGN']
+1566ab71350a19f7 ['stp/NODE_ANONYM', 'stp/NODE_SPACE']
+215cb4ccbc4fcbdd ['esp/OPERA_854', 'esp/OPERA_902', 'esp/OPERA_927', 'esp/OPERA_964', 'esp/OPERA_10', 'esp/OPERA_11', 'esp/OPERA_12', 'esp/FIREFOX_43_FUNCTION_NAME_WITH_AT_SIGN', 'esp/IE_9', 'stp/PHANTOMJS_1_19', 'stp/ANDROID_REACT_NATIVE_PROD']
+562cf2a845e3ca36 ['esp/FIREFOX_3', 'esp/FIREFOX_7', 'stp/FIREFOX_3', 'stp/FIREFOX_7']
+88babcfc5d202d4b ['esp/FIREFOX_14', 'esp/FIREFOX_31', 'esp/FIREFOX_43_NESTED_EVAL', 'esp/SAFARI_6', 'esp/SAFARI_7', 'esp/SAFARI_8', 'esp/SAFARI_8_EVAL', 'esp/SAFARI_9_NESTED_EVAL', 'stp/FIREFOX_14', 'stp/FIREFOX_31', 'stp/FIREFOX_43_EVAL', 'stp/FIREFOX_44_NS_EXCEPTION', 'stp/SAFARI_6', 'stp/SAFARI_7', 'stp/SAFARI_8', 'stp/SAFARI_8_EVAL']
+92db860e4a897ca6 ['esp/OPERA_25', 'stp/OPERA_25']
+d010f22572e51a9e ['esp/IE_10', 'esp/IE_11', 'stp/IE_10', 'stp/IE_11']
+d8ac8048fa579155 ['esp/CHROME_15', 'stp/CHROME_15']
+dbee7bc0c1ed74e9 ['esp/CHROME_36', 'stp/CHROME_36']
+fab0e5fdc7cdf280 ['esp/CHROME_48_NESTED_EVAL', 'stp/CHROME_48_EVAL']

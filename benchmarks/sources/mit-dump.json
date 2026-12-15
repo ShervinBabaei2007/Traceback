@@ -1,0 +1,356 @@
+{
+  "esp/OPERA_854": {
+    "name": null,
+    "message": "Statement on line 44: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 44 of linked script http://path/to/file.js\n    this.undef();\n  Line 31 of linked script http://path/to/file.js\n    ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js\n    var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js\n    printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js\n    bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js\n    bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n    foo();\n",
+    "fileName": null,
+    "text": "Statement on line 44: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 44 of linked script http://path/to/file.js\n    this.undef();\n  Line 31 of linked script http://path/to/file.js\n    ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js\n    var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js\n    printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js\n    bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js\n    bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n    foo();\n"
+  },
+  "esp/OPERA_902": {
+    "name": null,
+    "message": "Statement on line 44: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 44 of linked script http://path/to/file.js\n    this.undef();\n  Line 31 of linked script http://path/to/file.js\n    ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js\n    var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js\n    printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js\n    bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js\n    bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n    foo();\n",
+    "fileName": null,
+    "text": "Statement on line 44: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 44 of linked script http://path/to/file.js\n    this.undef();\n  Line 31 of linked script http://path/to/file.js\n    ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js\n    var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js\n    printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js\n    bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js\n    bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n    foo();\n"
+  },
+  "esp/OPERA_927": {
+    "name": null,
+    "message": "Statement on line 43: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 43 of linked script http://path/to/file.js\n    bar(n - 1);\n  Line 31 of linked script http://path/to/file.js\n    bar(2);\n  Line 18 of linked script http://path/to/file.js\n    foo();\n",
+    "fileName": null,
+    "text": "Statement on line 43: Type mismatch (usually a non-object value used where an object is required)\nBacktrace:\n  Line 43 of linked script http://path/to/file.js\n    bar(n - 1);\n  Line 31 of linked script http://path/to/file.js\n    bar(2);\n  Line 18 of linked script http://path/to/file.js\n    foo();\n"
+  },
+  "esp/OPERA_964": {
+    "name": null,
+    "message": "Statement on line 42: Type mismatch (usually non-object value supplied where object required)\nBacktrace:\n  Line 42 of linked script http://path/to/file.js\n                this.undef();\n  Line 27 of linked script http://path/to/file.js\n            ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js: In function printStackTrace\n        var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js: In function bar\n             printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js: In function bar\n           bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js: In function foo\n           bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n         foo();\n",
+    "fileName": null,
+    "text": "Statement on line 42: Type mismatch (usually non-object value supplied where object required)\nBacktrace:\n  Line 42 of linked script http://path/to/file.js\n                this.undef();\n  Line 27 of linked script http://path/to/file.js\n            ex = ex || this.createException();\n  Line 18 of linked script http://path/to/file.js: In function printStackTrace\n        var p = new printStackTrace.implementation(), result = p.run(ex);\n  Line 4 of inline#1 script in http://path/to/file.js: In function bar\n             printTrace(printStackTrace());\n  Line 7 of inline#1 script in http://path/to/file.js: In function bar\n           bar(n - 1);\n  Line 11 of inline#1 script in http://path/to/file.js: In function foo\n           bar(2);\n  Line 15 of inline#1 script in http://path/to/file.js\n         foo();\n"
+  },
+  "esp/OPERA_10": {
+    "name": null,
+    "message": "Statement on line 42: Type mismatch (usually non-object value supplied where object required)",
+    "fileName": null,
+    "text": "Statement on line 42: Type mismatch (usually non-object value supplied where object required)"
+  },
+  "esp/OPERA_11": {
+    "name": null,
+    "message": "'this.undef' is not a function",
+    "fileName": null,
+    "text": "<anonymous function: run>([arguments not available])@http://path/to/file.js:27\nbar([arguments not available])@http://domain.com:1234/path/to/file.js:18\nfoo([arguments not available])@http://domain.com:1234/path/to/file.js:11\n<anonymous function>@http://path/to/file.js:15\nError created at <anonymous function>@http://path/to/file.js:15"
+  },
+  "esp/OPERA_12": {
+    "name": null,
+    "message": "Cannot convert 'x' to object",
+    "fileName": null,
+    "text": "<anonymous function>([arguments not available])@http://localhost:8000/ExceptionLab.html:48\ndumpException3([arguments not available])@http://localhost:8000/ExceptionLab.html:46\n<anonymous function>([arguments not available])@http://localhost:8000/ExceptionLab.html:1"
+  },
+  "esp/OPERA_25": {
+    "name": "TypeError",
+    "message": "Cannot read property 'undef' of null",
+    "fileName": null,
+    "text": "TypeError: Cannot read property 'undef' of null\n    at http://path/to/file.js:47:22\n    at foo (http://path/to/file.js:52:15)\n    at bar (http://path/to/file.js:108:168)"
+  },
+  "esp/CHROME_15": {
+    "name": null,
+    "message": "Object #<Object> has no method 'undef'",
+    "fileName": null,
+    "text": "TypeError: Object #<Object> has no method 'undef'\n    at bar (http://path/to/file.js:13:17)\n    at bar (http://path/to/file.js:16:5)\n    at foo (http://path/to/file.js:20:5)\n    at http://path/to/file.js:24:4"
+  },
+  "esp/CHROME_36": {
+    "name": "Error",
+    "message": "Default error",
+    "fileName": null,
+    "text": "Error: Default error\n    at dumpExceptionError (http://localhost:8080/file.js:41:27)\n    at HTMLButtonElement.onclick (http://localhost:8080/file.js:107:146)"
+  },
+  "esp/CHROME_46": {
+    "name": "Error",
+    "message": "Default error",
+    "fileName": null,
+    "text": "Error: Default error\n    at new CustomError (http://localhost:8080/file.js:41:27)\n    at HTMLButtonElement.onclick (http://localhost:8080/file.js:107:146)"
+  },
+  "esp/CHROME_48_NESTED_EVAL": {
+    "name": "Error",
+    "message": "message string",
+    "fileName": null,
+    "text": "Error: message string\nat baz (eval at foo (eval at speak (http://localhost:8080/file.js:21:17)), <anonymous>:1:30)\nat foo (eval at speak (http://localhost:8080/file.js:21:17), <anonymous>:2:96)\nat eval (eval at speak (http://localhost:8080/file.js:21:17), <anonymous>:4:18)\nat Object.speak (http://localhost:8080/file.js:21:17)\nat http://localhost:8080/file.js:31:13\n"
+  },
+  "esp/FIREFOX_3": {
+    "name": "TypeError",
+    "message": "this.undef is not a function",
+    "fileName": "http://127.0.0.1:8000/js/stacktrace.js",
+    "text": "()@http://127.0.0.1:8000/js/stacktrace.js:44\n(null)@http://127.0.0.1:8000/js/stacktrace.js:31\nprintStackTrace()@http://127.0.0.1:8000/js/stacktrace.js:18\nbar(1)@http://127.0.0.1:8000/js/file.js:13\nbar(2)@http://127.0.0.1:8000/js/file.js:16\nfoo()@http://127.0.0.1:8000/js/file.js:20\n@http://127.0.0.1:8000/js/file.js:24\n"
+  },
+  "esp/FIREFOX_7": {
+    "name": null,
+    "message": null,
+    "fileName": "file:///G:/js/stacktrace.js",
+    "text": "()@file:///G:/js/stacktrace.js:44\n(null)@file:///G:/js/stacktrace.js:31\nprintStackTrace()@file:///G:/js/stacktrace.js:18\nbar(1)@file:///G:/js/file.js:13\nbar(2)@file:///G:/js/file.js:16\nfoo()@file:///G:/js/file.js:20\n@file:///G:/js/file.js:24\n"
+  },
+  "esp/FIREFOX_14": {
+    "name": null,
+    "message": "x is null",
+    "fileName": "http://path/to/file.js",
+    "text": "@http://path/to/file.js:48\ndumpException3@http://path/to/file.js:52\nonclick@http://path/to/file.js:1\n"
+  },
+  "esp/FIREFOX_31": {
+    "name": "Error",
+    "message": "Default error",
+    "fileName": "http://path/to/file.js",
+    "text": "foo@http://path/to/file.js:41:13\nbar@http://path/to/file.js:1:1\n"
+  },
+  "esp/FIREFOX_43_NESTED_EVAL": {
+    "name": null,
+    "message": "message string",
+    "fileName": "http://localhost:8080/file.js line 25 > eval line 2 > eval",
+    "text": "baz@http://localhost:8080/file.js line 26 > eval line 2 > eval:1:30\nfoo@http://localhost:8080/file.js line 26 > eval:2:96\n@http://localhost:8080/file.js line 26 > eval:4:18\nspeak@http://localhost:8080/file.js:26:17\n@http://localhost:8080/file.js:33:9"
+  },
+  "esp/FIREFOX_43_FUNCTION_NAME_WITH_AT_SIGN": {
+    "name": "Error",
+    "message": "Dummy error",
+    "fileName": "Scratchpad/1",
+    "text": "obj[\"@fn\"]@Scratchpad/1:10:29\n@Scratchpad/1:11:1\n"
+  },
+  "esp/FIREFOX_60_URL_WITH_AT_SIGN": {
+    "name": "Error",
+    "message": "culprit",
+    "fileName": "http://localhost:5000/misc/@stuff/foo.js",
+    "text": "who@http://localhost:5000/misc/@stuff/foo.js:3:9\nwhat@http://localhost:5000/misc/@stuff/foo.js:6:3\nwhere@http://localhost:5000/misc/@stuff/foo.js:9:3\nwhy@http://localhost:5000/misc/@stuff/foo.js:12:3\n@http://localhost:5000/misc/@stuff/foo.js:15:1\n"
+  },
+  "esp/FIREFOX_60_URL_AND_FUNCTION_NAME_WITH_AT_SIGN": {
+    "name": "Error",
+    "message": "culprit",
+    "fileName": "http://localhost:5000/misc/@stuff/foo.js",
+    "text": "obj[\"@who\"]@http://localhost:5000/misc/@stuff/foo.js:4:9\nwhat@http://localhost:5000/misc/@stuff/foo.js:8:3\nwhere@http://localhost:5000/misc/@stuff/foo.js:11:3\nwhy@http://localhost:5000/misc/@stuff/foo.js:14:3\n@http://localhost:5000/misc/@stuff/foo.js:17:1\n"
+  },
+  "esp/SAFARI_6": {
+    "name": null,
+    "message": "'null' is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "@http://path/to/file.js:48\ndumpException3@http://path/to/file.js:52\nonclick@http://path/to/file.js:82\n[native code]"
+  },
+  "esp/SAFARI_7": {
+    "name": "TypeError",
+    "message": "'null' is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "http://path/to/file.js:48:22\nfoo@http://path/to/file.js:52:15\nbar@http://path/to/file.js:108:107"
+  },
+  "esp/SAFARI_8": {
+    "name": "TypeError",
+    "message": "null is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "http://path/to/file.js:47:22\nfoo@http://path/to/file.js:52:15\nbar@http://path/to/file.js:108:23"
+  },
+  "esp/SAFARI_8_EVAL": {
+    "name": "ReferenceError",
+    "message": "Can't find variable: getExceptionProps",
+    "fileName": null,
+    "text": "eval code\neval@[native code]\nfoo@http://path/to/file.js:58:21\nbar@http://path/to/file.js:109:91"
+  },
+  "esp/SAFARI_9_NESTED_EVAL": {
+    "name": null,
+    "message": "message string",
+    "fileName": null,
+    "text": "baz\nfoo\neval code\neval@[native code]\nspeak@http://localhost:8080/file.js:26:21\nglobal code@http://localhost:8080/file.js:33:18"
+  },
+  "esp/IE_9": {
+    "name": null,
+    "message": "Unable to get property 'undef' of undefined or null reference",
+    "fileName": null,
+    "text": "Unable to get property 'undef' of undefined or null reference"
+  },
+  "esp/IE_10": {
+    "name": null,
+    "message": "Unable to get property 'undef' of undefined or null reference",
+    "fileName": null,
+    "text": "TypeError: Unable to get property 'undef' of undefined or null reference\n   at Anonymous function (http://path/to/file.js:48:13)\n   at foo (http://path/to/file.js:46:9)\n   at bar (http://path/to/file.js:82:1)"
+  },
+  "esp/IE_11": {
+    "name": "TypeError",
+    "message": "Unable to get property 'undef' of undefined or null reference",
+    "fileName": null,
+    "text": "TypeError: Unable to get property 'undef' of undefined or null reference\n   at Anonymous function (http://path/to/file.js:47:21)\n   at foo (http://path/to/file.js:45:13)\n   at bar (http://path/to/file.js:108:1)"
+  },
+  "esp/EDGE_20_NESTED_EVAL": {
+    "name": "Error",
+    "message": "message string",
+    "fileName": null,
+    "text": "Error: message string\n  at baz (eval code:1:18)\n  at foo (eval code:2:90)\n  at eval code (eval code:4:18)\n  at speak (http://localhost:8080/file.js:25:17)\n  at Global code (http://localhost:8080/file.js:32:9)"
+  },
+  "esp/NODE_WITH_SPACES": {
+    "name": "Error",
+    "message": "",
+    "fileName": null,
+    "text": "Error\n     at /var/app/scratch/my project/index.js:2:9\n    at Object.<anonymous> (/var/app/scratch/my project/index.js:2:9)\n    at Module._compile (internal/modules/cjs/loader.js:774:30)\n    at Object.Module._extensions..js (internal/modules/cjs/loader.js:785:10)\n    at Module.load (internal/modules/cjs/loader.js:641:32)\n    at Function.Module._load (internal/modules/cjs/loader.js:556:12)\n    at Function.Module.runMain (internal/modules/cjs/loader.js:837:10)\n    at internal/main/run_main_module.js:17:11"
+  },
+  "stp/NODE_12": {
+    "name": "Error",
+    "message": "Just an Exception",
+    "fileName": null,
+    "text": "Error: Just an Exception\n    at promiseMe (/home/xyz/hack/asyncnode.js:11:9)\n    at async main (/home/xyz/hack/asyncnode.js:15:13)"
+  },
+  "stp/NODE_ANONYM": {
+    "name": "Error",
+    "message": "",
+    "fileName": null,
+    "text": "Error\n    at Spect.get (C:\\projects\\spect\\src\\index.js:161:26)\n    at Object.get (C:\\projects\\spect\\src\\index.js:43:36)\n    at <anonymous>\n    at (anonymous function).then (C:\\projects\\spect\\src\\index.js:165:33)\n    at process.runNextTicks [as _tickCallback] (internal/process/task_queues.js:52:5)\n    at C:\\projects\\spect\\node_modules\\esm\\esm.js:1:34535\n    at C:\\projects\\spect\\node_modules\\esm\\esm.js:1:34176\n    at process.<anonymous> (C:\\projects\\spect\\node_modules\\esm\\esm.js:1:34506)\n    at Function.<anonymous> (C:\\projects\\spect\\node_modules\\esm\\esm.js:1:296856)\n    at Function.<anonymous> (C:\\projects\\spect\\node_modules\\esm\\esm.js:1:296555)"
+  },
+  "stp/NODE_SPACE": {
+    "name": "Error",
+    "message": "",
+    "fileName": null,
+    "text": "Error\n    at Spect.get (C:\\project files\\spect\\src\\index.js:161:26)\n    at Object.get (C:\\project files\\spect\\src\\index.js:43:36)\n    at <anonymous>\n    at (anonymous function).then (C:\\project files\\spect\\src\\index.js:165:33)\n    at process.runNextTicks [as _tickCallback] (internal/process/task_queues.js:52:5)\n    at C:\\project files\\spect\\node_modules\\esm\\esm.js:1:34535\n    at C:\\project files\\spect\\node_modules\\esm\\esm.js:1:34176\n    at process.<anonymous> (C:\\project files\\spect\\node_modules\\esm\\esm.js:1:34506)\n    at Function.<anonymous> (C:\\project files\\spect\\node_modules\\esm\\esm.js:1:296856)\n    at Function.<anonymous> (C:\\project files\\spect\\node_modules\\esm\\esm.js:1:296555)"
+  },
+  "stp/OPERA_25": {
+    "name": "TypeError",
+    "message": "Cannot read property 'undef' of null",
+    "fileName": null,
+    "text": "TypeError: Cannot read property 'undef' of null\n    at http://path/to/file.js:47:22\n    at foo (http://path/to/file.js:52:15)\n    at bar (http://path/to/file.js:108:168)"
+  },
+  "stp/CHROME_15": {
+    "name": null,
+    "message": "Object #<Object> has no method 'undef'",
+    "fileName": null,
+    "text": "TypeError: Object #<Object> has no method 'undef'\n    at bar (http://path/to/file.js:13:17)\n    at bar (http://path/to/file.js:16:5)\n    at foo (http://path/to/file.js:20:5)\n    at http://path/to/file.js:24:4"
+  },
+  "stp/CHROME_36": {
+    "name": "Error",
+    "message": "Default error",
+    "fileName": null,
+    "text": "Error: Default error\n    at dumpExceptionError (http://localhost:8080/file.js:41:27)\n    at HTMLButtonElement.onclick (http://localhost:8080/file.js:107:146)\n    at I.e.fn.(anonymous function) [as index] (http://localhost:8080/file.js:10:3651)"
+  },
+  "stp/CHROME_76": {
+    "name": "Error",
+    "message": "BEEP BEEP",
+    "fileName": null,
+    "text": "Error: BEEP BEEP\n    at bar (<anonymous>:8:9)\n    at async foo (<anonymous>:2:3)"
+  },
+  "stp/CHROME_XX_WEBPACK": {
+    "name": "TypeError",
+    "message": "Cannot read property 'error' of undefined",
+    "fileName": null,
+    "text": "TypeError: Cannot read property 'error' of undefined\n   at TESTTESTTEST.eval(webpack:///./src/components/test/test.jsx?:295:108)\n   at TESTTESTTEST.render(webpack:///./src/components/test/test.jsx?:272:32)\n   at TESTTESTTEST.tryRender(webpack:///./~/react-transform-catch-errors/lib/index.js?:34:31)\n   at TESTTESTTEST.proxiedMethod(webpack:///./~/react-proxy/modules/createPrototypeProxy.js?:44:30)\n   at Module../pages/index.js (C:\\root\\server\\development\\pages\\index.js:182:7)"
+  },
+  "stp/FIREFOX_3": {
+    "name": "TypeError",
+    "message": "this.undef is not a function",
+    "fileName": "http://127.0.0.1:8000/js/stacktrace.js",
+    "text": "()@http://127.0.0.1:8000/js/stacktrace.js:44\n(null)@http://127.0.0.1:8000/js/stacktrace.js:31\nprintStackTrace()@http://127.0.0.1:8000/js/stacktrace.js:18\nbar(1)@http://127.0.0.1:8000/js/file.js:13\nbar(2)@http://127.0.0.1:8000/js/file.js:16\nfoo()@http://127.0.0.1:8000/js/file.js:20\n@http://127.0.0.1:8000/js/file.js:24\n"
+  },
+  "stp/FIREFOX_7": {
+    "name": null,
+    "message": null,
+    "fileName": "file:///G:/js/stacktrace.js",
+    "text": "()@file:///G:/js/stacktrace.js:44\n(null)@file:///G:/js/stacktrace.js:31\nprintStackTrace()@file:///G:/js/stacktrace.js:18\nbar(1)@file:///G:/js/file.js:13\nbar(2)@file:///G:/js/file.js:16\nfoo()@file:///G:/js/file.js:20\n@file:///G:/js/file.js:24\n"
+  },
+  "stp/FIREFOX_14": {
+    "name": null,
+    "message": "x is null",
+    "fileName": "http://path/to/file.js",
+    "text": "@http://path/to/file.js:48\ndumpException3@http://path/to/file.js:52\nonclick@http://path/to/file.js:1\n"
+  },
+  "stp/FIREFOX_31": {
+    "name": "Error",
+    "message": "Default error",
+    "fileName": "http://path/to/file.js",
+    "text": "foo@http://path/to/file.js:41:13\nbar@http://path/to/file.js:1:1\n.plugin/e.fn[c]/<@http://path/to/file.js:1:1\n"
+  },
+  "stp/FIREFOX_43_EVAL": {
+    "name": null,
+    "message": "message string",
+    "fileName": "http://localhost:8080/file.js line 25 > eval line 2 > eval",
+    "text": "baz@http://localhost:8080/file.js line 26 > eval line 2 > eval:1:30\nfoo@http://localhost:8080/file.js line 26 > eval:2:96\n@http://localhost:8080/file.js line 26 > eval:4:18\nspeak@http://localhost:8080/file.js:26:17\n@http://localhost:8080/file.js:33:9"
+  },
+  "stp/FIREFOX_44_NS_EXCEPTION": {
+    "name": "NS_ERROR_FAILURE",
+    "message": "",
+    "fileName": "http://path/to/file.js",
+    "text": "[2]</Bar.prototype._baz/</<@http://path/to/file.js:703:28\nApp.prototype.foo@file:///path/to/file.js:15:2\nbar@file:///path/to/file.js:20:3\n@file:///path/to/index.html:23:1\n"
+  },
+  "stp/FIREFOX_50_RESOURCE_URL": {
+    "name": "TypeError",
+    "message": "this.props.raw[this.state.dataSource].rows is undefined",
+    "fileName": "resource://path/data/content/bundle.js",
+    "text": "render@resource://path/data/content/bundle.js:5529:16\ndispatchEvent@resource://path/data/content/vendor.bundle.js:18:23028\nwrapped@resource://path/data/content/bundle.js:7270:25"
+  },
+  "stp/SAFARI_6": {
+    "name": null,
+    "message": "'null' is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "@http://path/to/file.js:48\ndumpException3@http://path/to/file.js:52\nonclick@http://path/to/file.js:82\n[native code]"
+  },
+  "stp/SAFARI_7": {
+    "name": "TypeError",
+    "message": "'null' is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "http://path/to/file.js:48:22\nfoo@http://path/to/file.js:52:15\nbar@http://path/to/file.js:108:107"
+  },
+  "stp/SAFARI_8": {
+    "name": "TypeError",
+    "message": "null is not an object (evaluating 'x.undef')",
+    "fileName": null,
+    "text": "http://path/to/file.js:47:22\nfoo@http://path/to/file.js:52:15\nbar@http://path/to/file.js:108:23"
+  },
+  "stp/SAFARI_8_EVAL": {
+    "name": "ReferenceError",
+    "message": "Can't find variable: getExceptionProps",
+    "fileName": null,
+    "text": "eval code\neval@[native code]\nfoo@http://path/to/file.js:58:21\nbar@http://path/to/file.js:109:91"
+  },
+  "stp/IE_10": {
+    "name": null,
+    "message": "Unable to get property 'undef' of undefined or null reference",
+    "fileName": null,
+    "text": "TypeError: Unable to get property 'undef' of undefined or null reference\n   at Anonymous function (http://path/to/file.js:48:13)\n   at foo (http://path/to/file.js:46:9)\n   at bar (http://path/to/file.js:82:1)"
+  },
+  "stp/IE_11": {
+    "name": "TypeError",
+    "message": "Unable to get property 'undef' of undefined or null reference",
+    "fileName": null,
+    "text": "TypeError: Unable to get property 'undef' of undefined or null reference\n   at Anonymous function (http://path/to/file.js:47:21)\n   at foo (http://path/to/file.js:45:13)\n   at bar (http://path/to/file.js:108:1)"
+  },
+  "stp/IE_11_EVAL": {
+    "name": "ReferenceError",
+    "message": "'getExceptionProps' is undefined",
+    "fileName": null,
+    "text": "ReferenceError: 'getExceptionProps' is undefined\n   at eval code (eval code:1:1)\n   at foo (http://path/to/file.js:58:17)\n   at bar (http://path/to/file.js:109:1)"
+  },
+  "stp/CHROME_48_BLOB": {
+    "name": "Error",
+    "message": "Error: test",
+    "fileName": null,
+    "text": "Error: test\n    at Error (native)\n    at s (blob:http%3A//localhost%3A8080/abfc40e9-4742-44ed-9dcd-af8f99a29379:31:29146)\n    at Object.d [as add] (blob:http%3A//localhost%3A8080/abfc40e9-4742-44ed-9dcd-af8f99a29379:31:30039)\n    at blob:http%3A//localhost%3A8080/d4eefe0f-361a-4682-b217-76587d9f712a:15:10978\n    at blob:http%3A//localhost%3A8080/abfc40e9-4742-44ed-9dcd-af8f99a29379:1:6911\n    at n.fire (blob:http%3A//localhost%3A8080/abfc40e9-4742-44ed-9dcd-af8f99a29379:7:3019)\n    at n.handle (blob:http%3A//localhost%3A8080/abfc40e9-4742-44ed-9dcd-af8f99a29379:7:2863)"
+  },
+  "stp/CHROME_48_EVAL": {
+    "name": "Error",
+    "message": "message string",
+    "fileName": null,
+    "text": "Error: message string\nat baz (eval at foo (eval at speak (http://localhost:8080/file.js:21:17)), <anonymous>:1:30)\nat foo (eval at speak (http://localhost:8080/file.js:21:17), <anonymous>:2:96)\nat eval (eval at speak (http://localhost:8080/file.js:21:17), <anonymous>:4:18)\nat Object.speak (http://localhost:8080/file.js:21:17)\nat http://localhost:8080/file.js:31:13\n"
+  },
+  "stp/PHANTOMJS_1_19": {
+    "name": null,
+    "message": null,
+    "fileName": null,
+    "text": "Error: foo\n    at file:///path/to/file.js:878\n    at foo (http://path/to/file.js:4283)\n    at http://path/to/file.js:4287"
+  },
+  "stp/ANDROID_REACT_NATIVE": {
+    "name": "Error",
+    "message": "Error: test",
+    "fileName": null,
+    "text": "Error: test\nat render(/home/username/sample-workspace/sampleapp.collect.react/src/components/GpsMonitorScene.js:78:24)\nat _renderValidatedComponentWithoutOwnerOrContext(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactCompositeComponent.js:1050:29)\nat _renderValidatedComponent(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactCompositeComponent.js:1075:15)\nat renderedElement(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactCompositeComponent.js:484:29)\nat _currentElement(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactCompositeComponent.js:346:40)\nat child(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactReconciler.js:68:25)\nat children(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/shared/stack/reconciler/ReactMultiChild.js:264:10)\nat this(/home/username/sample-workspace/sampleapp.collect.react/node_modules/react-native/Libraries/Renderer/src/renderers/native/ReactNativeBaseComponent.js:74:41)\n"
+  },
+  "stp/ANDROID_REACT_NATIVE_PROD": {
+    "name": "Error",
+    "message": "Error: test",
+    "fileName": null,
+    "text": "value@index.android.bundle:12:1917\nonPress@index.android.bundle:12:2336\ntouchableHandlePress@index.android.bundle:258:1497\n[native code]\n_performSideEffectsForTransition@index.android.bundle:252:8508\n[native code]\n_receiveSignal@index.android.bundle:252:7291\n[native code]\ntouchableHandleResponderRelease@index.android.bundle:252:4735\n[native code]\nu@index.android.bundle:79:142\ninvokeGuardedCallback@index.android.bundle:79:459\ninvokeGuardedCallbackAndCatchFirstError@index.android.bundle:79:580\nc@index.android.bundle:95:365\na@index.android.bundle:95:567\nv@index.android.bundle:146:501\ng@index.android.bundle:146:604\nforEach@[native code]\ni@index.android.bundle:149:80\nprocessEventQueue@index.android.bundle:146:1432\ns@index.android.bundle:157:88\nhandleTopLevel@index.android.bundle:157:174\nindex.android.bundle:156:572\na@index.android.bundle:93:276\nc@index.android.bundle:93:60\nperform@index.android.bundle:177:596\nbatchedUpdates@index.android.bundle:188:464\ni@index.android.bundle:176:358\ni@index.android.bundle:93:90\nu@index.android.bundle:93:150\n_receiveRootNodeIDEvent@index.android.bundle:156:544\nreceiveTouches@index.android.bundle:156:918\nvalue@index.android.bundle:29:3016\nindex.android.bundle:29:955\nvalue@index.android.bundle:29:2417\nvalue@index.android.bundle:29:927\n[native code]"
+  },
+  "stp/IOS_REACT_NATIVE_1": {
+    "name": null,
+    "message": "Error: from issue #11",
+    "fileName": null,
+    "text": "\n      _exampleFunction@/home/test/project/App.js:125:13\n      _depRunCallbacks@/home/test/project/node_modules/dep/index.js:77:45\n      tryCallTwo@/home/test/project/node_modules/react-native/node_modules/promise/lib/core.js:45:5\n      doResolve@/home/test/project/node_modules/react-native/node_modules/promise/lib/core.js:200:13\n    "
+  },
+  "stp/IOS_REACT_NATIVE_2": {
+    "name": null,
+    "message": "Error: from issue https://github.com/facebook/react-native/issues/24382#issuecomment-489404970",
+    "fileName": null,
+    "text": "s@33.js:1:531\nb@1959.js:1:1469\nonSocketClose@2932.js:1:727\nvalue@81.js:1:1505\n102.js:1:2956\nvalue@89.js:1:1247\nvalue@42.js:1:3311\n42.js:1:822\nvalue@42.js:1:2565\nvalue@42.js:1:794\nvalue@[native code]"
+  }
+}

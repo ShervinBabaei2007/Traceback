@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
 """Reproducible benchmark suite for Traceback's analysis pipeline.
 
-Runs every deliberately broken fixture program, captures its REAL traceback,
-and measures:
+Two fixture kinds are supported:
 
+1. Executable fixtures (``runner: python`` / ``node``): a deliberately broken
+   program is executed and its REAL traceback is captured from stderr.
+2. Static log fixtures (``runner: log``): a captured or constructed log file
+   is analyzed directly. Used for malformed, truncated, non-error, and
+   unsupported-format cases that cannot be produced by running a program.
+
+Measured (see benchmarks/README.md for definitions and denominators):
+
+- Error detection accuracy, false-positive and false-negative rates
 - Stack trace parsing accuracy   (language, exception type, frames)
 - Error categorization accuracy  (category matches the manifest expectation)
+- Stack frame extraction         (top frame file, minimum frame count)
 - Duplicate detection accuracy   (same-error fixtures fingerprint alike,
                                   different-error fixtures never collide)
-- Analysis latency               (parse + categorize + fingerprint)
+- Analysis latency               (parse + categorize + fingerprint;
+                                  median/P95/P99/min/max)
 - AI diagnostic accuracy         (--ai only; skipped honestly when no live
                                   server is reachable)
 - Offline behavior               (AI server unreachable -> deterministic
                                   baseline fallback, never an error)
 
-Evaluation criteria are defined in benchmarks/README.md. Results are written
-to benchmarks/results/ as JSON + Markdown. Nothing is ever fabricated: if a
-phase cannot run, the report says so.
+Results are reported for the whole dataset and separately for the ``dev``
+and frozen ``holdout`` splits. Outputs written to benchmarks/results/:
+raw per-case CSV, machine-readable JSON summary, and a Markdown report.
+Nothing is ever fabricated: if a phase cannot run, the report says so.
 
 Usage:
     python3 benchmarks/run_benchmarks.py            # deterministic phases
     python3 benchmarks/run_benchmarks.py --ai       # + live AI accuracy
     python3 benchmarks/run_benchmarks.py --only js  # filter fixture ids
+    python3 benchmarks/run_benchmarks.py --split holdout   # one split only
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import platform
 import shutil
@@ -72,9 +85,13 @@ print(json.dumps({
 """
 
 
-def load_manifest(only: str | None) -> list[dict]:
+def load_manifest(only: str | None, split: str | None) -> list[dict]:
     manifest = json.loads((FIXTURES_DIR / "manifest.json").read_text())
     fixtures = manifest["fixtures"]
+    if split:
+        fixtures = [f for f in fixtures if f.get("split", "dev") == split]
+        if not fixtures:
+            sys.exit(f"No fixtures in split {split!r}")
     if only:
         fixtures = [f for f in fixtures if only.lower() in f["id"].lower()]
         if not fixtures:
@@ -83,7 +100,19 @@ def load_manifest(only: str | None) -> list[dict]:
 
 
 def run_fixture(entry: dict) -> dict:
-    """Execute the broken program and capture its real traceback."""
+    """Produce the log text to analyze for one fixture.
+
+    Executable fixtures are run and their real stderr captured; static log
+    fixtures are read from disk. Both paths return the same shape.
+    """
+    if entry["runner"] == "log":
+        path = FIXTURES_DIR / entry["log_file"]
+        try:
+            log_text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            return {"status": "error", "reason": f"cannot read log file: {exc}", "stderr": ""}
+        return {"status": "ok", "reason": "", "stderr": log_text}
+
     path = FIXTURES_DIR / entry["file"]
     if entry["runner"] == "python":
         cmd = [sys.executable, str(path)]
@@ -106,7 +135,11 @@ def run_fixture(entry: dict) -> dict:
 
 
 def analyze_trace(log: str) -> dict:
-    """Run the deterministic pipeline and time it. Returns metrics."""
+    """Run the deterministic pipeline and time it. Returns metrics.
+
+    Latency covers the deterministic pipeline only: parse -> categorize ->
+    fingerprint. No database, network, or AI work is included.
+    """
     start = time.perf_counter()
     parsed = parsers.parse_log(log)
     category = categorizer.categorize(parsed)
@@ -124,8 +157,82 @@ def analyze_trace(log: str) -> dict:
         "frame_count": len(parsed.frames),
         "top_file": top_file,
         "top_line": top.line if top else None,
+        "detected": is_detected(parsed),
         "latency_ms": round(elapsed_ms, 2),
     }
+
+
+def is_detected(parsed) -> bool:
+    """A trace counts as 'detected' when the parsers recognised a real one.
+
+    Definition (documented in benchmarks/README.md): the parser produced an
+    exception type AND at least one frame carrying a file or line number.
+    The unstructured fallback frame (raw text only, no exception type) does
+    not count, so non-error and unsupported logs are honest misses, not
+    false detections.
+    """
+    if parsed.exception_type is None:
+        return False
+    return any(f.file or f.line for f in parsed.frames)
+
+
+# ---------------------------------------------------------------------------
+# Per-case evaluation
+# ---------------------------------------------------------------------------
+
+def evaluate_case(entry: dict, analysis: dict) -> list[dict]:
+    """Check one analyzed case against its independently declared expectations.
+
+    Every check declares itself 'applicable' only when the manifest provides
+    an expectation for it, so different failure types are never hidden behind
+    a single pass rate. Returns a list of {check, passed, expected, actual}.
+    """
+    checks: list[dict] = []
+
+    def add(name: str, applicable: bool, expected, actual) -> None:
+        if applicable:
+            checks.append({
+                "check": name,
+                "passed": expected == actual,
+                "expected": expected,
+                "actual": actual,
+            })
+
+    expected_detected = entry.get("expected_detected", True)
+    add("detection", True, expected_detected, analysis["detected"])
+
+    supported = entry.get("expected_support", True)
+    if not supported:
+        # Unsupported formats must fail gracefully: no invented exception
+        # type and no crash. This is the false-positive guard for formats
+        # outside Traceback's documented parsing scope.
+        add("graceful_unsupported", True, None, analysis["exception_type"])
+
+    if supported:
+        add("language", True, entry["language"], analysis["language"])
+        if entry.get("expected_exception"):
+            add("exception_type", True, entry["expected_exception"], analysis["exception_type"])
+        add("has_frames", True, True, analysis["frame_count"] > 0)
+        if entry.get("expected_frames_min") is not None:
+            add("frame_count_min", True, True,
+                analysis["frame_count"] >= entry["expected_frames_min"])
+        if entry.get("expected_top_file"):
+            add("top_file", True, entry["expected_top_file"], analysis["top_file"])
+        if entry.get("expected_category"):
+            add("category", True, entry["expected_category"], analysis["category"])
+
+    return checks
+
+
+def case_passed(checks: list[dict]) -> bool:
+    return all(c["passed"] for c in checks)
+
+
+def failure_reason(checks: list[dict]) -> str:
+    failed = [c for c in checks if not c["passed"]]
+    return "; ".join(
+        f"{c['check']}: expected {c['expected']!r}, got {c['actual']!r}" for c in failed
+    )
 
 
 def relevance_ok(entry: dict, result: dict) -> bool:
@@ -155,7 +262,7 @@ def run_ai_phase(results: list[dict]) -> dict:
 
     per_fixture = []
     for res in results:
-        if res["run"]["status"] != "ok":
+        if res["run"]["status"] != "ok" or not res["entry"].get("expected_exception"):
             continue
         parsed_kwargs = res["analysis"]
         start = time.perf_counter()
@@ -228,15 +335,30 @@ def run_offline_phase(results: list[dict]) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Aggregate metrics
+# ---------------------------------------------------------------------------
+
+def percentile(values: list[float], pct: float) -> float | None:
+    """Nearest-rank percentile (documented method; no numpy dependency)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    rank = max(1, min(len(ordered), round(pct / 100 * len(ordered))))
+    return round(ordered[rank - 1], 2)
+
+
 def latency_stats(values: list[float]) -> dict:
     if not values:
         return {"count": 0}
     return {
         "count": len(values),
-        "min": round(min(values), 1),
-        "median": round(statistics.median(values), 1),
-        "mean": round(statistics.mean(values), 1),
-        "max": round(max(values), 1),
+        "min": round(min(values), 2),
+        "median": round(statistics.median(values), 2),
+        "p95": percentile(values, 95),
+        "p99": percentile(values, 99),
+        "mean": round(statistics.mean(values), 2),
+        "max": round(max(values), 2),
     }
 
 
@@ -246,8 +368,23 @@ def duplicate_analysis(results: list[dict]) -> dict:
     Criteria: every declared duplicate group must share ONE fingerprint
     (recall); no two fixtures from different groups may share a fingerprint
     (precision). Fixtures with group=null are each their own group.
+
+    Fixtures declared unsupported (expected_support=false) are excluded:
+    the fingerprinter emits one shared placeholder identity for any log it
+    cannot parse, so including them would measure the placeholder rather
+    than duplicate detection. Fixtures the parser could not recognize
+    (exception_type is None) are excluded for the same reason: every
+    unparseable log collapses onto the identical placeholder identity
+    (``unknown|<no-exception>||<unknown>``), which is a fingerprinter
+    fallback artifact, not duplicate detection. Both exclusions are
+    documented in benchmarks/README.md (duplicate-metric denominators).
     """
-    ran = [r for r in results if r["run"]["status"] == "ok"]
+    ran = [
+        r for r in results
+        if r["run"]["status"] == "ok"
+        and r["entry"].get("expected_support", True)
+        and r["analysis"]["exception_type"] is not None
+    ]
 
     groups: dict[str, list[dict]] = {}
     for res in ran:
@@ -285,6 +422,124 @@ def duplicate_analysis(results: list[dict]) -> dict:
     }
 
 
+def detection_stats(results: list[dict]) -> dict:
+    """Detection accuracy plus false-positive / false-negative rates.
+
+    Denominators (documented): false-positive rate uses all cases expected
+    NOT to contain an error; false-negative rate uses all cases expected to
+    contain one. Cases that could not run are excluded and reported as such.
+    """
+    ran = [r for r in results if r["run"]["status"] == "ok"]
+    expected_error = [r for r in ran if r["entry"].get("expected_detected", True)]
+    expected_nonerror = [r for r in ran if not r["entry"].get("expected_detected", True)]
+
+    true_positive = sum(1 for r in expected_error if r["analysis"]["detected"])
+    false_negative = len(expected_error) - true_positive
+    false_positive = sum(1 for r in expected_nonerror if r["analysis"]["detected"])
+    true_negative = len(expected_nonerror) - false_positive
+
+    return {
+        "total": len(ran),
+        "correct": true_positive + true_negative,
+        "accuracy": f"{true_positive + true_negative}/{len(ran)}",
+        "true_positive": true_positive,
+        "false_negative": false_negative,
+        "false_positive": false_positive,
+        "true_negative": true_negative,
+        "false_positive_rate": (
+            round(false_positive / len(expected_nonerror), 4) if expected_nonerror else None
+        ),
+        "false_negative_rate": (
+            round(false_negative / len(expected_error), 4) if expected_error else None
+        ),
+        "false_positive_ids": [r["id"] for r in expected_nonerror if r["analysis"]["detected"]],
+        "false_negative_ids": [r["id"] for r in expected_error if not r["analysis"]["detected"]],
+    }
+
+
+def check_stats(results: list[dict], name: str) -> dict:
+    """Aggregate one named check across all evaluated cases."""
+    applicable = 0
+    passed = 0
+    failed: list[dict] = []
+    for res in results:
+        for check in res["checks"]:
+            if check["check"] != name:
+                continue
+            applicable += 1
+            if check["passed"]:
+                passed += 1
+            else:
+                failed.append({"id": res["id"], "expected": check["expected"],
+                               "actual": check["actual"]})
+    return {
+        "passed": passed,
+        "total": applicable,
+        "accuracy": f"{passed}/{applicable}" if applicable else "n/a",
+        "failed": failed,
+    }
+
+
+def unsupported_stats(results: list[dict]) -> dict:
+    ran = [r for r in results if r["run"]["status"] == "ok"]
+    unsupported = [r["id"] for r in ran if not r["entry"].get("expected_support", True)]
+    graceful = [
+        r["id"] for r in ran
+        if not r["entry"].get("expected_support", True)
+        and r["analysis"]["exception_type"] is None
+    ]
+    return {
+        "count": len(unsupported),
+        "ids": unsupported,
+        "handled_gracefully": len(graceful),
+    }
+
+
+def composition_stats(results: list[dict]) -> dict:
+    """Dataset composition by origin, source, language, and split."""
+    def tally(key_fn) -> dict:
+        counts: dict[str, int] = {}
+        for res in results:
+            key = str(key_fn(res["entry"]))
+            counts[key] = counts.get(key, 0) + 1
+        return dict(sorted(counts.items()))
+
+    return {
+        "total": len(results),
+        "by_origin": tally(lambda e: e.get("origin", "existing")),
+        "by_source": tally(lambda e: e.get("source_name", "traceback-benchmark")),
+        "by_language": tally(lambda e: e.get("language", "unknown")),
+        "by_split": tally(lambda e: e.get("split", "dev")),
+    }
+
+
+def build_split_report(results: list[dict]) -> dict:
+    """Metrics for one slice of results (whole dataset or one split)."""
+    ran = [r for r in results if r["run"]["status"] == "ok"]
+    latencies = [r["analysis"]["latency_ms"] for r in ran]
+    return {
+        "cases": len(results),
+        "ran": len(ran),
+        "not_run": [
+            {"id": r["id"], "status": r["run"]["status"], "reason": r["run"]["reason"]}
+            for r in results if r["run"]["status"] != "ok"
+        ],
+        "overall_passed": sum(1 for r in ran if case_passed(r["checks"])),
+        "detection": detection_stats(results),
+        "parsing": check_stats(results, "exception_type"),
+        "language_detection": check_stats(results, "language"),
+        "frame_extraction": {
+            "top_file": check_stats(results, "top_file"),
+            "frame_count_min": check_stats(results, "frame_count_min"),
+            "has_frames": check_stats(results, "has_frames"),
+        },
+        "categorization": check_stats(results, "category"),
+        "graceful_unsupported": check_stats(results, "graceful_unsupported"),
+        "unsupported_formats": unsupported_stats(results),
+        "pipeline_latency_ms": latency_stats(latencies),
+    }
+
+
 def node_version() -> str:
     node = shutil.which("node")
     if not node:
@@ -295,118 +550,156 @@ def node_version() -> str:
 
 
 def build_report(results: list[dict], ai_phase: dict, offline: dict,
-                 dups: dict, started: str) -> dict:
-    ran = [r for r in results if r["run"]["status"] == "ok"]
-
-    def parse_ok(r: dict) -> bool:
-        an, entry = r["analysis"], r["entry"]
-        return (an["language"] == entry["language"]
-                and an["exception_type"] == entry["expected_exception"]
-                and an["frame_count"] > 0
-                and an["top_line"] is not None)
-
-    parse_pass = [r for r in ran if parse_ok(r)]
-    cat_pass = [r for r in ran if r["analysis"]["category"] == r["entry"]["expected_category"]]
-    top_file_pass = [
-        r for r in ran
-        if r["analysis"]["top_file"] == r["entry"]["expected_top_file"]
-    ]
-    parse_failed = [r["id"] for r in ran if not parse_ok(r)]
-    top_file_failed = [
-        r["id"] for r in ran if r["analysis"]["top_file"] != r["entry"]["expected_top_file"]
-    ]
-    cat_failed = [
-        {"id": r["id"], "expected": r["entry"]["expected_category"],
-         "got": r["analysis"]["category"]}
-        for r in ran if r["analysis"]["category"] != r["entry"]["expected_category"]
-    ]
-    latencies = [r["analysis"]["latency_ms"] for r in ran]
+                 dups: dict, started: str, git_commit: str) -> dict:
+    splits = {}
+    for split in ("dev", "holdout"):
+        slice_results = [r for r in results if r["entry"].get("split", "dev") == split]
+        if slice_results:
+            splits[split] = build_split_report(slice_results)
 
     return {
         "started_utc": started,
+        "git_commit": git_commit,
         "environment": {
             "python": platform.python_version(),
             "node": node_version(),
             "os": platform.system(),
             "arch": platform.machine(),
         },
-        "fixtures_total": len(results),
-        "fixtures_ran": len(ran),
-        "fixtures_skipped": [
-            {"id": r["id"], "reason": r["run"]["reason"]}
-            for r in results if r["run"]["status"] != "ok"
-        ],
-        "parsing": {
-            "passed": len(parse_pass),
-            "total": len(ran),
-            "accuracy": f"{len(parse_pass)}/{len(ran)}",
-            "failed": parse_failed,
-        },
-        "top_file_detection": {
-            "passed": len(top_file_pass),
-            "total": len(ran),
-            "failed": top_file_failed,
-        },
-        "categorization": {
-            "passed": len(cat_pass),
-            "total": len(ran),
-            "accuracy": f"{len(cat_pass)}/{len(ran)}",
-            "failed": cat_failed,
-        },
+        "composition": composition_stats(results),
+        "overall": build_split_report(results),
+        "splits": splits,
         "duplicates": dups,
-        "pipeline_latency_ms": latency_stats(latencies),
         "ai": ai_phase,
         "offline": offline,
         "results": results,
     }
 
 
+# ---------------------------------------------------------------------------
+# CSV export (raw per-case results, one row per case)
+# ---------------------------------------------------------------------------
+
+CSV_FIELDS = [
+    "case_id", "source_name", "source_url", "source_commit", "original_case_id",
+    "language", "origin", "dataset_split", "runner",
+    "expected_detected", "detected",
+    "expected_error_type", "actual_error_type",
+    "expected_category", "actual_category",
+    "expected_stack_frames", "actual_stack_frames",
+    "expected_top_file", "actual_top_file",
+    "expected_duplicate_group", "actual_duplicate_group",
+    "latency_ms", "passed", "failure_reason",
+]
+
+
+def write_csv(results: list[dict], path: Path) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        for res in results:
+            entry, run = res["entry"], res["run"]
+            analysis = res["analysis"]
+            ran = run["status"] == "ok" and analysis is not None
+            writer.writerow({
+                "case_id": res["id"],
+                "source_name": entry.get("source_name", "traceback-benchmark"),
+                "source_url": entry.get("source_url", ""),
+                "source_commit": entry.get("source_commit", ""),
+                "original_case_id": entry.get("original_case_id", ""),
+                "language": entry.get("language", ""),
+                "origin": entry.get("origin", "existing"),
+                "dataset_split": entry.get("split", "dev"),
+                "runner": entry["runner"],
+                "expected_detected": entry.get("expected_detected", True),
+                "detected": analysis["detected"] if ran else "",
+                "expected_error_type": entry.get("expected_exception") or "",
+                "actual_error_type": analysis["exception_type"] or "" if ran else "",
+                "expected_category": entry.get("expected_category") or "",
+                "actual_category": analysis["category"] if ran else "",
+                "expected_stack_frames": entry.get("expected_frames_min", ""),
+                "actual_stack_frames": analysis["frame_count"] if ran else "",
+                "expected_top_file": entry.get("expected_top_file") or "",
+                "actual_top_file": analysis["top_file"] or "" if ran else "",
+                "expected_duplicate_group": entry.get("group") or "",
+                "actual_duplicate_group": "",
+                "latency_ms": analysis["latency_ms"] if ran else "",
+                "passed": case_passed(res["checks"]) if ran else "",
+                "failure_reason": failure_reason(res["checks"]) if ran else run["reason"],
+            })
+
+
+# ---------------------------------------------------------------------------
+# Markdown report
+# ---------------------------------------------------------------------------
+
 def fmt_ms(stats: dict) -> str:
     if stats.get("count", 0) == 0:
         return "n/a"
-    return (f"min {stats['min']} / median {stats['median']} / "
-            f"mean {stats['mean']} / max {stats['max']} ms")
+    return (f"median {stats['median']} / p95 {stats['p95']} / p99 {stats['p99']} / "
+            f"min {stats['min']} / max {stats['max']} ms")
+
+
+def fmt_split_table(split: str, report: dict) -> list[str]:
+    det = report["detection"]
+    lines = [
+        f"### {split.capitalize()} split",
+        "",
+        f"- Cases: {report['ran']}/{report['cases']} analyzed",
+        f"- Overall pass (all applicable checks): **{report['overall_passed']}/{report['ran']}**",
+        f"- Detection: {det['accuracy']} "
+        f"(FP rate {det['false_positive_rate']}, FN rate {det['false_negative_rate']})",
+        f"- Parsing (exception type): {report['parsing']['accuracy']}",
+        f"- Categorization: {report['categorization']['accuracy']}",
+        f"- Top-frame file: {report['frame_extraction']['top_file']['accuracy']}",
+        f"- Latency: {fmt_ms(report['pipeline_latency_ms'])}",
+        "",
+    ]
+    return lines
 
 
 def render_markdown(report: dict) -> str:
+    overall = report["overall"]
+    det = overall["detection"]
+    comp = report["composition"]
     lines = [
         "# Traceback benchmark results",
         "",
         f"- **Run (UTC):** {report['started_utc']}",
+        f"- **Git commit:** {report['git_commit']}",
         f"- **Environment:** Python {report['environment']['python']}, "
         f"Node {report['environment']['node']}, "
         f"{report['environment']['os']} {report['environment']['arch']}",
-        f"- **Fixtures:** {report['fixtures_ran']}/{report['fixtures_total']} executed "
-        "successfully (real tracebacks captured by running the broken programs)",
+        f"- **Cases:** {overall['ran']}/{overall['cases']} analyzed",
+        "",
+        "## Dataset composition",
+        "",
+        f"- By origin: " + ", ".join(f"{k}={v}" for k, v in comp["by_origin"].items()),
+        f"- By language: " + ", ".join(f"{k}={v}" for k, v in comp["by_language"].items()),
+        f"- By split: " + ", ".join(f"{k}={v}" for k, v in comp["by_split"].items()),
+        f"- Unsupported formats: {overall['unsupported_formats']['count']} "
+        f"({overall['unsupported_formats']['handled_gracefully']} handled gracefully)",
         "",
         "> Machine-specific results. Re-run `python3 benchmarks/run_benchmarks.py` "
-        "(add `--ai` with a live server) to regenerate for your machine. "
-        "Numbers are never copied between machines.",
+        "to regenerate for your machine. Numbers are never copied between machines.",
         "",
         "## Accuracy",
         "",
         "| Metric | Result |",
         "| --- | --- |",
-        f"| Parsing (language + exception + frames) "
-        f"| **{report['parsing']['accuracy']}** |",
-        f"| Top-frame file detection "
-        f"| {report['top_file_detection']['passed']}/{report['top_file_detection']['total']} |",
-        f"| Categorization | **{report['categorization']['accuracy']}** |",
-    ]
-
-    dups = report["duplicates"]
-    lines.append(
+        f"| Error detection | **{det['accuracy']}** "
+        f"(FP {det['false_positive']}, FN {det['false_negative']}) |",
+        f"| Parsing (exception type) | **{overall['parsing']['accuracy']}** |",
+        f"| Language detection | {overall['language_detection']['accuracy']} |",
+        f"| Categorization | **{overall['categorization']['accuracy']}** |",
+        f"| Top-frame file detection | {overall['frame_extraction']['top_file']['accuracy']} |",
         f"| Duplicate groups fully detected "
-        f"| {dups['groups_fully_detected']}/{dups['groups_total']} |"
-    )
-    lines.append(
+        f"| {report['duplicates']['groups_fully_detected']}/{report['duplicates']['groups_total']} |",
         f"| Cross-group fingerprint collisions "
-        f"| {len(dups['cross_group_collisions'])} |"
-    )
-    lines.append(
+        f"| {len(report['duplicates']['cross_group_collisions'])} |",
         f"| Deterministic pipeline latency "
-        f"| {fmt_ms(report['pipeline_latency_ms'])} |"
-    )
+        f"| {fmt_ms(overall['pipeline_latency_ms'])} |",
+    ]
 
     ai_phase = report["ai"]
     if ai_phase.get("ran"):
@@ -417,8 +710,7 @@ def render_markdown(report: dict) -> str:
         )
         lines.append(f"| AI latency | {fmt_ms(ai_phase['latency_ms'])} |")
     else:
-        reason = ai_phase.get("reason", "not run")
-        lines.append(f"| AI diagnostic accuracy | not measured — {reason} |")
+        lines.append(f"| AI diagnostic accuracy | not measured — {ai_phase.get('reason', 'not run')} |")
 
     offline = report["offline"]
     if offline.get("ran"):
@@ -429,36 +721,42 @@ def render_markdown(report: dict) -> str:
             f"(source={offline['source']}, {offline['in_process_latency_ms']} ms) |"
         )
     else:
-        reason = offline.get("reason", "not run")
-        lines.append(f"| Offline fallback | not measured — {reason} |")
+        lines.append(f"| Offline fallback | not measured — {offline.get('reason', 'not run')} |")
 
-    lines += ["", "## Per-fixture results", "",
-              "| Fixture | Language | Exception expected → got "
-              "| Category expected → got | Parse | Category |",
-              "| --- | --- | --- | --- | --- | --- |"]
+    lines += ["", "## Dev vs holdout", ""]
+    for split, split_report in report["splits"].items():
+        lines += fmt_split_table(split, split_report)
+
+    # The full per-case table lives in the CSV; Markdown lists only failures
+    # and unsupported cases so the report stays readable at ~500 cases.
+    lines += ["", "## Failed cases", "",
+              "| Case | Split | Origin | Failure |",
+              "| --- | --- | --- | --- |"]
+    failures = 0
     for res in report["results"]:
-        entry, an, run = res["entry"], res["analysis"], res["run"]
-        if run["status"] != "ok":
+        if res["run"]["status"] != "ok":
             lines.append(
-                f"| {res['id']} | {entry['language']} | — | — "
-                f"| skipped ({run['reason']}) | — |"
+                f"| {res['id']} | {res['entry'].get('split', 'dev')} "
+                f"| {res['entry'].get('origin', 'existing')} "
+                f"| not run: {res['run']['status']} — {res['run']['reason']} |"
             )
-            continue
-        exc_ok = an["exception_type"] == entry["expected_exception"]
-        cat_ok = an["category"] == entry["expected_category"]
-        parse_ok = (an["language"] == entry["language"] and exc_ok
-                    and an["frame_count"] > 0 and an["top_line"] is not None)
-        lines.append(
-            f"| {res['id']} | {an['language']} | {entry['expected_exception']} → "
-            f"{an['exception_type'] or '∅'} | {entry['expected_category']} → {an['category']} | "
-            f"{'✅' if parse_ok else '❌'} | {'✅' if cat_ok else '❌'} |"
-        )
+            failures += 1
+        elif not case_passed(res["checks"]):
+            lines.append(
+                f"| {res['id']} | {res['entry'].get('split', 'dev')} "
+                f"| {res['entry'].get('origin', 'existing')} "
+                f"| {failure_reason(res['checks'])} |"
+            )
+            failures += 1
+    if failures == 0:
+        lines.append("| — | — | — | no failures 🎉 |")
 
     lines += ["", "## Duplicate detection", ""]
+    dups = report["duplicates"]
     for g in dups["declared_groups"]:
         status = ("✅ all members share one fingerprint" if g["all_match"]
                   else "❌ fingerprints differ")
-        lines.append(f"- **{g['group']}** ({', '.join(g['members'])}): {status}")
+        lines.append(f"- **{g['group']}** ({len(g['members'])} members): {status}")
     if dups["cross_group_collisions"]:
         lines.append(
             f"- ❌ Collisions between different groups: {dups['cross_group_collisions']}"
@@ -481,18 +779,30 @@ def render_markdown(report: dict) -> str:
         "",
         "## Method",
         "",
-        "1. Each fixture is a deliberately broken program; the runner executes it and",
-        "   captures the **real** traceback from stderr (no hand-written logs).",
-        "2. The captured log goes through the actual production pipeline:",
+        "1. Executable fixtures are deliberately broken programs; the runner executes",
+        "   them and captures the **real** traceback from stderr. Static log fixtures",
+        "   (malformed, truncated, non-error, unsupported formats) are read from disk.",
+        "2. Each log goes through the actual production pipeline:",
         "   `parsers.parse_log` → `categorizer.categorize` → `fingerprint.compute_fingerprint`.",
-        "3. Criteria are declared in `fixtures/manifest.json` and explained in",
-        "   `benchmarks/README.md`. AI relevance = expected exception name or a",
-        "   fixture keyword appears in summary/what_happened/why.",
-        "4. The offline check runs `analyze_with_ai` in a subprocess against a dead",
+        "3. Latency covers the deterministic pipeline only — no database, network, or",
+        "   AI work. Percentiles use the nearest-rank method.",
+        "4. Criteria are declared in `fixtures/manifest.json` and explained in",
+        "   `benchmarks/README.md` (methodology, metric denominators, attribution).",
+        "5. The offline check runs `analyze_with_ai` in a subprocess against a dead",
         "   endpoint and requires a clean deterministic baseline (never an error).",
         "",
     ]
     return "\n".join(lines)
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+            cwd=REPO_ROOT, timeout=10,
+        ).stdout.strip() or "unknown"
+    except OSError:
+        return "unknown"
 
 
 def main() -> None:
@@ -500,45 +810,60 @@ def main() -> None:
     ap.add_argument("--ai", action="store_true",
                     help="also measure live AI accuracy (skipped honestly if no server)")
     ap.add_argument("--only", metavar="SUBSTR", help="only fixtures whose id contains SUBSTR")
+    ap.add_argument("--split", choices=["dev", "holdout"],
+                    help="only fixtures in this dataset split (default: both)")
     ap.add_argument("--out-dir", default=str(BENCH_DIR / "results"))
     args = ap.parse_args()
 
     started = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
-    fixtures = load_manifest(args.only)
+    fixtures = load_manifest(args.only, args.split)
 
     results = []
-    for entry in fixtures:
+    for i, entry in enumerate(fixtures, 1):
         run = run_fixture(entry)
         analysis = analyze_trace(run["stderr"]) if run["status"] == "ok" else None
-        results.append({"id": entry["id"], "entry": entry, "run": run, "analysis": analysis})
+        checks = evaluate_case(entry, analysis) if analysis else []
+        results.append({
+            "id": entry["id"], "entry": entry, "run": run,
+            "analysis": analysis, "checks": checks,
+        })
         status = "ok" if run["status"] == "ok" else f"{run['status']}: {run['reason']}"
-        print(f"  ran {entry['id']}: {status}", file=sys.stderr)
+        if i % 50 == 0 or i == len(fixtures):
+            print(f"  … {i}/{len(fixtures)} fixtures processed", file=sys.stderr)
 
     dups = duplicate_analysis(results)
     ai_phase = run_ai_phase(results) if args.ai else {
         "ran": False, "reason": "--ai not passed; no live AI results are claimed."}
     offline = run_offline_phase(results)
 
-    report = build_report(results, ai_phase, offline, dups, started)
+    report = build_report(results, ai_phase, offline, dups, started, git_commit())
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     json_path = out_dir / f"benchmarks-{stamp}.json"
     md_path = out_dir / f"benchmarks-{stamp}.md"
+    csv_path = out_dir / f"benchmarks-{stamp}.csv"
     json_path.write_text(json.dumps(report, indent=2))
     md_path.write_text(render_markdown(report))
+    write_csv(results, csv_path)
 
-    print(f"\nParsing:        {report['parsing']['accuracy']}")
-    print(f"Categorization: {report['categorization']['accuracy']}")
+    overall = report["overall"]
+    det = overall["detection"]
+    print(f"\nDetection:      {det['accuracy']} (FP {det['false_positive']}, FN {det['false_negative']})")
+    print(f"Parsing:        {overall['parsing']['accuracy']}")
+    print(f"Categorization: {overall['categorization']['accuracy']}")
     print(f"Duplicates:     {dups['groups_fully_detected']}/{dups['groups_total']} groups, "
           f"{len(dups['cross_group_collisions'])} collisions")
-    print(f"Pipeline:       {fmt_ms(report['pipeline_latency_ms'])}")
+    print(f"Pipeline:       {fmt_ms(overall['pipeline_latency_ms'])}")
+    for split, split_report in report["splits"].items():
+        print(f"  {split}: pass {split_report['overall_passed']}/{split_report['ran']}, "
+              f"detection {split_report['detection']['accuracy']}")
     print(f"AI:             {ai_phase.get('accuracy', 'not run')}")
     offline_status = ("clean fallback" if offline.get("fell_back_cleanly")
                       else "see report")
     print(f"Offline:        {offline_status}")
-    print(f"\nWrote {json_path}\nWrote {md_path}")
+    print(f"\nWrote {json_path}\nWrote {md_path}\nWrote {csv_path}")
 
 
 if __name__ == "__main__":

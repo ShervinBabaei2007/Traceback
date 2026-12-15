@@ -1,6 +1,6 @@
 # Development Progress
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 ## Release plan (v1.0.0-rc.1) — implementation plan
 
@@ -171,6 +171,137 @@ Phases tracked below; each phase is implemented, verified, and committed before 
   gets the new MP4 so the streamed URL — and every README/listing link —
   serves it. The Marketplace listing text only refreshes on publish; the
   video link auto-updates once gh-pages is refreshed.
+
+### M21 — v1.2.0: benchmark dataset expansion + guided-mode follow-through 🔧 IN PROGRESS (paused 2026-12-14)
+
+**Scope**: finish the remaining v1.2.0 tasks in order — issues → finalize
+benchmark dataset from already-collected sources → run the benchmark runner →
+run all tests → verify builds/packaging → update docs → prepare the v1.2.0
+commit. Constraints: reuse existing collected data only (no new collection,
+no synthetic case generation beyond what exists), the 500-case target is
+abandoned (dataset is used as-is), no benchmark-accuracy chasing — unsupported
+formats and genuine failures are documented honestly, nothing is pushed /
+published / deployed without authorization.
+
+#### Completed
+
+- **Task 1 — GitHub issues** ✅: community-feedback issues created —
+  #1 guided learning mode and #2 benchmark expansion
+  (https://github.com/ShervinBabaei2007/Traceback/issues/1, /2). Drafts were
+  committed earlier as `dea0071`.
+- **Dataset sources collected and reviewed** (previous session, uncommitted):
+  - `benchmarks/sources/mit-dump.json` — 59 real-world browser/Node stack
+    captures extracted from the MIT-licensed `error-stack-parser` and
+    `stacktrace-parser` test suites; vendored copies + license attribution in
+    `benchmarks/fixtures/vendor/` (error-stack-parser © 2017 Eric Wendelin;
+    stacktrace-parser © 2014-2019 Georg Tavonius — both MIT, confirmed).
+  - `benchmarks/sources/cpython-pool.json` — 196 canonical CPython traceback
+    captures; 74 selected across 13 test classes (ground truth in
+    `probe-cpython.json`: last-exception line + first-File-line basename).
+  - `benchmarks/sources/scenario-captures.json` — 20 real stderr captures from
+    the repo's broken-program scenarios (chained cause/context, recursion,
+    ExceptionGroup, httpx, pydantic, SQLAlchemy/SQLite, Node promise errors, …).
+  - `benchmarks/sources/synthetic-fixtures.json` — 26 synthetic cases with
+    fully declared expectations (incl. 6 unsupported-language cases, 4+
+    non-error cases, and `syn-malformed-truncated` as an intentional honest FN).
+  - `benchmarks/sources/harness/` — reusable collection/probe scripts;
+    `probe-postfix.json` holds the 79-key probe results.
+- **Benchmark runner extended** (`benchmarks/run_benchmarks.py`, uncommitted):
+  adds static `runner: "log"` fixture mode (manifest entries declare language,
+  expected exception/category/top-file/frames/detection/support/group, source
+  attribution, and split), dev/holdout split filtering (`--split`), per-split
+  report tables, and CSV export. Log fixtures are the plan for all 165
+  collected cases; the 21 existing executable fixtures stay untouched.
+- **MIT deduplication decided** ✅: 14-key DROP set of cross-parser duplicates
+  (esp/ kept as primary, with attribution) → **45 selected MIT cases**.
+- **Stale-review discrepancy root-caused and resolved** ✅: the earlier review
+  file (`/tmp/opencode/mit-review-full.txt`) marked several BARE cases
+  `type=None/det=False`, but the current parser detects them. Cause: parser fix
+  `568ba21` ("recognize bare Error/Exception lines in JS stack traces") landed
+  *after* the review was generated. Everything was re-probed against the
+  current parser; no review parser-output columns are trusted anymore.
+- **Authoritative full-dataset probe completed** ✅ (fresh run of
+  `parsers.py` + `categorizer.py` + `fingerprint.py` at HEAD `568ba21`;
+  results in `/tmp/opencode/final-dataset.json`):
+  - 165 cases: MIT 45 (18 detected / 27 misses), CPython 74 (65 / 9),
+    scenarios 20 (18 / 2), synthetic 26 (13 / 13).
+  - All 27 MIT misses are legacy pure-stack formats with no exception header
+    (Opera 10-12/854/927/964, IE9, legacy Firefox 3-60, legacy Safari 6-9,
+    PhantomJS, React-Native prod/iOS) → to be declared
+    `expected_support=false` + `expected_detected=false` (graceful-miss
+    contract: parser must not invent exception types).
+  - The 9 CPython ExceptionGroup-format captures + scenario `group` +
+    scenario `uncaught_async` (Node ENOENT format) are genuine gaps in
+    *documented-supported* languages → to be declared `expected_detected=true`
+    as honest false negatives, and documented as known limitations.
+  - Synthetic declared expectations verified against the current parser: all
+    match except `syn-malformed-truncated` (intentional honest FN).
+  - 8 fingerprint-collision groups among detected cases:
+    - 3 MIT pairs are genuine same-error duplicates → declare as groups:
+      `esp/IE_10`+`esp/IE_11`, `esp/CHROME_36`+`stp/CHROME_36`,
+      `stp/NODE_ANONYM`+`stp/NODE_SPACE`.
+    - 1 is the intentional synthetic pair `syn-dup-a`+`syn-dup-b` (already
+      grouped).
+    - 4 are CPython variant collisions still being decided (see Open items):
+      `test_cause`/`test_cause_and_context`/`test_context` (KeyError trio),
+      `test_caret_for_call`/`test_caret_for_call_unicode`,
+      `test_caret_for_subscript`/`test_secondary_caret_not_elided`,
+      `test_caret_for_binary_operators`/`test_specialization_variations`.
+      Their fingerprint inputs (type + message + top frame) are identical by
+      design — chain structure and caret position are not part of the
+      fingerprint — so declaring them as duplicate groups is defensible, but
+      the decision (group vs. report-as-collision) is still open.
+
+#### Remaining tasks (in order)
+
+1. [ ] Resolve the 4 CPython collision-group decisions (above).
+2. [ ] Write the fixture generator (e.g. `benchmarks/sources/harness/build-log-fixtures.py`):
+      materialize the 165 selected cases as `benchmarks/fixtures/logs/*.txt`
+      and append manifest entries (`runner="log"`, `log_file`, language,
+      expectations, groups, source attribution, deterministic ~80/20
+      dev/holdout split with duplicate groups kept intact).
+3. [ ] Run `backend/.venv/bin/python benchmarks/run_benchmarks.py`
+      (add `--ai` only if the local AI server is reachable); review
+      JSON/MD/CSV in `benchmarks/results/`.
+4. [ ] Run all tests: backend pytest, frontend vitest, extension node:test.
+5. [ ] Verify production builds: frontend `npm run build`, extension
+      `npm run package` (VSIX).
+6. [ ] Update docs: `README.md`, `CHANGELOG.md`, `benchmarks/README.md`
+      (dataset provenance, unsupported-format + FN documentation, duplicate
+      denominators), this file.
+7. [ ] Prepare the v1.2.0 release commit (Conventional Commit; **do not push**
+      without explicit authorization).
+
+#### Current blockers
+
+- **None hard.** The BARE-case ground-truth question that blocked manifest
+  generation is resolved (fresh probe at HEAD; see Completed). The only open
+  design decision is the CPython collision-group handling (task 1 above);
+  everything else is ready to generate.
+
+#### Test results
+
+- **Not re-run in this session** — the v1.2.0 verification pass (task 4/5) is
+  still pending, so no new numbers are claimed here.
+- Last recorded full verification: M15 audit — backend 60/60, frontend 37/37,
+  extension 42/42, ruff clean, production/demo builds green; M19 later raised
+  the extension suite to 47/47. Last recorded benchmark run (M13, 21 executable
+  fixtures): 21/21 parse, 21/21 categorize, 2/2 duplicate groups, 0
+  collisions, median 0.2 ms, live AI 18/21 relevant.
+- What *was* executed this session: the authoritative dataset probe (165 cases
+  re-parsed with the current pipeline; expectations cross-checked) — results
+  summarized above.
+
+#### Uncommitted work state (paused here, preserved as-is)
+
+- HEAD `568ba21` on `main`, **6 commits ahead of `origin/main` (not pushed)**:
+  `dea0071` docs(issues) · `19f2949` feat(learning) guided-mode events ·
+  `2abe0c2` feat(learning) web guided mode · `596bdef` feat(extension) guided
+  mode · `cf014c8` feat(demo) guided flow · `568ba21` fix(parsers) bare
+  Error/Exception lines.
+- Working tree: `M benchmarks/run_benchmarks.py`; untracked
+  `benchmarks/sources/` and `benchmarks/fixtures/vendor/`. Nothing stashed,
+  nothing reverted; all of the above is preserved for resumption.
 
 ## Remaining tasks / known gaps
 
