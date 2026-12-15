@@ -1,6 +1,6 @@
 {
   "started_utc": "2026-12-15 02:11:16 UTC",
-  "git_commit": "263c84c46089d7b29aa795fb7a905d33d4dbd5fc",
+  "git_commit": "85447abe67d095cd873852d782f5e085a3abc31f",
   "environment": "Python 3.14.4, Node v26.13.0, Linux x86_64",
   "model_config": {
     "endpoint": "http://localhost:8080/v1",
@@ -78,8 +78,8 @@
       "endpoint_tried": "http://127.0.0.1:9/v1",
       "source": "baseline",
       "fell_back_cleanly": true,
-      "in_process_latency_ms": 17.3,
-      "wall_time_ms": 171.6
+      "in_process_latency_ms": 17.7,
+      "wall_time_ms": 166.1
     },
     "judge": {
       "reviewed": 39,
@@ -5366,7 +5366,8 @@
       }
     }
   ],
-  "rescored_utc": "2026-12-15 02:33:02 UTC",
+  "scoring_commit": "27407d5bd2d28cb1d7f15eabb4bf75bc94702af7",
+  "rescored_utc": "2026-12-15 02:34:01 UTC",
   "rescored_from": "ai-benchmark-20261215-023046.json",
   "rescoring_note": "Automated checks were recomputed from the stored raw model responses; no new inference calls were made."
 }

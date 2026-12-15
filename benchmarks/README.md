@@ -294,13 +294,14 @@ and never labels the scores as human verification.
 
 ### v1.2.0 live AI results
 
-Committed report: `results/ai-benchmark-20261215-023302.{csv,json,md}`
+Committed report: `results/ai-benchmark-20261215-023401.{csv,json,md}`
 (final scoring) with the raw live snapshot in
-`results/ai-benchmark-20261215-023046.{csv,json,md}` (the raw run predates the
-runner's commit; the final report records the commit containing the scoring
-code). The final automated checks were re-scored from the raw responses in the
-02:11 UTC run after fixing an uncertainty-phrase matcher; **no new inference
-calls were made**, and the report says so. Environment: Python 3.14.4, Node v26.13.0, Linux x86_64.
+`results/ai-benchmark-20261215-023046.{csv,json,md}` (the final report records
+both the raw run's commit and the commit used for scoring). The final
+automated checks were re-scored from the raw responses in the 02:11 UTC run
+after fixing an uncertainty-phrase matcher; **no new inference calls were
+made**, and the report says so. Environment: Python 3.14.4, Node v26.13.0,
+Linux x86_64.
 Model: `qwen4-35b-a3b-ud-q4_k_xl` at `http://localhost:8080/v1`, beginner
 mode, 0.2 temperature, 1600 max tokens.
 

@@ -288,7 +288,7 @@ deploy, release, or issue update.
   automated checks from stored raw responses without new inference.
 - **Reports** ✅: raw live snapshot
   `benchmarks/results/ai-benchmark-20261215-023046.{csv,json,md}` and final
-  score `benchmarks/results/ai-benchmark-20261215-023302.{csv,json,md}`
+  score `benchmarks/results/ai-benchmark-20261215-023401.{csv,json,md}`
   (re-scored from the same raw responses after the matcher fix; no new model
   calls).
 
