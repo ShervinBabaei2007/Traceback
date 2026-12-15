@@ -152,11 +152,16 @@ The 12 false negatives are reported, not hidden: 10 Python `ExceptionGroup`
 captures (a real format Traceback does not parse yet), 1 Node `uncaughtException`
 ENOENT capture, and 1 intentionally truncated log. The four collisions come
 from traceback pairs that differ only in chain structure or caret position,
-which the fingerprint intentionally ignores. Live AI accuracy is measured
-separately with `--ai`; the committed v1.2.0 run did not run that phase and
-claims no live-AI numbers. Full methodology, per-case CSV, and failure
-analysis: [benchmarks/README.md](benchmarks/README.md) and
-`benchmarks/results/`.
+which the fingerprint intentionally ignores. The live local-model evaluation
+is a **separate report** (`benchmarks/results/ai-benchmark-*.md`) on a frozen
+40-case subset, so model results are never blended into the deterministic
+numbers. That run returned 40/40 schema-valid explanations, named the expected
+exception in 37/37 cases and the expected top file in 36/36, passed 38/40
+automated checks (the two misses exceeded the 500-word budget), and fell back
+to a clean baseline with a dead endpoint. A same-model rubric (not human
+review) also found invented frame details the automated checks miss. Full
+methodology, selection rules, per-case CSV, and reported failures:
+[benchmarks/README.md](benchmarks/README.md) and `benchmarks/results/`.
 
 ## Architecture
 

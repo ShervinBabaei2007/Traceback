@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   analysis.
 - **Dev/holdout split** (151/35, deterministic) so benchmark results include
   an untuned holdout measurement.
+- **Separate live-AI benchmark** (`benchmarks/run_ai_benchmarks.py`) over a
+  frozen 40-case subset, with automated checks for schema validity, exception
+  and top-file naming, six-question completeness, causal hedging, grounding
+  proxies, latency, and offline fallback. Outputs its own CSV/JSON/Markdown so
+  model results are never blended with deterministic pipeline numbers.
 
 ### Changed
 
@@ -32,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   extraction, duplicate recall, cross-group collisions, unsupported-format
   handling, latency, and offline behavior instead of a single pass number.
 - Backend, frontend, and extension versions bumped to `1.2.0`.
+- Live-AI evaluation clearly separates automated heuristic checks from a
+  model-based rubric pass; no AI output is described as human-reviewed.
 
 ### Fixed
 

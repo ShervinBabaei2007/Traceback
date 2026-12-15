@@ -256,6 +256,85 @@ nothing was pushed / published / deployed.
 - Four CPython fingerprints collide across distinct tests because chain
   structure and caret position are not fingerprint inputs.
 
+### M22 — v1.2.0: live AI benchmark on a frozen subset ✅ (2026-12-15 UTC)
+
+**Scope**: measure the actual local Qwen4 model on a representative, frozen
+subset of the 186-case dataset, keep those results separate from the
+deterministic pipeline, and document the method and failures. No push,
+deploy, release, or issue update.
+
+#### Completed
+
+- **Frozen 40-case selection** ✅ (`benchmarks/sources/ai-selection.json`):
+  29 Python, 10 JavaScript, 1 unsupported/unknown-language capture; 14
+  beginner, 12 intermediate, 14 advanced; 15 reproduced scenarios, 9 CPython
+  captures, 6 synthetic, 4 executable fixtures, 4 MIT captures, 2 JavaScript
+  fixtures. Five cases deliberately target known limitations
+  (`ExceptionGroup`, Node ENOENT, truncated log, legacy formats) and three
+  target the CPython collision clusters / categorization gaps.
+- **Separate runner** ✅ (`benchmarks/run_ai_benchmarks.py`): runs each fixture
+  through the real parser and `app.ai.analyze_with_ai` (beginner mode, one
+  request per case), validates the schema, and checks exception naming, top
+  file naming, six-question completeness, causal hedging, grounding proxies,
+  latency, and offline fallback. Writes its own CSV/JSON/Markdown, never into
+  the deterministic report.
+- **Model-based rubric** ✅: `--judge` asks the same Qwen4 model for 1–5 scores
+  on correctness, relevance, educational quality, and hallucination risk. The
+  report labels this model-based, not human, review.
+- **Robustness fixes found while running** ✅: uncertainty phrases such as
+  "Cannot confirm" count as hedging; manifest file expectations ending in `?`
+  are normalized; bare `?` expectations are not scored; judge calls retry once
+  and report failures instead of imputing scores. `--rescore` can recompute
+  automated checks from stored raw responses without new inference.
+- **Reports** ✅: raw live snapshot
+  `benchmarks/results/ai-benchmark-20261215-023046.{csv,json,md}` and final
+  score `benchmarks/results/ai-benchmark-20261215-023302.{csv,json,md}`
+  (re-scored from the same raw responses after the matcher fix; no new model
+  calls).
+
+#### Measured results (2026-12-15 UTC)
+
+Model `qwen4-35b-a3b-ud-q4_k_xl` at `http://localhost:8080/v1`, Python 3.14.4,
+Node v26.13.0, Linux x86_64.
+
+- 40/40 schema-valid AI responses, 0 baseline fallbacks.
+- Expected exception named 37/37; expected top file 36/36.
+- Six-question completeness 38/40; hedging 40/40; 2 grounding-proxy flags
+  (narrative references only); automated pass **38/40**.
+- The two failures were conciseness only: 501 and 508 words against the
+  500-word beginner budget.
+- Latency median **15.80 s**, P95 **20.81 s**, P99 **21.18 s** (min 12.81 s,
+  max 21.18 s), one request per case.
+- Offline fallback: dead endpoint returned `source=baseline` with summary and
+  fix advice, 17.3 ms in-process.
+- Model-based rubric: 39/40 reviewed (1 judge parse failure after retry);
+  means correctness 4.49, relevance 4.97, education 4.28, hallucination risk
+  1.69; one case at risk 4.
+- The rubric found defects the automated checks miss: invented `<anon>` /
+  repeated frames (`py-syntax`, `scenario-type_in_promise`,
+  `scenario-uncaught_async`) and a technically wrong primary cause for
+  `js-type-call`. These are documented, not hidden.
+
+#### Verification (executed 2026-12-15 UTC)
+
+- Backend: **76 passed** (`pytest`); ruff check/format clean on `app`, `tests`,
+  and the benchmark runner; `test_benchmarks.py` now has 12 tests including
+  selection-contract and check-helper coverage.
+- Frontend/extension: unchanged by this milestone; their M21 results stand.
+- Re-scoring path exercised on the raw report; output files written and
+  inspected.
+
+#### Known limitations
+
+- No human evaluation has been performed. Rubric scores come from the same
+  model and carry self-preference bias.
+- Local LLM output is non-deterministic; the committed numbers are one
+  machine/model snapshot and must be regenerated elsewhere.
+- Two cases failed the fixed 500-word budget by 1 and 8 words; the budget is a
+  heuristic, reported rather than relaxed after the fact.
+- One judge call returned empty/truncated JSON twice and is reported as a
+  failure with no imputed score.
+
 ## Remaining tasks / known gaps
 
 - [ ] Exotic stack trace formats (e.g., Rust backtraces, Go panics, minified JS without sourcemaps) fall back to unstructured storage — parser coverage could be extended.
