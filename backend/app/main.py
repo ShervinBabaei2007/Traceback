@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Traceback",
-    version="1.0.0",
+    version="1.2.0",
     description="Local-first error log analysis and debugging assistant.",
     lifespan=lifespan,
 )
