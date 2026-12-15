@@ -29,7 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   frozen 40-case subset, with automated checks for schema validity, exception
   and top-file naming, six-question completeness, causal hedging, grounding
   proxies, latency, and offline fallback. Outputs its own CSV/JSON/Markdown so
-  model results are never blended with deterministic pipeline numbers.
+  model results are never blended with deterministic pipeline numbers. The
+  committed run returned 40/40 schema-valid responses, named 37/37 expected
+  exceptions and 36/36 expected top files, and passed 38/40 automated checks;
+  the two misses exceeded the 500-word beginner budget.
 
 ### Changed
 
@@ -56,8 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cross-group collisions rather than declared duplicates.
 - 27 legacy browser stack formats are declared unsupported and handled as
   graceful misses.
-- Live AI accuracy was not re-measured in this release; no live-AI numbers are
-  claimed.
+- Live-AI results are one local model snapshot (Qwen4 35B-A3B, Q4_K_XL) on one
+  machine and are not reproducible across hardware or sampling; the 38/40
+  automated pass rate is a heuristic proxy, and the rubric scores are a
+  same-model self-review, not human review. Two cases exceeded the 500-word
+  beginner budget, and the rubric found invented stack details that the
+  automated checks miss.
 
 ## [1.1.3] — demo video refresh
 
