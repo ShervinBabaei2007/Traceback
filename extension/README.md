@@ -62,10 +62,38 @@ ZeroDivisionError against a local backend.*
   progressive hints and questions (off by default). Hints are revealed one at
   a time, and "Show solution" is always available, so guided learning never
   blocks the answer.
+- **Learning progress** — completed examples, glossary views, hint reveals,
+  and analyses are counted through a small allowlisted backend endpoint.
+  Tracking failures are ignored, so they never interrupt an analysis.
 - **Connection indicators** — status bar item plus backend/AI badges in the
   sidebar; onboarding card with setup steps when the backend is offline.
 - **Beginner / advanced modes** — plain language for first-year students, or
   concise technical explanations.
+
+## Verified benchmark results
+
+Traceback ships a reproducible benchmark suite
+([`benchmarks/`](https://github.com/ShervinBabaei2007/Traceback/tree/main/benchmarks)).
+Deterministic pipeline results and live local-model results are reported
+separately and never blended.
+
+| What was measured | Result |
+| --- | --- |
+| Detection across the 186-case suite | **174/186** (0 false positives, 12 documented false negatives) |
+| Exception parsing / categorization | **135/137** / **131/134** |
+| Duplicate groups fully detected | **6/6** |
+| Live local-model explanations (frozen 40-case subset) | **40/40 schema-valid**; **37/37** expected exceptions and **36/36** expected top files named |
+| Automated live-model checks | **38/40** (the two misses exceeded the 500-word beginner budget) |
+| Live latency (one request per case) | median **15.8 s**, P95 **20.8 s** |
+| AI server unreachable | clean deterministic baseline fallback |
+
+The live run used a local Qwen4 35B-A3B model on one machine, so it is a
+snapshot rather than a portable guarantee. A same-model rubric — **not human
+review** — also found invented stack details that the automated checks miss.
+Methodology, per-case CSV/JSON, and every reported failure:
+[benchmark documentation](https://github.com/ShervinBabaei2007/Traceback/blob/main/benchmarks/README.md)
+and
+[results](https://github.com/ShervinBabaei2007/Traceback/tree/main/benchmarks/results).
 
 ## Requirements
 
