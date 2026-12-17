@@ -385,7 +385,6 @@ setup, project layout, test commands, and commit conventions, and
 | [benchmarks/README.md](benchmarks/README.md) | Benchmark methodology and evaluation criteria |
 | [extension/README.md](extension/README.md) | VS Code extension commands and settings |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |
-| [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) | Development log and decisions |
 
 ## License
 

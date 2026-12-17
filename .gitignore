@@ -35,9 +35,14 @@ data/
 # Misc
 coverage/
 htmlcov/
-INTERVIEW_GUIDE.md
 out-test/
 *.vsix
+
+# Internal / personal docs (not part of the public repo)
+INTERVIEW_GUIDE.md
+PORTFOLIO_CASE_STUDY.md
+DEVELOPMENT_PROGRESS.md
+implementationStructure/
 
 # Dev script logs
 logs/
